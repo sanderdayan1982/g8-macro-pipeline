@@ -1048,7 +1048,7 @@ class Report(unittest.TestCase):
     def test_official_engine_untouched_and_workflow_step_non_blocking(self):
         with open(os.path.join(ROOT, "scripts", "dashboard_alerts.py"), "rb") as fh:
             self.assertEqual(hashlib.sha256(fh.read()).hexdigest(),
-                             "5b2ff39aec056cb0345dfe4de4123f71d196b492e0662a89145ba30445822c99")  # t332u, orden expresa Sander 22-nov — re-congelado PROXY→NA; era SALUD-TESTS-01 / CIRO #4 P2 (04-nov)
+                             "9fa220dff10d0dadbe6c7b3ae862fafd82870928acbd93208a3d0677fa719968")  # t417u · orden expresa de Sander 29-nov-2026: dashboard_alerts.py se descongela solo para formatear como NA un floor sin dato (last=None); sin cambio de método. Hash 5b2ff39a → 9fa220df.
         with open(os.path.join(ROOT, ".github", "workflows", "ingest_watch.yml"), encoding="utf-8") as fh:
             wf = fh.read()
         step = wf[wf.index("scripts/freshness_report.py") - 400: wf.index("scripts/freshness_report.py") + 60]

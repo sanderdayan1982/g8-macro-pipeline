@@ -16,7 +16,7 @@ import cme_options_shadow as OPT  # noqa: E402
 FROZEN = {
     "scripts/cme_options_collector.py": "ba50e4b30dde2f3cf80acccd32a82d3c1ceea7e80730afb7e59b4dbb4b6956d2",
     "scripts/build_options_summary.py": "f0fdf61d1047d3d899b5037f3047dc194329b4a4d5de42b59bed1346e304e019",
-    "scripts/dashboard_alerts.py": "5b2ff39aec056cb0345dfe4de4123f71d196b492e0662a89145ba30445822c99",  # t332u, orden expresa Sander 22-nov — re-congelado PROXY→NA; era SALUD-TESTS-01 / CIRO #4 P2 (04-nov)
+    "scripts/dashboard_alerts.py": "9fa220dff10d0dadbe6c7b3ae862fafd82870928acbd93208a3d0677fa719968",  # t417u · orden expresa de Sander 29-nov-2026: dashboard_alerts.py se descongela solo para formatear como NA un floor sin dato (last=None); sin cambio de método. Hash 5b2ff39a → 9fa220df.
     "scripts/book_risk.py": "78514c2daa319d08454a99dae8225f7c2208da1fcd34cab13eb2547d72ef9d50",
     "scripts/s01b.py": "0c43d6dd54677974bf4ffde880de049396f4b0d9cdd1c6e39964d796ef132ee5",
 }
