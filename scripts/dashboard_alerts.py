@@ -302,6 +302,12 @@ def floor_badge(bp):
     return "PRESSURE" if bp > FLOOR_PRESS_BP else "TIGHT" if bp > FLOOR_TIGHT_BP else "AMPLE"
 
 
+def _floor_bp(v):
+    """«+1.2 bp», o «NA» si el floor es PROXY/NA y no tiene último valor (last=None)."""
+    last = v.get("last")
+    return "NA" if last is None else "%+.1f bp" % last
+
+
 def check_floors(st, lines):
     s = st.setdefault("floors", {})
     for ccy, rfr, flr, ref in FLOORS:
@@ -975,8 +981,8 @@ def summary_baseline(st):
     if f:
         out.append("<b>§02 Floor spreads</b> (RFR − suelo, bp · AMPLE ≤2 · TIGHT 2–10 · PRESSURE >10)")
         for k, v in f.items():
-            out.append("   %s  %+.1f bp  %s%s" % (k, v["last"], v["badge"],
-                                                 "  · z extremo" if v.get("zband") else ""))
+            out.append("   %s  %s  %s%s" % (k, _floor_bp(v), v["badge"],
+                                            "  · z extremo" if v.get("zband") else ""))
         out.append("")
     p = st.get("policy", {})
     if p:
@@ -1293,7 +1299,7 @@ def build_brief(st, wall_lines):
                               "from": tw.get("compared_from"), "to": tw.get("compared_to")}
     # bullets: estado actual (extremos), no cambios
     f = st.get("floors", {})
-    fl = ["%s %+.1f bp %s%s" % (k, v["last"], v["badge"], " (z extremo)" if v.get("zband") else "") for k, v in f.items() if v["badge"] != "AMPLE" or v.get("zband")]
+    fl = ["%s %s %s%s" % (k, _floor_bp(v), v["badge"], " (z extremo)" if v.get("zband") else "") for k, v in f.items() if v["badge"] != "AMPLE" or v.get("zband")]
     b["bullets"].append({"sec": "§02 Floor spreads", "text": " · ".join(fl) if fl else "todos AMPLE — sin presión de reservas"})
     t = st.get("tp", {})
     tl = ["%s TP %.2f %% (TP/NOM %.0f %% ▲60)" % (k, v["tp"], (v["ratio"] or 0) * 100) for k, v in t.items() if v.get("fiscal")]

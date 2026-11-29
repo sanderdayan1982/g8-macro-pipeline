@@ -153,12 +153,38 @@ def _import_private_data(workdir):
     return PD
 
 
+CANONICAL_DIR = "data/options/canonical"
+CANONICAL_KEEP = ".gitkeep"
+
+
+def scrub_canonical_dir(path):
+    """Vacía la cadena (fila 1) pero conserva el .gitkeep versionado. Sin .gitkeep, la carpeta desaparece."""
+    keep = os.path.isfile(os.path.join(path, CANONICAL_KEEP))
+    for name in os.listdir(path):
+        if keep and name == CANONICAL_KEEP:
+            continue
+        child = os.path.join(path, name)
+        if os.path.isdir(child) and not os.path.islink(child):
+            shutil.rmtree(child, ignore_errors=True)
+        else:
+            try:
+                os.remove(child)
+            except OSError:
+                pass
+    if not keep:
+        shutil.rmtree(path, ignore_errors=True)
+
+
 def scrub_licensed(workdir):
     """Quita superficie y cadena del workdir. No toca data/alerts/private/."""
     for rel in LICENSED_UNTRACKED:
         path = os.path.join(workdir, rel)
         if os.path.isdir(path) and not os.path.islink(path):
-            shutil.rmtree(path, ignore_errors=True)
+            if rel == CANONICAL_DIR:
+                # El .gitkeep de la carpeta está versionado: borrarlo deja el árbol sucio y el push aborta.
+                scrub_canonical_dir(path)
+            else:
+                shutil.rmtree(path, ignore_errors=True)
             continue
         try:
             os.remove(path)
@@ -218,6 +244,26 @@ def copy_private_alerts(workdir, dest_root):
         shutil.copyfile(src, dst)
         copied.append(rel)
     return tuple(copied)
+
+
+def verify_workspace(workdir, dest_root):
+    """Workspace del verify (filas 11,12): por cada fichero, la copia de data/alerts/private/ si existe
+    (lo que se empujó al privado); si no hay copia privada, el path público del workdir. Devuelve {rel: "private"|"public"}."""
+    sources = {}
+    for name in PRIVATE_ALERT_NAMES:
+        rel = "data/alerts/" + name
+        src = os.path.join(workdir, "data", "alerts", "private", name)
+        source = "private"
+        if not os.path.isfile(src):
+            src = os.path.join(workdir, rel)
+            source = "public"
+            if not os.path.isfile(src):
+                continue
+        dst = os.path.join(dest_root, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(src, dst)
+        sources[rel] = source
+    return sources
 
 
 def cleanup(workdir, P, env):
@@ -324,8 +370,12 @@ def run(job, workdir):
             fail("push privado", e)
         # 6. always(), continue-on-error: verify + registro (dedup 20 h como --commit).
         try:
-            vrc = step([py, "scripts/tools/private_data.py", "verify", priv, "--rows", VERIFY_ROWS], workdir, base,
-                       secrets)
+            # Para cada fichero del clon privado se usa la copia de data/alerts/private/ si existe.
+            # Si falta esa copia, se usa el path público del workdir.
+            vws = os.path.join(tmp, "verify_ws")
+            verify_workspace(workdir, vws)
+            vrc = step([py, "scripts/tools/private_data.py", "verify", priv, "--rows", VERIFY_ROWS,
+                        "--workspace", vws], workdir, base, secrets)
             out["verify_rc"] = vrc
             step([py, "scripts/tools/step_alarm.py", "record", "private_verify_metals", str(vrc),
                   "--detail", "private_data verify rc=%s" % vrc], workdir, base, secrets)
