@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-11-26T15:51:45.265652Z",
+ "generated_utc": "2026-11-30T15:51:44.303946Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -22,20 +22,192 @@
  "needs_repair": true,
  "issues": [
   {
-   "file": "alerts/brief.json",
+   "file": "EUR_BILL_3M.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
+   "calendar": "TARGET",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "CONSULTADA_SIN_NOVEDAD",
+   "flags": [
+    "CAUSA_CONSULTADA_SIN_NOVEDAD",
+    "RULE_PROVISIONAL"
+   ],
    "status": "LATE",
-   "state": "LATE",
-   "have_max": "2026-11-25T04:37:16Z",
-   "flags": []
+   "publication_frequency": "daily",
+   "slow_fallback": false
   },
   {
-   "file": "vps/g8-nzd-b2-daily.service",
-   "status": "ERROR",
-   "state": "FAILED",
+   "file": "EUR_BILL_6M.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
+   "calendar": "TARGET",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "CONSULTADA_SIN_NOVEDAD",
    "flags": [
-    "VPS_UNITS"
+    "CAUSA_CONSULTADA_SIN_NOVEDAD",
+    "RULE_PROVISIONAL"
    ],
-   "reason": "unidad systemd en fallo (result=exit-code rc=1); un timer que falla es una incidencia aunque el fichero esté al día"
+   "status": "LATE",
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "EUR_BILL_1Y.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
+   "calendar": "TARGET",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "CONSULTADA_SIN_NOVEDAD",
+   "flags": [
+    "CAUSA_CONSULTADA_SIN_NOVEDAD",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "EUR_BILL_2Y.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
+   "calendar": "TARGET",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "CONSULTADA_SIN_NOVEDAD",
+   "flags": [
+    "CAUSA_CONSULTADA_SIN_NOVEDAD",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "EUR_BILL_5Y.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
+   "calendar": "TARGET",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "CONSULTADA_SIN_NOVEDAD",
+   "flags": [
+    "CAUSA_CONSULTADA_SIN_NOVEDAD",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "EUR_BILL_10Y.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
+   "calendar": "TARGET",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "CONSULTADA_SIN_NOVEDAD",
+   "flags": [
+    "CAUSA_CONSULTADA_SIN_NOVEDAD",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
+   "age_business_days": 2,
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "ACM_G8_EUR.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
+   "calendar": "",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "CONSULTADA_SIN_NOVEDAD",
+   "flags": [
+    "INPUT_VERSION_UNKNOWN"
+   ],
+   "status": "LATE",
+   "age_business_days": 2,
+   "publication_frequency": "derived",
+   "slow_fallback": false
+  },
+  {
+   "file": "pos_g8_cot.json",
+   "state": "OVERDUE",
+   "have_max": "2026-11-17",
+   "expected_obs": "2026-11-24",
+   "calendar": "US",
+   "basis": "OFICIAL_GENERAL",
+   "reason": null,
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA"
+   ],
+   "status": "LATE",
+   "age_business_days": 8,
+   "publication_frequency": "weekly:FRI",
+   "slow_fallback": false
+  },
+  {
+   "file": "MFV_G8_state.json",
+   "state": "NO_OBS_DATE",
+   "have_max": "2026-11-24",
+   "expected_obs": null,
+   "calendar": "",
+   "basis": "PROVISIONAL",
+   "reason": "Última ejecución de metales falló o agotó el plazo; se conserva la publicación completa anterior.",
+   "cause": null,
+   "flags": [],
+   "status": "ERROR",
+   "age_business_days": 4,
+   "publication_frequency": "weekly:SAT",
+   "slow_fallback": false
+  },
+  {
+   "file": "MFV_G8_XAU.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-11-24",
+   "expected_obs": null,
+   "calendar": "",
+   "basis": "PROVISIONAL",
+   "reason": "Última ejecución de metales falló o agotó el plazo; se conserva la publicación completa anterior.",
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "EXTERNAL_INPUTS_UNVERSIONED",
+    "INPUT_VERSION_UNKNOWN"
+   ],
+   "status": "ERROR",
+   "age_business_days": 4,
+   "publication_frequency": "weekly:SAT",
+   "slow_fallback": false
+  },
+  {
+   "file": "MFV_G8_XAG.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-11-24",
+   "expected_obs": null,
+   "calendar": "",
+   "basis": "PROVISIONAL",
+   "reason": "Última ejecución de metales falló o agotó el plazo; se conserva la publicación completa anterior.",
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "EXTERNAL_INPUTS_UNVERSIONED",
+    "INPUT_VERSION_UNKNOWN"
+   ],
+   "status": "ERROR",
+   "age_business_days": 4,
+   "publication_frequency": "weekly:SAT",
+   "slow_fallback": false
   },
   {
    "file": "vps/code_lag:enzo_ops.py",
@@ -45,7 +217,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-11-26T10:52:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=17101)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=362692)"
   },
   {
    "file": "vps/code_lag:enzo_ops_clean_clone.py",
@@ -55,7 +227,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-11-25T21:07:21Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=66595)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=412186)"
   },
   {
    "file": "vps/code_lag:enzo_ops_sudo.sh",
@@ -65,36 +237,26 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-11-25T21:07:21Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_sudo.sh, age_sec=66595)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_sudo.sh, age_sec=412186)"
   },
   {
-   "file": "vps/code_lag:freshness_watch.py",
+   "file": "vps/code_lag:watch_vps_jobs.py",
    "status": "ERROR",
    "state": "CODE_LAG",
    "flags": [
     "VPS_UNITS"
    ],
-   "have_max": "2026-11-26T10:52:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (freshness_watch.py, age_sec=17101)"
-  },
-  {
-   "file": "vps/code_lag:swpt_weekly.py",
-   "status": "ERROR",
-   "state": "CODE_LAG",
-   "flags": [
-    "VPS_UNITS"
-   ],
-   "have_max": "2026-11-25T12:22:18Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (swpt_weekly.py, age_sec=98098)"
+   "have_max": "2026-11-30T13:37:12Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (watch_vps_jobs.py, age_sec=7195)"
   }
  ],
  "unknown_count": 2,
  "feeds": [
   {
    "file": "SOFR.csv",
-   "state": "NO_PUBLICATION",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "state": "CURRENT",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-25",
    "calendar": "US_REPO",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
@@ -108,8 +270,8 @@
   {
    "file": "ESTR.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "TARGET",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
@@ -123,8 +285,8 @@
   {
    "file": "SONIA.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
    "calendar": "GB",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
@@ -138,8 +300,8 @@
   {
    "file": "TONA.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -153,8 +315,8 @@
   {
    "file": "CORRA.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -168,8 +330,8 @@
   {
    "file": "AONIA.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -183,8 +345,8 @@
   {
    "file": "FLOOR_USD.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-26",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-30",
+   "expected_obs": "2026-11-25",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": "Última fecha efectiva vigente. Las fechas futuras publicadas por FRED se conservan como anuncios y no cuentan como observaciones actuales.",
@@ -194,13 +356,13 @@
    "age_business_days": 0,
    "publication_frequency": "event+daily",
    "slow_fallback": false,
-   "announced_max": "2026-11-27"
+   "announced_max": "2026-11-30"
   },
   {
    "file": "FLOOR_EUR.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-26",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-30",
+   "expected_obs": "2026-11-26",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -214,8 +376,8 @@
   {
    "file": "FLOOR_CAD.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-26",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -229,7 +391,7 @@
   {
    "file": "GB_POLICY.csv",
    "state": "VERIFIED_POLICY",
-   "have_max": "2026-11-25",
+   "have_max": "2026-11-27",
    "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
@@ -255,7 +417,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 4,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261030a.pdf",
@@ -273,7 +435,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 4,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.snb.ch/en/publications/communication/press-releases-restricted/pre_20260924",
@@ -283,7 +445,7 @@
   {
    "file": "AU_POLICY.csv",
    "state": "VERIFIED_POLICY",
-   "have_max": "2026-11-25",
+   "have_max": "2026-11-27",
    "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
@@ -309,7 +471,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 4,
+   "age_business_days": 6,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.rbnz.govt.nz/news-and-events/news/2026/10/ocr-held-at-2-75-percent",
@@ -318,150 +480,168 @@
   },
   {
    "file": "US_BILL_3M.csv",
-   "state": "NO_PUBLICATION",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "state": "PENDING_TIME_UNKNOWN",
+   "have_max": "2026-11-25",
+   "expected_obs": "2026-11-25",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "US_BILL_6M.csv",
-   "state": "NO_PUBLICATION",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "state": "PENDING_TIME_UNKNOWN",
+   "have_max": "2026-11-25",
+   "expected_obs": "2026-11-25",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "US_BILL_1Y.csv",
-   "state": "NO_PUBLICATION",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "state": "PENDING_TIME_UNKNOWN",
+   "have_max": "2026-11-25",
+   "expected_obs": "2026-11-25",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "US_BILL_2Y.csv",
-   "state": "NO_PUBLICATION",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "state": "PENDING_TIME_UNKNOWN",
+   "have_max": "2026-11-25",
+   "expected_obs": "2026-11-25",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "EUR_BILL_3M.csv",
-   "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "CURRENT",
+   "cause": "CONSULTADA_SIN_NOVEDAD",
+   "flags": [
+    "CAUSA_CONSULTADA_SIN_NOVEDAD",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "EUR_BILL_6M.csv",
-   "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "CURRENT",
+   "cause": "CONSULTADA_SIN_NOVEDAD",
+   "flags": [
+    "CAUSA_CONSULTADA_SIN_NOVEDAD",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "EUR_BILL_1Y.csv",
-   "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "CURRENT",
+   "cause": "CONSULTADA_SIN_NOVEDAD",
+   "flags": [
+    "CAUSA_CONSULTADA_SIN_NOVEDAD",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "EUR_BILL_2Y.csv",
-   "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "CURRENT",
+   "cause": "CONSULTADA_SIN_NOVEDAD",
+   "flags": [
+    "CAUSA_CONSULTADA_SIN_NOVEDAD",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "EUR_BILL_5Y.csv",
-   "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "CURRENT",
+   "cause": "CONSULTADA_SIN_NOVEDAD",
+   "flags": [
+    "CAUSA_CONSULTADA_SIN_NOVEDAD",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "EUR_BILL_10Y.csv",
-   "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "CURRENT",
-   "age_business_days": 1,
+   "cause": "CONSULTADA_SIN_NOVEDAD",
+   "flags": [
+    "CAUSA_CONSULTADA_SIN_NOVEDAD",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "GBP_BILL_6M.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-26",
    "calendar": "GB",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -474,8 +654,8 @@
   {
    "file": "GBP_BILL_1Y.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-26",
    "calendar": "GB",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -488,8 +668,8 @@
   {
    "file": "GBP_BILL_2Y.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-26",
    "calendar": "GB",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -502,8 +682,8 @@
   {
    "file": "GBP_BILL_5Y.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-26",
    "calendar": "GB",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -516,8 +696,8 @@
   {
    "file": "GBP_BILL_10Y.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-26",
    "calendar": "GB",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -530,8 +710,8 @@
   {
    "file": "JPY_BILL_1Y.csv",
    "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -544,8 +724,8 @@
   {
    "file": "JPY_BILL_2Y.csv",
    "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -558,8 +738,8 @@
   {
    "file": "JPY_BILL_3Y.csv",
    "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -572,8 +752,8 @@
   {
    "file": "JPY_BILL_5Y.csv",
    "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -586,8 +766,8 @@
   {
    "file": "JPY_BILL_10Y.csv",
    "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -600,8 +780,8 @@
   {
    "file": "JPY_BILL_20Y.csv",
    "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -614,8 +794,8 @@
   {
    "file": "CAD_BILL_3M.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-26",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -628,8 +808,8 @@
   {
    "file": "CAD_BILL_6M.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-26",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -642,8 +822,8 @@
   {
    "file": "CAD_BILL_1Y.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-26",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -656,8 +836,8 @@
   {
    "file": "CAD_NOM_2Y.csv",
    "state": "DUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -671,8 +851,8 @@
   {
    "file": "AUD_BILL_1M.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -685,8 +865,8 @@
   {
    "file": "AUD_BILL_3M.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -699,8 +879,8 @@
   {
    "file": "AUD_BILL_6M.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -712,54 +892,54 @@
   },
   {
    "file": "RY_G8_AUD.csv",
-   "state": "CURRENT",
-   "have_max": "2026-11-18",
-   "expected_obs": "2026-11-18",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-11-25",
+   "expected_obs": "2026-11-25",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 6,
+   "age_business_days": 3,
    "publication_frequency": "weekly:FRI",
    "slow_fallback": false
   },
   {
    "file": "AUD_NOM_2Y.csv",
-   "state": "CURRENT",
-   "have_max": "2026-11-18",
-   "expected_obs": "2026-11-18",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-11-25",
+   "expected_obs": "2026-11-25",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 6,
+   "age_business_days": 3,
    "publication_frequency": "weekly:FRI",
    "slow_fallback": false
   },
   {
    "file": "RY_G8_USD.csv",
-   "state": "NO_PUBLICATION",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "state": "PENDING_TIME_UNKNOWN",
+   "have_max": "2026-11-25",
+   "expected_obs": "2026-11-25",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
-   "age_business_days": 1,
+   "status": "PENDING",
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "RY_G8_GBP.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-26",
    "calendar": "GB",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -773,8 +953,8 @@
   {
    "file": "RY_G8_CAD.csv",
    "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -788,8 +968,8 @@
   {
    "file": "RY_G8_EUR.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-26",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-30",
+   "expected_obs": "2026-11-27",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -803,8 +983,8 @@
   {
    "file": "RY_G8_JPY.csv",
    "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-11-26",
-   "expected_obs": "2026-11-26",
+   "have_max": "2026-11-30",
+   "expected_obs": "2026-11-30",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -817,70 +997,70 @@
   },
   {
    "file": "ACM_TP_10Y.csv",
-   "state": "NO_PUBLICATION",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "state": "PENDING_TIME_UNKNOWN",
+   "have_max": "2026-11-25",
+   "expected_obs": "2026-11-25",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
-   "age_business_days": 1,
+   "status": "PENDING",
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_BILL_30D.csv",
    "state": "OVERDUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-11-27T04:04:00Z UTC)",
+   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-01T04:04:00Z UTC)",
    "cause": "SIN_PASADA_PROGRAMADA",
    "flags": [
     "CAUSA_SIN_PASADA_PROGRAMADA",
     "RULE_PROVISIONAL"
    ],
    "status": "PENDING",
-   "sla_deadline_utc": "2026-11-27T04:04:00Z",
+   "sla_deadline_utc": "2026-12-01T04:04:00Z",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_BILL_60D.csv",
    "state": "OVERDUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-11-27T04:04:00Z UTC)",
+   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-01T04:04:00Z UTC)",
    "cause": "SIN_PASADA_PROGRAMADA",
    "flags": [
     "CAUSA_SIN_PASADA_PROGRAMADA",
     "RULE_PROVISIONAL"
    ],
    "status": "PENDING",
-   "sla_deadline_utc": "2026-11-27T04:04:00Z",
+   "sla_deadline_utc": "2026-12-01T04:04:00Z",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_BILL_90D.csv",
    "state": "OVERDUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-11-27T04:04:00Z UTC)",
+   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-01T04:04:00Z UTC)",
    "cause": "SIN_PASADA_PROGRAMADA",
    "flags": [
     "CAUSA_SIN_PASADA_PROGRAMADA",
     "RULE_PROVISIONAL"
    ],
    "status": "PENDING",
-   "sla_deadline_utc": "2026-11-27T04:04:00Z",
+   "sla_deadline_utc": "2026-12-01T04:04:00Z",
    "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -888,54 +1068,54 @@
   {
    "file": "NZD_BOND_1Y.csv",
    "state": "OVERDUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-11-27T04:04:00Z UTC)",
+   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-01T04:04:00Z UTC)",
    "cause": "SIN_PASADA_PROGRAMADA",
    "flags": [
     "CAUSA_SIN_PASADA_PROGRAMADA",
     "RULE_PROVISIONAL"
    ],
    "status": "PENDING",
-   "sla_deadline_utc": "2026-11-27T04:04:00Z",
+   "sla_deadline_utc": "2026-12-01T04:04:00Z",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_BOND_2Y.csv",
    "state": "OVERDUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-11-27T04:04:00Z UTC)",
+   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-01T04:04:00Z UTC)",
    "cause": "SIN_PASADA_PROGRAMADA",
    "flags": [
     "CAUSA_SIN_PASADA_PROGRAMADA",
     "RULE_PROVISIONAL"
    ],
    "status": "PENDING",
-   "sla_deadline_utc": "2026-11-27T04:04:00Z",
+   "sla_deadline_utc": "2026-12-01T04:04:00Z",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_BOND_5Y.csv",
    "state": "OVERDUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-11-27T04:04:00Z UTC)",
+   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-01T04:04:00Z UTC)",
    "cause": "SIN_PASADA_PROGRAMADA",
    "flags": [
     "CAUSA_SIN_PASADA_PROGRAMADA",
     "RULE_PROVISIONAL"
    ],
    "status": "PENDING",
-   "sla_deadline_utc": "2026-11-27T04:04:00Z",
+   "sla_deadline_utc": "2026-12-01T04:04:00Z",
    "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -943,18 +1123,18 @@
   {
    "file": "NZD_BOND_10Y.csv",
    "state": "OVERDUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-11-27T04:04:00Z UTC)",
+   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-01T04:04:00Z UTC)",
    "cause": "SIN_PASADA_PROGRAMADA",
    "flags": [
     "CAUSA_SIN_PASADA_PROGRAMADA",
     "RULE_PROVISIONAL"
    ],
    "status": "PENDING",
-   "sla_deadline_utc": "2026-11-27T04:04:00Z",
+   "sla_deadline_utc": "2026-12-01T04:04:00Z",
    "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -962,36 +1142,36 @@
   {
    "file": "NZD_IIB_2030.csv",
    "state": "OVERDUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-11-27T04:04:00Z UTC)",
+   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-01T04:04:00Z UTC)",
    "cause": "SIN_PASADA_PROGRAMADA",
    "flags": [
     "CAUSA_SIN_PASADA_PROGRAMADA",
     "RULE_PROVISIONAL"
    ],
    "status": "PENDING",
-   "sla_deadline_utc": "2026-11-27T04:04:00Z",
+   "sla_deadline_utc": "2026-12-01T04:04:00Z",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_IIB_2035.csv",
    "state": "OVERDUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-11-27T04:04:00Z UTC)",
+   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-01T04:04:00Z UTC)",
    "cause": "SIN_PASADA_PROGRAMADA",
    "flags": [
     "CAUSA_SIN_PASADA_PROGRAMADA",
     "RULE_PROVISIONAL"
    ],
    "status": "PENDING",
-   "sla_deadline_utc": "2026-11-27T04:04:00Z",
+   "sla_deadline_utc": "2026-12-01T04:04:00Z",
    "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -999,43 +1179,43 @@
   {
    "file": "NZD_IIB_2040.csv",
    "state": "OVERDUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-11-27T04:04:00Z UTC)",
+   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-01T04:04:00Z UTC)",
    "cause": "SIN_PASADA_PROGRAMADA",
    "flags": [
     "CAUSA_SIN_PASADA_PROGRAMADA",
     "RULE_PROVISIONAL"
    ],
    "status": "PENDING",
-   "sla_deadline_utc": "2026-11-27T04:04:00Z",
+   "sla_deadline_utc": "2026-12-01T04:04:00Z",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_IIB_2050.csv",
    "state": "OVERDUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-27",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-11-27T04:04:00Z UTC)",
+   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-01T04:04:00Z UTC)",
    "cause": "SIN_PASADA_PROGRAMADA",
    "flags": [
     "CAUSA_SIN_PASADA_PROGRAMADA",
     "RULE_PROVISIONAL"
    ],
    "status": "PENDING",
-   "sla_deadline_utc": "2026-11-27T04:04:00Z",
+   "sla_deadline_utc": "2026-12-01T04:04:00Z",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_CASH_ON.csv",
    "state": "UNKNOWN_SCHEDULE",
-   "have_max": "2026-11-24",
+   "have_max": "2026-11-27",
    "expected_obs": null,
    "calendar": "NZ",
    "basis": "PROVISIONAL",
@@ -1043,11 +1223,11 @@
    "cause": null,
    "flags": [],
    "status": "UNKNOWN",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false,
-   "verified_download_utc": "2026-11-25T18:30:13Z",
-   "expected_resolution_utc": "2026-11-26T18:30:00Z"
+   "verified_download_utc": "2026-11-29T20:00:12Z",
+   "expected_resolution_utc": "2026-11-30T18:30:00Z"
   },
   {
    "file": "NZD_IIB_2025.csv",
@@ -1066,8 +1246,8 @@
   {
    "file": "CHF_NOM_10Y.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1081,8 +1261,8 @@
   {
    "file": "CHF_SARON.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1230,7 +1410,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 19,
+   "age_business_days": 21,
    "publication_frequency": "monthly:BD1",
    "slow_fallback": true
   },
@@ -1264,41 +1444,6 @@
   },
   {
    "file": "ACM_G8_USD.csv",
-   "state": "NO_PUBLICATION",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-23",
-   "calendar": "",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": null,
-   "flags": [
-    "EXTERNAL_INPUTS_UNVERSIONED",
-    "INPUT_VERSION_UNKNOWN"
-   ],
-   "status": "CURRENT",
-   "age_business_days": 1,
-   "publication_frequency": "derived",
-   "slow_fallback": false
-  },
-  {
-   "file": "ACM_G8_EUR.csv",
-   "state": "CURRENT",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
-   "calendar": "",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": null,
-   "flags": [
-    "INPUT_VERSION_UNKNOWN"
-   ],
-   "status": "CURRENT",
-   "age_business_days": 2,
-   "publication_frequency": "derived",
-   "slow_fallback": false
-  },
-  {
-   "file": "ACM_G8_JPY.csv",
    "state": "PENDING_TIME_UNKNOWN",
    "have_max": "2026-11-25",
    "expected_obs": "2026-11-24",
@@ -1311,15 +1456,50 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "PENDING",
-   "age_business_days": 1,
+   "age_business_days": 2,
+   "publication_frequency": "derived",
+   "slow_fallback": false
+  },
+  {
+   "file": "ACM_G8_EUR.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
+   "calendar": "",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "CONSULTADA_SIN_NOVEDAD",
+   "flags": [
+    "INPUT_VERSION_UNKNOWN"
+   ],
+   "status": "LATE",
+   "age_business_days": 2,
+   "publication_frequency": "derived",
+   "slow_fallback": false
+  },
+  {
+   "file": "ACM_G8_JPY.csv",
+   "state": "PENDING_TIME_UNKNOWN",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
+   "calendar": "",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": null,
+   "flags": [
+    "EXTERNAL_INPUTS_UNVERSIONED",
+    "INPUT_VERSION_UNKNOWN"
+   ],
+   "status": "PENDING",
+   "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
   {
    "file": "ACM_G8_GBP.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1335,8 +1515,8 @@
   {
    "file": "ACM_G8_CAD.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1353,8 +1533,8 @@
   {
    "file": "ACM_G8_AUD.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1364,15 +1544,15 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
   {
    "file": "ACM_G8_NZD.csv",
    "state": "DUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1388,8 +1568,8 @@
   {
    "file": "ACM_G8_CHF.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1406,8 +1586,8 @@
   {
    "file": "RY_G8_NZD.csv",
    "state": "DUE",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1423,8 +1603,8 @@
   {
    "file": "USD_FACTOR.json",
    "state": "CURRENT",
-   "have_max": "2026-11-26",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-30",
+   "expected_obs": "2026-11-27",
    "calendar": "TARGET",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
@@ -1438,11 +1618,11 @@
   {
    "file": "S01B.json",
    "state": "NOT_MONITORED",
-   "have_max": "2026-11-26",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-30",
+   "expected_obs": "2026-11-27",
    "calendar": "TARGET",
    "basis": "EXCLUIDO_DE_CAMBIOS_F6",
-   "reason": "Vista PROVISIONAL de la sesión 2026-11-26; el cierre definitivo llega con su pasada programada. Último cierre 2026-11-25 al día.",
+   "reason": "Vista PROVISIONAL de la sesión 2026-11-30; el cierre definitivo llega con su pasada programada. Último cierre 2026-11-27 al día.",
    "cause": null,
    "flags": [],
    "status": "PENDING",
@@ -1452,339 +1632,71 @@
   },
   {
    "file": "pos_g8_cot.json",
-   "state": "NO_PUBLICATION",
+   "state": "OVERDUE",
    "have_max": "2026-11-17",
-   "expected_obs": "2026-11-17",
+   "expected_obs": "2026-11-24",
    "calendar": "US",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "CURRENT",
-   "age_business_days": 6,
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA"
+   ],
+   "status": "LATE",
+   "age_business_days": 8,
    "publication_frequency": "weekly:FRI",
    "slow_fallback": false
   },
   {
    "file": "MFV_G8_state.json",
-   "state": "VERIFIED_INPUTS",
+   "state": "NO_OBS_DATE",
    "have_max": "2026-11-24",
-   "expected_obs": "2026-11-17",
+   "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
-   "reason": "Salida semanal ligada por huellas a sus entradas originales verificadas; fechas previas al arrastre. Frescura operativa, no validación de señal o rentabilidad.",
+   "reason": "Última ejecución de metales falló o agotó el plazo; se conserva la publicación completa anterior.",
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
-   "age_business_days": 2,
-   "publication_frequency": "weekly",
-   "slow_fallback": false,
-   "input_evidence": {
-    "XAU": {
-     "price:XAU": {
-      "source": "yfinance:GC=F",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-25",
-      "used_observation": "2026-11-24"
-     },
-     "BE10": {
-      "source": "data/RY_G8_USD.csv:BE10",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "DGS10": {
-      "source": "FRED:DGS10",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "EFFR": {
-      "source": "FRED:EFFR",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "NFA_DEBT": {
-      "source": "Treasury:DebtToPenny",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "WRESBAL": {
-      "source": "FRED:WRESBAL",
-      "publication_frequency": "weekly",
-      "latest_observation": "2026-11-18",
-      "used_observation": "2026-11-18"
-     },
-     "WTREGEN": {
-      "source": "FRED:WTREGEN",
-      "publication_frequency": "weekly",
-      "latest_observation": "2026-11-18",
-      "used_observation": "2026-11-18"
-     },
-     "DTWEXBGS": {
-      "source": "FRED:DTWEXBGS",
-      "publication_frequency": "weekly",
-      "latest_observation": "2026-11-20",
-      "used_observation": "2026-11-20"
-     },
-     "REAL10": {
-      "source": "data/RY_G8_USD.csv:REAL10",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     }
-    },
-    "XAG": {
-     "price:XAG": {
-      "source": "yfinance:SI=F",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-25",
-      "used_observation": "2026-11-24"
-     },
-     "price:XAU": {
-      "source": "yfinance:GC=F",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-25",
-      "used_observation": "2026-11-24"
-     },
-     "price:COPPER": {
-      "source": "yfinance:HG=F",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-25",
-      "used_observation": "2026-11-24"
-     },
-     "REAL10": {
-      "source": "data/RY_G8_USD.csv:REAL10",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "DTWEXBGS": {
-      "source": "FRED:DTWEXBGS",
-      "publication_frequency": "weekly",
-      "latest_observation": "2026-11-20",
-      "used_observation": "2026-11-20"
-     }
-    }
-   }
+   "status": "ERROR",
+   "age_business_days": 4,
+   "publication_frequency": "weekly:SAT",
+   "slow_fallback": false
   },
   {
    "file": "MFV_G8_XAU.csv",
-   "state": "VERIFIED_INPUTS",
+   "state": "OVERDUE",
    "have_max": "2026-11-24",
-   "expected_obs": "2026-11-17",
+   "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
-   "reason": "Salida semanal ligada por huellas a sus entradas originales verificadas; fechas previas al arrastre. Frescura operativa, no validación de señal o rentabilidad.",
-   "cause": null,
+   "reason": "Última ejecución de metales falló o agotó el plazo; se conserva la publicación completa anterior.",
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
    "flags": [
     "EXTERNAL_INPUTS_UNVERSIONED",
     "INPUT_VERSION_UNKNOWN"
    ],
-   "status": "CURRENT",
-   "age_business_days": 2,
-   "publication_frequency": "weekly",
-   "slow_fallback": false,
-   "input_evidence": {
-    "XAU": {
-     "price:XAU": {
-      "source": "yfinance:GC=F",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-25",
-      "used_observation": "2026-11-24"
-     },
-     "BE10": {
-      "source": "data/RY_G8_USD.csv:BE10",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "DGS10": {
-      "source": "FRED:DGS10",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "EFFR": {
-      "source": "FRED:EFFR",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "NFA_DEBT": {
-      "source": "Treasury:DebtToPenny",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "WRESBAL": {
-      "source": "FRED:WRESBAL",
-      "publication_frequency": "weekly",
-      "latest_observation": "2026-11-18",
-      "used_observation": "2026-11-18"
-     },
-     "WTREGEN": {
-      "source": "FRED:WTREGEN",
-      "publication_frequency": "weekly",
-      "latest_observation": "2026-11-18",
-      "used_observation": "2026-11-18"
-     },
-     "DTWEXBGS": {
-      "source": "FRED:DTWEXBGS",
-      "publication_frequency": "weekly",
-      "latest_observation": "2026-11-20",
-      "used_observation": "2026-11-20"
-     },
-     "REAL10": {
-      "source": "data/RY_G8_USD.csv:REAL10",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     }
-    },
-    "XAG": {
-     "price:XAG": {
-      "source": "yfinance:SI=F",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-25",
-      "used_observation": "2026-11-24"
-     },
-     "price:XAU": {
-      "source": "yfinance:GC=F",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-25",
-      "used_observation": "2026-11-24"
-     },
-     "price:COPPER": {
-      "source": "yfinance:HG=F",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-25",
-      "used_observation": "2026-11-24"
-     },
-     "REAL10": {
-      "source": "data/RY_G8_USD.csv:REAL10",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "DTWEXBGS": {
-      "source": "FRED:DTWEXBGS",
-      "publication_frequency": "weekly",
-      "latest_observation": "2026-11-20",
-      "used_observation": "2026-11-20"
-     }
-    }
-   }
+   "status": "ERROR",
+   "age_business_days": 4,
+   "publication_frequency": "weekly:SAT",
+   "slow_fallback": false
   },
   {
    "file": "MFV_G8_XAG.csv",
-   "state": "VERIFIED_INPUTS",
+   "state": "OVERDUE",
    "have_max": "2026-11-24",
-   "expected_obs": "2026-11-17",
+   "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
-   "reason": "Salida semanal ligada por huellas a sus entradas originales verificadas; fechas previas al arrastre. Frescura operativa, no validación de señal o rentabilidad.",
-   "cause": null,
+   "reason": "Última ejecución de metales falló o agotó el plazo; se conserva la publicación completa anterior.",
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
    "flags": [
     "EXTERNAL_INPUTS_UNVERSIONED",
     "INPUT_VERSION_UNKNOWN"
    ],
-   "status": "CURRENT",
-   "age_business_days": 2,
-   "publication_frequency": "weekly",
-   "slow_fallback": false,
-   "input_evidence": {
-    "XAU": {
-     "price:XAU": {
-      "source": "yfinance:GC=F",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-25",
-      "used_observation": "2026-11-24"
-     },
-     "BE10": {
-      "source": "data/RY_G8_USD.csv:BE10",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "DGS10": {
-      "source": "FRED:DGS10",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "EFFR": {
-      "source": "FRED:EFFR",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "NFA_DEBT": {
-      "source": "Treasury:DebtToPenny",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "WRESBAL": {
-      "source": "FRED:WRESBAL",
-      "publication_frequency": "weekly",
-      "latest_observation": "2026-11-18",
-      "used_observation": "2026-11-18"
-     },
-     "WTREGEN": {
-      "source": "FRED:WTREGEN",
-      "publication_frequency": "weekly",
-      "latest_observation": "2026-11-18",
-      "used_observation": "2026-11-18"
-     },
-     "DTWEXBGS": {
-      "source": "FRED:DTWEXBGS",
-      "publication_frequency": "weekly",
-      "latest_observation": "2026-11-20",
-      "used_observation": "2026-11-20"
-     },
-     "REAL10": {
-      "source": "data/RY_G8_USD.csv:REAL10",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     }
-    },
-    "XAG": {
-     "price:XAG": {
-      "source": "yfinance:SI=F",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-25",
-      "used_observation": "2026-11-24"
-     },
-     "price:XAU": {
-      "source": "yfinance:GC=F",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-25",
-      "used_observation": "2026-11-24"
-     },
-     "price:COPPER": {
-      "source": "yfinance:HG=F",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-25",
-      "used_observation": "2026-11-24"
-     },
-     "REAL10": {
-      "source": "data/RY_G8_USD.csv:REAL10",
-      "publication_frequency": "daily",
-      "latest_observation": "2026-11-24",
-      "used_observation": "2026-11-24"
-     },
-     "DTWEXBGS": {
-      "source": "FRED:DTWEXBGS",
-      "publication_frequency": "weekly",
-      "latest_observation": "2026-11-20",
-      "used_observation": "2026-11-20"
-     }
-    }
-   }
+   "status": "ERROR",
+   "age_business_days": 4,
+   "publication_frequency": "weekly:SAT",
+   "slow_fallback": false
   },
   {
    "file": "MFV_G8_walkforward_XAU.csv",
@@ -1860,8 +1772,8 @@
   {
    "file": "usd_factor/ecb_rates.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-26",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-30",
+   "expected_obs": "2026-11-27",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1874,8 +1786,8 @@
   {
    "file": "usd_factor/canonical.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-26",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-30",
+   "expected_obs": "2026-11-27",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1888,8 +1800,8 @@
   {
    "file": "AUD_NOWCAST.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1898,7 +1810,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1927,14 +1839,14 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 19,
+   "age_business_days": 21,
    "publication_frequency": "monthly:BD1",
    "slow_fallback": true
   },
   {
    "file": "votes.csv",
    "state": "NOT_MONITORED",
-   "have_max": "2026-11-25",
+   "have_max": "2026-11-27",
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
@@ -1962,8 +1874,8 @@
   {
    "file": "CHF_SPOT_1Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1976,8 +1888,8 @@
   {
    "file": "CHF_SPOT_2Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1990,8 +1902,8 @@
   {
    "file": "CHF_SPOT_3Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2004,8 +1916,8 @@
   {
    "file": "CHF_SPOT_4Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2018,8 +1930,8 @@
   {
    "file": "CHF_SPOT_5Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2032,8 +1944,8 @@
   {
    "file": "CHF_SPOT_6Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2046,8 +1958,8 @@
   {
    "file": "CHF_SPOT_7Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2060,8 +1972,8 @@
   {
    "file": "CHF_SPOT_8Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2074,8 +1986,8 @@
   {
    "file": "CHF_SPOT_9Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2088,8 +2000,8 @@
   {
    "file": "CHF_SPOT_10Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2102,8 +2014,8 @@
   {
    "file": "CHF_SPOT_11Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2116,8 +2028,8 @@
   {
    "file": "CHF_SPOT_12Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2130,8 +2042,8 @@
   {
    "file": "CHF_SPOT_13Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2144,8 +2056,8 @@
   {
    "file": "CHF_SPOT_14Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2158,8 +2070,8 @@
   {
    "file": "CHF_SPOT_15Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2172,8 +2084,8 @@
   {
    "file": "CHF_SPOT_16Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2186,8 +2098,8 @@
   {
    "file": "CHF_SPOT_17Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2200,8 +2112,8 @@
   {
    "file": "CHF_SPOT_18Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2214,8 +2126,8 @@
   {
    "file": "CHF_SPOT_19Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2228,8 +2140,8 @@
   {
    "file": "CHF_SPOT_20Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2242,8 +2154,8 @@
   {
    "file": "CHF_SPOT_21Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2256,8 +2168,8 @@
   {
    "file": "CHF_SPOT_22Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2270,8 +2182,8 @@
   {
    "file": "CHF_SPOT_23Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2284,8 +2196,8 @@
   {
    "file": "CHF_SPOT_24Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2298,8 +2210,8 @@
   {
    "file": "CHF_SPOT_25Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2312,8 +2224,8 @@
   {
    "file": "CHF_SPOT_26Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2326,8 +2238,8 @@
   {
    "file": "CHF_SPOT_27Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2340,8 +2252,8 @@
   {
    "file": "CHF_SPOT_28Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2354,8 +2266,8 @@
   {
    "file": "CHF_SPOT_29Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2368,8 +2280,8 @@
   {
    "file": "CHF_SPOT_30Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "calendar": "CH",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2410,8 +2322,8 @@
   {
    "file": "DE_10Y_PAR_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-26",
-   "expected_obs": "2026-11-26",
+   "have_max": "2026-11-30",
+   "expected_obs": "2026-11-30",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2424,8 +2336,8 @@
   {
    "file": "ES_10Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2438,8 +2350,8 @@
   {
    "file": "ES_DE_10Y_SPREAD_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-11-24",
-   "expected_obs": "2026-11-24",
+   "have_max": "2026-11-26",
+   "expected_obs": "2026-11-26",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2452,8 +2364,8 @@
   {
    "file": "SWPT.csv",
    "state": "NO_PUBLICATION",
-   "have_max": "2026-11-18",
-   "expected_obs": "2026-11-18",
+   "have_max": "2026-11-25",
+   "expected_obs": "2026-11-25",
    "calendar": "US",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
@@ -2467,23 +2379,23 @@
    "file": "s01b/state.json",
    "state": "CURRENT",
    "status": "CURRENT",
-   "have_max": "2026-11-25",
-   "expected_obs": "2026-11-25",
+   "have_max": "2026-11-27",
+   "expected_obs": "2026-11-27",
    "reason": "Última evaluación definitiva; PROVISIONAL no cuenta como cierre",
    "flags": []
   },
   {
    "file": "alerts/brief.json",
-   "status": "LATE",
-   "state": "LATE",
-   "have_max": "2026-11-25T04:37:16Z",
+   "status": "CURRENT",
+   "state": "CURRENT",
+   "have_max": "2026-11-30T15:51:43Z",
    "flags": []
   },
   {
    "file": "BOOK_RISK.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-11-26",
+   "have_max": "2026-11-30",
    "flags": []
   },
   {
@@ -2593,15 +2505,6 @@
    "reason": "NO DISPONIBLE: fuente trimestral excluida; máximo mensual"
   },
   {
-   "file": "vps/g8-nzd-b2-daily.service",
-   "status": "ERROR",
-   "state": "FAILED",
-   "flags": [
-    "VPS_UNITS"
-   ],
-   "reason": "unidad systemd en fallo (result=exit-code rc=1); un timer que falla es una incidencia aunque el fichero esté al día"
-  },
-  {
    "file": "vps/code_lag:enzo_ops.py",
    "status": "ERROR",
    "state": "CODE_LAG",
@@ -2609,7 +2512,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-11-26T10:52:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=17101)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=362692)"
   },
   {
    "file": "vps/code_lag:enzo_ops_clean_clone.py",
@@ -2619,7 +2522,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-11-25T21:07:21Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=66595)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=412186)"
   },
   {
    "file": "vps/code_lag:enzo_ops_sudo.sh",
@@ -2629,27 +2532,17 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-11-25T21:07:21Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_sudo.sh, age_sec=66595)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_sudo.sh, age_sec=412186)"
   },
   {
-   "file": "vps/code_lag:freshness_watch.py",
+   "file": "vps/code_lag:watch_vps_jobs.py",
    "status": "ERROR",
    "state": "CODE_LAG",
    "flags": [
     "VPS_UNITS"
    ],
-   "have_max": "2026-11-26T10:52:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (freshness_watch.py, age_sec=17101)"
-  },
-  {
-   "file": "vps/code_lag:swpt_weekly.py",
-   "status": "ERROR",
-   "state": "CODE_LAG",
-   "flags": [
-    "VPS_UNITS"
-   ],
-   "have_max": "2026-11-25T12:22:18Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (swpt_weekly.py, age_sec=98098)"
+   "have_max": "2026-11-30T13:37:12Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (watch_vps_jobs.py, age_sec=7195)"
   }
  ],
  "note": "Fechas de observación y calendario de cada fuente. UNKNOWN no significa fresco. EST no es dato oficial."
