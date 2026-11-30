@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import yaml
 
@@ -14,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import freshness_report
 from freshness_report import TreeSource
 from g8common import runlog
 from ingest_watch import check_executors
@@ -119,6 +121,17 @@ class MonitoringConfigTests(unittest.TestCase):
         self.assertEqual(row["sources"].split("|"), [
             "vps:fetch_tona", "actions:fetch_tona", "step:tona", "mac:JP-TONA/tona",
         ])
+
+    def test_freshness_cli_passes_vps_schedule_to_build(self):
+        at = "2026-11-30T04:00:00Z"
+        with tempfile.TemporaryDirectory() as root, \
+                mock.patch.object(freshness_report.FR.SC, "load_vps_passes") as load, \
+                mock.patch.object(freshness_report, "build", return_value={"at_utc": at, "counts": {}}) as build, \
+                mock.patch.object(freshness_report, "current_engine"), \
+                mock.patch.object(freshness_report, "compare", return_value={"summary": {}}):
+            self.assertEqual(freshness_report.main(["--root", root, "--at", at]), 0)
+        load.assert_called_once_with(root)
+        self.assertIs(build.call_args.kwargs["source_passes"], load.return_value)
 
     def test_freshness_executions_filter_by_executor_job_and_record_type(self):
         with tempfile.TemporaryDirectory() as directory:

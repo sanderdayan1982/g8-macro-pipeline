@@ -511,7 +511,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     at = _utc(a.at) if a.at else datetime.now(UTC).replace(microsecond=0)
     src = GitSource(a.root, a.git_ref, at) if a.git_ref else TreeSource(a.root)
-    rep = build(a.root, at, src)
+    rep = build(a.root, at, src, source_passes=FR.SC.load_vps_passes(a.root))
     cmp_ = compare(rep, current_engine(a.root, at, src))
     rep["compare_summary"] = cmp_["summary"]
     out = os.path.join(a.root, a.out) if not os.path.isabs(a.out) else a.out
