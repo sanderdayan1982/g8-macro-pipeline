@@ -11,6 +11,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DAYS = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
 
 
 def load_calendars(root=ROOT):
@@ -45,6 +46,35 @@ def load_passes(root=ROOT):
         return list(csv.DictReader(fh))
 
 
+def weekdays(spec):
+    spec = (spec or "mon-sun").strip().lower()
+    if "-" in spec:
+        a, b = spec.split("-")
+        i, j = DAYS[a], DAYS[b]
+        return set(range(i, j + 1)) if i <= j else set(range(i, 7)) | set(range(0, j + 1))
+    return {DAYS[x] for x in spec.split("|")}
+
+
+def load_vps_passes(root):
+    """Pasadas por fuente de frescura, a partir del horario local del ejecutor."""
+    passes = {}
+    try:
+        with open(os.path.join(root, "sources", "executors.csv"), encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                if row["executor_id"] != "vps-prod":
+                    continue
+                source = "vps:" + row["job"]
+                days = weekdays(row.get("days"))
+                passes[source] = [
+                    dict(pass_id=source, group=source, status="ACTIVE", local_time=hm,
+                         timezone=row["timezone"], weekdays=days)
+                    for hm in row["run_times_local"].split("|")
+                ]
+    except FileNotFoundError:
+        pass
+    return passes
+
+
 def _cron_days(field):
     if field == "*":
         return set(range(7))
@@ -70,7 +100,7 @@ def pass_times(p, start_utc, end_utc):
                 t = datetime(day.year, day.month, day.day, int(h), int(m), tzinfo=timezone.utc)
                 if start_utc <= t <= end_utc:
                     out.append(t)
-        elif p.get("local_time"):
+        elif p.get("local_time") and ("weekdays" not in p or day.weekday() in p["weekdays"]):
             hh, mm = [int(x) for x in p["local_time"].split(":")]
             t = datetime(day.year, day.month, day.day, hh, mm, tzinfo=ZoneInfo(p["timezone"])).astimezone(timezone.utc)
             if start_utc <= t <= end_utc:

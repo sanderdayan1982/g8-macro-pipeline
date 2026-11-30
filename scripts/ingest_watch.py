@@ -42,7 +42,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from g8common import notify, runlog  # noqa: E402
+from g8common import notify, runlog, schedule  # noqa: E402
 
 try:
     from zoneinfo import ZoneInfo
@@ -50,7 +50,6 @@ except ImportError:                                           # pragma: no cover
     ZoneInfo = None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DAYS = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
 FAIL_FAMILY = {"INVALID", "PUBLISH_FAIL"}
 
 
@@ -59,20 +58,11 @@ def _read_csv(path):
         return list(csv.DictReader(fh))
 
 
-def _days(spec):
-    spec = (spec or "mon-sun").strip().lower()
-    if "-" in spec:
-        a, b = spec.split("-")
-        i, j = DAYS[a], DAYS[b]
-        return set(range(i, j + 1)) if i <= j else set(range(i, 7)) | set(range(0, j + 1))
-    return {DAYS[x] for x in spec.split("|")}
-
-
 def last_due_slot(row, now_utc):
     """Última ejecución programada (UTC) cuyo plazo de aviso ya venció, o None."""
     tz = ZoneInfo(row["timezone"])
     after = timedelta(minutes=float(row["alert_after_min"]))
-    days = _days(row.get("days"))
+    days = schedule.weekdays(row.get("days"))
     local_now = now_utc.astimezone(tz)
     best = None
     for back in range(0, 8):
@@ -101,7 +91,8 @@ def check_executors(root, now_utc, alerts, info):
         if not af:
             info.append("%s/%s: vigilancia PENDIENTE-INSTALAR (sin active_from)" % (ex, job))
             continue
-        if now_utc < _parse(af + "T00:00:00Z" if len(af) == 10 else af):
+        active_from = _parse(af + "T00:00:00Z" if len(af) == 10 else af)
+        if now_utc < active_from:
             continue
         slot = last_due_slot(row, now_utc)
         lp = os.path.join(root, runlog.latest_path(ex, job))
@@ -114,7 +105,7 @@ def check_executors(root, now_utc, alerts, info):
                 alerts[key + ":unreadable"] = "%s: latido ilegible en el repo" % ex
                 continue
         started = _parse(hb["started_utc"]) if hb else None
-        if slot is not None and (started is None or started < slot - timedelta(minutes=5)):
+        if slot is not None and slot >= active_from and (started is None or started < slot - timedelta(minutes=5)):
             local = slot.astimezone(ZoneInfo(row["timezone"]))
             alerts[key + ":missing"] = ("%s: sin latido de la ejecución de las %s (%s) del %s; último latido %s. "
                                         "NZD/CHF/TONA pueden no estar actualizándose." % (

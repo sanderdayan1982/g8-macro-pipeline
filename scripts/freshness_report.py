@@ -380,9 +380,10 @@ def _annotate_availability(r, ev):
     return r
 
 
-def build(root, at, src):
+def build(root, at, src, source_passes=None):
     rules, params, outputs, cals = FR.load_config(root)
     passes = FR.SC.load_passes(root)
+    source_passes = source_passes or {}
     # dos pasadas: primero las entradas no derivadas, luego los derivados con
     # el estado y la procedencia de esas entradas (t347u).
     first, derived_jobs, by_file = [], [], {}
@@ -394,8 +395,12 @@ def build(root, at, src):
         if derived:
             derived_jobs.append((o, rule, param, have, ev))
             continue
+        active_source = (o.get("sources") or "").partition("|")[0]
+        active_passes = source_passes.get(active_source)
+        if active_passes:
+            rule = dict(rule, query_groups=active_source)
         r = FR.evaluate(o, rule, param, cals, at, have, input_max_at=src.input_max_at, evidence=ev,
-                        facts=src.facts_for(o), passes=passes, runs=src.runs_for(o),
+                        facts=src.facts_for(o), passes=active_passes or passes, runs=src.runs_for(o),
                         evidence_available=src.evidence_available)
         _annotate_availability(r, ev)
         first.append(r)

@@ -174,6 +174,52 @@ class ExecutorWatchTests(unittest.TestCase):
         self.assertEqual(set(alerts), {"exec:vps-prod:fetch_tona:missing"})
         self.assertEqual(info, [])
 
+    def test_slot_before_activation_does_not_require_pointer(self):
+        self.assertEqual(self.check_tona("2026-11-30T02:31:00Z"), ({}, []))
+        alerts, _ = self.check_tona("2026-11-30T02:30:00Z")
+        self.assertEqual(set(alerts), {"exec:vps-prod:fetch_tona:missing"})
+
+
+class TonaHealthTests(unittest.TestCase):
+    def test_health_waits_until_vps_slot(self):
+        import shutil
+
+        import health_monitor as health
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shutil.copytree(ROOT / "sources", root / "sources")
+            (root / "data").mkdir()
+            (root / "data" / "TONA.csv").write_text("DATE,OPEN\n20260930,0.5\n", encoding="utf-8")
+
+            for minute, expected in ((29, "PENDING"), (30, "LATE")):
+                with self.subTest(minute=minute):
+                    now = datetime(2026, 10, 5, 2, minute, tzinfo=timezone.utc)
+                    report = health.build(root, now)
+                    tona = next(item for item in report["feeds"] if item["file"] == "TONA.csv")
+                    self.assertEqual(tona["status"], expected)
+
+    def test_health_uses_failure_status_of_configured_vps_writer(self):
+        import health_monitor as health
+
+        now = datetime(2026, 11, 30, 6, tzinfo=timezone.utc)
+        for rc, actions_finished, expected in (
+            (0, "2026-11-27T03:00:00Z", "CURRENT"),
+            (0, "2026-11-30T05:32:00Z", "CURRENT"),
+            (1, "2026-11-27T03:00:00Z", "ERROR"),
+            (None, "2026-11-27T03:00:00Z", "ERROR"),
+        ):
+            with self.subTest(rc=rc, actions_finished=actions_finished):
+                row = {"file": "TONA.csv", "state": "CURRENT", "have_max": "2026-11-27", "facts": {"by_source": {
+                    "actions:fetch_tona": {"rc": 1, "finished_utc": actions_finished},
+                }}}
+                if rc is not None:
+                    row["facts"]["by_source"]["vps:fetch_tona"] = {"rc": rc, "finished_utc": "2026-11-30T05:31:00Z"}
+                report = health.build(ROOT, now, report={"outputs": [row]})
+                tona = next(item for item in report["feeds"] if item["file"] == "TONA.csv")
+                self.assertEqual(tona["status"], expected)
+                self.assertEqual("LAST_FETCH_FAILED" in tona["flags"], expected == "ERROR")
+
 
 if __name__ == "__main__":
     unittest.main()
