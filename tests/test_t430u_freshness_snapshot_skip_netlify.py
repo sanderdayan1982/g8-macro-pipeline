@@ -23,7 +23,10 @@ class FreshnessSnapshotSkipNetlifyTests(unittest.TestCase):
         self.assertTrue(commits, "Expected at least one git commit -m line")
         for line in commits:
             with self.subTest(line=line.strip()):
-                self.assertIn("[skip netlify]", line)
+                args = shlex.split(line, comments=True)
+                message_index = args.index("-m") + 1
+                self.assertLess(message_index, len(args), "Expected a git commit message")
+                self.assertIn("[skip netlify]", args[message_index])
 
     def test_publish_step_stages_only_dashboard_snapshots(self):
         steps = self.workflow["jobs"]["snapshot"]["steps"]
