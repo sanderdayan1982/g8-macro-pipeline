@@ -2,7 +2,7 @@ file,rule_id,calendar,timezone,date_key,inputs,drivers,external_inputs,sources,n
 SOFR.csv,SOFR,US_REPO,America/New_York,,,,,actions:fetch_sofr|step:sofr,
 ESTR.csv,ESTR,TARGET,Europe/Berlin,,,,,actions:fetch_estr|step:estr,
 SONIA.csv,SONIA,GB,Europe/London,,,,,actions:fetch_sonia|step:sonia,
-TONA.csv,TONA,JP,Asia/Tokyo,,,,,actions:fetch_tona|step:tona|mac:JP-TONA/tona,
+TONA.csv,TONA,JP,Asia/Tokyo,,,,,vps:fetch_tona|actions:fetch_tona|step:tona|mac:JP-TONA/tona,
 CORRA.csv,CORRA,CA,America/Toronto,,,,,actions:fetch_corra|step:corra,
 AONIA.csv,AONIA,AU,Australia/Sydney,,,,,actions:fetch_aonia|step:aonia,
 FLOOR_USD.csv,FLOORS,US,America/New_York,,,,,actions:fetch_floor_spreads|step:floors,Calendario propio de la salida (no hereda los festivos de las otras jurisdicciones)

@@ -94,8 +94,8 @@ class TreeSource(object):
                         continue
         return out
 
-    # ── C3-2 · ejecuciones y hechos (eje B) por fuente: Actions (puntero + registro de ejecuciones), g8step y latido
-    #    del Mac (families[...].files, fetch_detail). Se leen los formatos existentes; no se modifica ningún emisor.
+    # ── C3-2 · ejecuciones y hechos (eje B) por fuente: Ingest de Actions/VPS, g8step y latido del Mac
+    #    (families[...].files, fetch_detail).
     def _json_files(self, rel, pattern=".json"):
         d = os.path.join(self.root, rel)
         out = []
@@ -126,7 +126,7 @@ class TreeSource(object):
 
     @staticmethod
     def _file_entry(v, family=None):
-        """Resultado por fichero. Actions: `written` = escrito en el árbol del job (el commit/push posterior no consta
+        """Resultado por fichero. Ingest: `written` = escrito en el árbol del job (el commit/push posterior no consta
         aquí). Mac (C3R1-1): el estado del fichero es la PROPUESTA de fusión; solo cuenta como escrito si la familia
         confirma la publicación (published=True y outcome PUBLISHED). Un rechazo queda como publish_failed."""
         v = v if isinstance(v, dict) else {}
@@ -145,18 +145,21 @@ class TreeSource(object):
         return out
 
     def executions(self, spec):
-        """Ejecuciones REALES registradas para una fuente «actions:<job>», «step:<nombre>» o «mac:<FAM>/<clave>»,
-        de la más antigua a la más reciente, sin duplicados (run_id)."""
+        """Ejecuciones reales de «actions:<job>», «vps:<job>», «step:<nombre>» o «mac:<FAM>/<clave>».
+
+        Se devuelven de la más antigua a la más reciente, sin duplicados (run_id).
+        """
         kind, _, name = spec.partition(":")
+        executor = {"actions": "actions", "vps": "vps-prod"}.get(kind)
         out, seen = [], set()
         for where, rec in self._records():
-            if kind == "actions" and rec.get("job") == name and rec.get("executor", "actions") == "actions" \
+            if executor is not None and rec.get("job") == name and rec.get("executor", "actions") == executor \
                     and "steps" not in rec:
-                key = ("actions", rec.get("run_id"))
+                key = (kind, rec.get("run_id"))
                 if key in seen:
                     continue
                 seen.add(key)
-                out.append({"source": "actions", "where": where, "run_id": rec.get("run_id"),
+                out.append({"source": kind, "where": where, "run_id": rec.get("run_id"),
                             "started_utc": rec.get("started_utc"), "finished_utc": rec.get("finished_utc"),
                             "rc": rec.get("rc"), "requests": [{"cls": q.get("cls"), "status": q.get("status")}
                                                               for q in (rec.get("requests") or [])],
@@ -377,9 +380,10 @@ def _annotate_availability(r, ev):
     return r
 
 
-def build(root, at, src):
+def build(root, at, src, source_passes=None):
     rules, params, outputs, cals = FR.load_config(root)
     passes = FR.SC.load_passes(root)
+    source_passes = source_passes or {}
     # dos pasadas: primero las entradas no derivadas, luego los derivados con
     # el estado y la procedencia de esas entradas (t347u).
     first, derived_jobs, by_file = [], [], {}
@@ -391,8 +395,12 @@ def build(root, at, src):
         if derived:
             derived_jobs.append((o, rule, param, have, ev))
             continue
+        active_source = (o.get("sources") or "").partition("|")[0]
+        active_passes = source_passes.get(active_source)
+        if active_passes:
+            rule = dict(rule, query_groups=active_source)
         r = FR.evaluate(o, rule, param, cals, at, have, input_max_at=src.input_max_at, evidence=ev,
-                        facts=src.facts_for(o), passes=passes, runs=src.runs_for(o),
+                        facts=src.facts_for(o), passes=active_passes or passes, runs=src.runs_for(o),
                         evidence_available=src.evidence_available)
         _annotate_availability(r, ev)
         first.append(r)
@@ -503,7 +511,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     at = _utc(a.at) if a.at else datetime.now(UTC).replace(microsecond=0)
     src = GitSource(a.root, a.git_ref, at) if a.git_ref else TreeSource(a.root)
-    rep = build(a.root, at, src)
+    rep = build(a.root, at, src, source_passes=FR.SC.load_vps_passes(a.root))
     cmp_ = compare(rep, current_engine(a.root, at, src))
     rep["compare_summary"] = cmp_["summary"]
     out = os.path.join(a.root, a.out) if not os.path.isabs(a.out) else a.out

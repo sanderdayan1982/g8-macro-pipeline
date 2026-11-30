@@ -417,7 +417,12 @@ def mark_unknown_overdue(items, now, rules, passes, cals, outputs=None, params=N
 def build(root, now, report=None, require_vps_status=False):
     root = Path(root)
     src = F.TreeSource(str(root))
-    report = report if report is not None else F.build(str(root), now, src)
+    source_passes = SC.load_vps_passes(root)
+    report = report if report is not None else F.build(str(root), now, src, source_passes=source_passes)
+    try:
+        outputs = load_freshness_outputs(root)
+    except (OSError, ValueError, csv.Error):
+        outputs = {}
     cals = SC.load_calendars(str(root))
     with (root / "sources/registry.csv").open() as f:
         registry = list(csv.DictReader(f))
@@ -453,9 +458,13 @@ def build(root, now, report=None, require_vps_status=False):
             else:
                 item.update(status="LATE", reason="SLA superado (B1): la observación %s sigue sin llegar 1 día hábil después de ser exigible (%s UTC)"
                             % (row.get("expected_obs"), row.get("overdue_since")))
-        # An HTTP success cannot close an outstanding error without a published
-        # output; existing ingest_watch also checks these facts independently.
-        if outstanding_fetch_failure(row.get("facts", {}).get("by_source") or {}, row['file']):
+        facts = (row.get("facts") or {}).get("by_source") or {}
+        active_source = (outputs.get(row["file"], {}).get("sources") or "").partition("|")[0]
+        # Si el primer origen tiene turno propio y ya registró un intento, manda su estado.
+        # El resto conserva la recuperación por publicación validada entre fuentes.
+        if active_source in source_passes and active_source in facts:
+            facts = {active_source: facts[active_source]}
+        if outstanding_fetch_failure(facts, row["file"]):
             item["flags"] = item["flags"] + ["LAST_FETCH_FAILED"]
         for reg in regs.get(row["file"], []):
             # Monthly/manual budgets stay as registered. The calendar is LOCAL.
@@ -560,8 +569,7 @@ def build(root, now, report=None, require_vps_status=False):
         with (root / "sources/schedules.csv").open(encoding="utf-8") as fh:
             overdue_passes = list(csv.DictReader(fh))
         overdue_cals = SC.load_calendars(str(root))
-        overdue_outputs = load_freshness_outputs(root)
-        mark_unknown_overdue(items, now, overdue_rules, overdue_passes, overdue_cals, overdue_outputs)
+        mark_unknown_overdue(items, now, overdue_rules, overdue_passes, overdue_cals, outputs)
     except (OSError, ValueError, KeyError, TypeError, csv.Error):
         pass
     issues = [x for x in items if is_counted_issue(x)]
