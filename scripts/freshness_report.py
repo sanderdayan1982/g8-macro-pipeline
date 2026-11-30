@@ -94,8 +94,8 @@ class TreeSource(object):
                         continue
         return out
 
-    # ── C3-2 · ejecuciones y hechos (eje B) por fuente: Actions (puntero + registro de ejecuciones), g8step y latido
-    #    del Mac (families[...].files, fetch_detail). Se leen los formatos existentes; no se modifica ningún emisor.
+    # ── C3-2 · ejecuciones y hechos (eje B) por fuente: Ingest de Actions/VPS, g8step y latido del Mac
+    #    (families[...].files, fetch_detail).
     def _json_files(self, rel, pattern=".json"):
         d = os.path.join(self.root, rel)
         out = []
@@ -126,7 +126,7 @@ class TreeSource(object):
 
     @staticmethod
     def _file_entry(v, family=None):
-        """Resultado por fichero. Actions: `written` = escrito en el árbol del job (el commit/push posterior no consta
+        """Resultado por fichero. Ingest: `written` = escrito en el árbol del job (el commit/push posterior no consta
         aquí). Mac (C3R1-1): el estado del fichero es la PROPUESTA de fusión; solo cuenta como escrito si la familia
         confirma la publicación (published=True y outcome PUBLISHED). Un rechazo queda como publish_failed."""
         v = v if isinstance(v, dict) else {}
@@ -145,18 +145,21 @@ class TreeSource(object):
         return out
 
     def executions(self, spec):
-        """Ejecuciones REALES registradas para una fuente «actions:<job>», «step:<nombre>» o «mac:<FAM>/<clave>»,
-        de la más antigua a la más reciente, sin duplicados (run_id)."""
+        """Ejecuciones reales de «actions:<job>», «vps:<job>», «step:<nombre>» o «mac:<FAM>/<clave>».
+
+        Se devuelven de la más antigua a la más reciente, sin duplicados (run_id).
+        """
         kind, _, name = spec.partition(":")
+        executor = {"actions": "actions", "vps": "vps-prod"}.get(kind)
         out, seen = [], set()
         for where, rec in self._records():
-            if kind == "actions" and rec.get("job") == name and rec.get("executor", "actions") == "actions" \
+            if executor is not None and rec.get("job") == name and rec.get("executor", "actions") == executor \
                     and "steps" not in rec:
-                key = ("actions", rec.get("run_id"))
+                key = (kind, rec.get("run_id"))
                 if key in seen:
                     continue
                 seen.add(key)
-                out.append({"source": "actions", "where": where, "run_id": rec.get("run_id"),
+                out.append({"source": kind, "where": where, "run_id": rec.get("run_id"),
                             "started_utc": rec.get("started_utc"), "finished_utc": rec.get("finished_utc"),
                             "rc": rec.get("rc"), "requests": [{"cls": q.get("cls"), "status": q.get("status")}
                                                               for q in (rec.get("requests") or [])],

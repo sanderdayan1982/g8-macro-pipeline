@@ -100,11 +100,7 @@ jobs:
         continue-on-error: true
         id: aonia
 
-      - name: Fetch TONA (JPY RFR)
-        timeout-minutes: 6
-        run: python scripts/tools/g8step.py --name tona --cap 240 -- python scripts/fetch_tona.py
-        continue-on-error: true
-        id: tona
+      # t431u: TONA sale de Actions; único escritor la unidad g8-tona-daily del VPS (orden Sander 30-nov-2026)
 
       - name: Fetch CORRA (CAD RFR)
         timeout-minutes: 6
@@ -210,7 +206,6 @@ jobs:
           echo "| ESTR       | ${{ steps.estr.outcome }} |" >> $GITHUB_STEP_SUMMARY
           echo "| SONIA      | ${{ steps.sonia.outcome }} |" >> $GITHUB_STEP_SUMMARY
           echo "| AONIA      | ${{ steps.aonia.outcome }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| TONA       | ${{ steps.tona.outcome }} |" >> $GITHUB_STEP_SUMMARY
           echo "| CORRA      | ${{ steps.corra.outcome }} |" >> $GITHUB_STEP_SUMMARY
           echo "| NZD OCR    | ${{ steps.ocr.outcome }} |" >> $GITHUB_STEP_SUMMARY
           echo "| BoE Bank Rate (GB)  | ${{ steps.gb_policy.outcome }} |" >> $GITHUB_STEP_SUMMARY

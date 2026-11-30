@@ -1,4 +1,4 @@
-"""ingest — contexto de ingestión de un descargador de Actions (lote 3, adopción progresiva).
+"""ingest — contexto de ingestión de un descargador (lote 3, adopción progresiva).
 
 Un descargador que lo adopta:
   ctx = ingest.Ingest("fetch_estr")                      # registro, presupuesto, not_before, cuarentena
@@ -9,8 +9,8 @@ Un descargador que lo adopta:
 
 Registros (un único escritor por fichero: ese descargador; los workflows están serializados por el grupo de
 concurrencia g8-shared-data-alerts):
-  data/_ingest/runs/actions/<descargador>/<AAAA-MM>.jsonl    (solo alta: una línea por ejecución)
-  data/_ingest/latest/actions__<descargador>.json            (puntero: última ejecución y not_before vigentes)
+  data/_ingest/runs/<ejecutor>/<descargador>/<AAAA-MM>.jsonl (solo alta: una línea por ejecución)
+  data/_ingest/latest/<ejecutor>__<descargador>.json         (puntero: última ejecución y not_before vigentes)
   data/_ingest/quarantine/<FICHERO>.json                      (candidatos en confirmación, decisión T06)
   data/_ingest/decisions/<FICHERO>/*.json                     (decisiones manuales del operador, las crea él)
 """
@@ -18,6 +18,7 @@ import csv
 import hashlib
 import json
 import os
+import sys
 import time
 from datetime import datetime, timezone
 from urllib.parse import urlencode
@@ -25,7 +26,10 @@ from urllib.parse import urlencode
 from . import defer, g8http, runlog, series as S
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-EXECUTOR = "actions"
+EXECUTOR = os.environ.get("G8_INGEST_EXECUTOR", "actions")
+if EXECUTOR not in {"actions", "vps-prod"}:
+    print("[ingest] Valor inválido de G8_INGEST_EXECUTOR. Se usa actions.", file=sys.stderr)
+    EXECUTOR = "actions"
 TEST_TRANSPORT = None          # las pruebas inyectan aquí un transporte local (respuestas grabadas)
 TEST_CLOCK = None              # las pruebas inyectan un reloj simulado (sin esperas reales)
 

@@ -1,2 +1,3 @@
 executor_id,job,timezone,run_times_local,days,alert_after_min,active_from,recovery,provisional,justification
+vps-prod,fetch_tona,Africa/Malabo,03:30,mon-fri,225,,timer systemd g8-tona-daily (no dispatcher); reintento 06:30 WAT solo si a las 03:30 no hubo dato nuevo,Y,"t431u: opción A, un solo escritor. El aviso vence 45 min después del reintento."
 vps-prod,nzchf-tona,Africa/Malabo,19:30,mon-sun,45,2026-11-23T18:30:00Z,timer systemd g8-nzd-b2-daily (no dispatcher),Y,"t334u: el job sale del Mac (com.g8.nzd-b2). Misma hora 19:30 WAT. RBNZ vía G8NET /proxy/rbnz (Netlify). Commits [vps-push]. SNB1A diario es un timer aparte (g8-snb-daily)."
