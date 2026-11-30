@@ -29,6 +29,8 @@ import dispatch_workflows as D  # noqa: E402
 
 TOKEN = "github_pat_SECRET_DISPATCH_do_not_print"
 EXCLUDED = {"ingest_watch.yml", "maintenance_agent.yml"}  # cme_options sale: el colector ya no paga dos veces (orden Sander 19-nov)
+# t431u · orden expresa de Sander 30-nov-2026: cme_options.yml queda solo con workflow_dispatch; el dispatcher del VPS es el único escritor, así que el yml no tiene crons que comparar.
+DISPATCH_ONLY = {"cme_options.yml"}
 # t334u, orden expresa Sander 22-nov: SWPT se engancha en .github/ con cron propio.
 # No es un turno del dispatcher (candado de 49 de test_dispatch_prod.py intacto).
 # t339u, orden expresa Sander 23-nov: nuevo workflow soberano 10Y
@@ -164,7 +166,10 @@ class Consistency(unittest.TestCase):
             by_wf.setdefault(s["workflow"], set()).add(s["cron"])
             D.parse_cron(s["cron"])
         for wf, crons in by_wf.items():
-            self.assertEqual(crons, self.crons(wf), wf)
+            if wf in DISPATCH_ONLY:
+                self.assertEqual(self.crons(wf), set(), wf)
+            else:
+                self.assertEqual(crons, self.crons(wf), wf)
         scheduled = {n for n in os.listdir(self.wdir) if n.endswith(".yml") and self.crons(n)}
         self.assertEqual(scheduled - set(by_wf) - EXCLUDED - STANDALONE, set(), "workflow con cron sin turno ni exclusión")
         self.assertEqual(set(by_wf) & (EXCLUDED | STANDALONE), set())
