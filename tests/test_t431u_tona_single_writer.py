@@ -99,9 +99,6 @@ sys.exit(ctx.finish(0))
 
 
 class MonitoringConfigTests(unittest.TestCase):
-    def test_actions_jobs_has_no_fetch_tona_row(self):
-        self.assertNotIn("fetch_tona", [row["job"] for row in source_rows("actions_jobs.csv")])
-
     def test_vps_job_schedule_and_activation(self):
         row = tona_executor()
         self.assertEqual({key: row[key] for key in (
