@@ -1,11 +1,11 @@
 {
- "generated_utc": "2026-12-01T06:13:05Z",
+ "generated_utc": "2026-12-01T09:05:23Z",
  "section_numbering": "00-07",
  "doctrine": "Contexto de composición. La dirección nace en el embudo 7+1 (TradingView); el dashboard informa, no decide. Ninguna línea es una señal de entrada.",
  "as_of": {
   "rates": "2026-12-01",
   "cot": "2026-11-24",
-  "options": null,
+  "options": "2026-11-27",
   "metals": "2026-11-24",
   "s01b": "2026-11-30",
   "factor": "2026-11-30"
@@ -13,7 +13,7 @@
  "gates": {
   "pos_twin": {
    "status": "PASSED",
-   "label": "POS twin-test: PASSED (60 barras, 13.9 sem)",
+   "label": "POS twin-test: PASSED (60 barras, 14.0 sem)",
    "bars": 60,
    "from": "2026-08-25",
    "to": "2026-09-29"
@@ -214,7 +214,8 @@
     "NOM SNB live",
     "REAL ex post (nom − IPC a/a BFS 10/2026); BE = IPC a/a, no breakeven",
     "TP ACM K=3 (nowcast 10Y)",
-    "COT DIV LF/AM"
+    "COT DIV LF/AM",
+    "walls PROXY"
    ],
    "nom": 0.583,
    "real": -0.917,
@@ -233,19 +234,14 @@
    "cot_state": "STRETCH-"
   }
  ],
- "notes": [
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')"
- ],
  "doctor_summary": {
   "priority_counts": {
-   "daily": 8,
-   "weekly": 2,
+   "daily": 12,
+   "weekly": 1,
    "monthly": 0,
    "prohibited": 0
   },
-  "incidents_count": 10,
-  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 8 · 2º Semanal: 2 · 3º Mensual: 0):\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1,\n• [1º/WARNING] actions:job:verify_usd_factor:step:private_verify_usd_factor: Actions verify_usd_factor: el paso private_verify_usd_factor terminó con código 1 (ver el \n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t\n• [1º/WARNING] proxy:active:NZD_CASH_ON: G8 · NZD_CASH_ON: PROXY activo = NZD_OCR del 2026-11-13 al 2026-11-26 (fuente/fecha visibl\n• [1º/WARNING] proxy:late3:CHF_SPOT_10Y: G8 · CHF_SPOT_10Y: 3 días hábiles tarde (último oficial 2026-10-30, esperado 2026-11-30, 2"
+  "incidents_count": 13,
+  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 12 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1,\n• [1º/WARNING] actions:job:verify_usd_factor:step:private_verify_usd_factor: Actions verify_usd_factor: el paso private_verify_usd_factor terminó con código 1 (ver el \n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t\n• [1º/WARNING] proxy:active:NZD_CASH_ON: G8 · NZD_CASH_ON: PROXY activo = NZD_OCR del 2026-11-13 al 2026-11-30 (fuente/fecha visibl\n• [1º/WARNING] proxy:late2:ACM_TP_10Y: G8 · ACM_TP_10Y: 2 días hábiles tarde (último oficial 2026-11-25, esperado 2026-11-30, 2 d"
  }
 }
