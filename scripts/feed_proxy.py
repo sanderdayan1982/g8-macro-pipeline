@@ -342,9 +342,7 @@ def apply_one(root, sub, cals, as_of, file_text=None, sub_text=None, force_from=
         else:
             kept_proxy.append(p)
 
-    # Los huecos históricos se conservan. Solo la cola PROXY prolonga el relleno.
-    has_trailing_proxy = any(last_off is None or p["date"] > last_off for p in kept_proxy)
-    should_fill = st.late_bd >= 3 or has_trailing_proxy or force_from is not None
+    should_fill = st.late_bd >= 3 or bool(kept_proxy) or force_from is not None
     new_proxies = list(kept_proxy)
     start = force_from or (last_off + timedelta(days=1) if last_off else None)
     if should_fill and start and fill_to and start <= fill_to:
