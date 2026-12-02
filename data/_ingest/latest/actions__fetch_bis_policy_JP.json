@@ -1,18 +1,13 @@
 {
- "errors": [
-  {
-   "detail": "BIS API failed; official WS_CBPOL bulk fallback verified on 20 observations",
-   "kind": "DEGRADED"
-  }
- ],
+ "errors": [],
  "executor": "actions",
  "failing_since_utc": null,
  "files": {
   "JP_POLICY.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261202T170041Z_actions_fetch-bis-policy-jp_0c1f:f2cd92de616c",
-   "dropped_by_source": 0,
+   "download_id": "20261202T213304Z_actions_fetch-bis-policy-jp_839a:6fbdadad80d8",
+   "dropped_by_source": 1,
    "file": "JP_POLICY.csv",
    "held": [],
    "new": 0,
@@ -22,10 +17,10 @@
    "status": "NOOP"
   }
  },
- "finished_utc": "2026-12-02T17:01:26Z",
- "gh_run_id": "46930360700",
+ "finished_utc": "2026-12-02T21:33:38Z",
+ "gh_run_id": "46975002298",
  "job": "fetch_bis_policy_JP",
- "last_ok_utc": "2026-12-02T17:01:26Z",
+ "last_ok_utc": "2026-12-02T21:33:38Z",
  "not_before": {},
  "rc": 0,
  "requests": [
@@ -35,40 +30,21 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 2.2,
+     "secs": 33.41,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Wed, 02 Dec 2026 17:00:43 GMT",
+   "date_header": "Wed, 02 Dec 2026 21:33:07 GMT",
    "detail": "",
    "last_modified": null,
    "not_before_epoch": null,
    "redirects": [],
    "status": 200,
    "url": "https://stats.bis.org/api/v1/data/WS_CBPOL/D.JP/all?format=csv&startPeriod=2021-12-03"
-  },
-  {
-   "attempts": [
-    {
-     "cls": "OK",
-     "detail": "",
-     "n": 1,
-     "secs": 36.98,
-     "status": 200
-    }
-   ],
-   "cls": "OK",
-   "date_header": "Wed, 02 Dec 2026 17:00:44 GMT",
-   "detail": "",
-   "last_modified": "Wed, 25 Nov 2026 12:13:17 GMT",
-   "not_before_epoch": null,
-   "redirects": [],
-   "status": 200,
-   "url": "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"
   }
  ],
- "run_id": "20261202T170041Z_actions_fetch-bis-policy-jp_0c1f",
- "started_utc": "2026-12-02T17:00:41Z",
+ "run_id": "20261202T213304Z_actions_fetch-bis-policy-jp_839a",
+ "started_utc": "2026-12-02T21:33:04Z",
  "step": "bis_jp"
 }

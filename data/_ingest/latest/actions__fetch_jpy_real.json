@@ -6,7 +6,7 @@
   "RY_G8_JPY.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261202T170552Z_actions_fetch-jpy-real_f530:c4b56ec7fc2e",
+   "download_id": "20261202T213653Z_actions_fetch-jpy-real_a2d4:c4b56ec7fc2e",
    "dropped_by_source": 0,
    "file": "RY_G8_JPY.csv",
    "held": [],
@@ -17,34 +17,53 @@
    "status": "NOOP"
   }
  },
- "finished_utc": "2026-12-02T17:05:55Z",
- "gh_run_id": "46930360700",
+ "finished_utc": "2026-12-02T21:36:54Z",
+ "gh_run_id": "46975002298",
  "job": "fetch_jpy_real",
- "last_ok_utc": "2026-12-02T17:05:55Z",
+ "last_ok_utc": "2026-12-02T21:36:54Z",
  "not_before": {},
  "rc": 0,
  "requests": [
   {
    "attempts": [
     {
+     "cls": "NO_PUBLICATION",
+     "detail": "404: sin publicación para esa fecha",
+     "n": 1,
+     "secs": 0.57,
+     "status": 404
+    }
+   ],
+   "cls": "NO_PUBLICATION",
+   "date_header": "Wed, 02 Dec 2026 21:36:53 GMT",
+   "detail": "404: sin publicación para esa fecha",
+   "last_modified": null,
+   "not_before_epoch": null,
+   "redirects": [],
+   "status": 404,
+   "url": "https://jsda-proxy.sanderdayan1982.workers.dev/2026/ES261202.csv"
+  },
+  {
+   "attempts": [
+    {
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 3.2,
+     "secs": 0.53,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Wed, 02 Dec 2026 17:05:54 GMT",
+   "date_header": "Wed, 02 Dec 2026 21:36:54 GMT",
    "detail": "",
    "last_modified": null,
    "not_before_epoch": null,
    "redirects": [],
    "status": 200,
-   "url": "https://jsda-proxy.sanderdayan1982.workers.dev/2026/ES261202.csv"
+   "url": "https://jsda-proxy.sanderdayan1982.workers.dev/2026/ES261201.csv"
   }
  ],
- "run_id": "20261202T170552Z_actions_fetch-jpy-real_f530",
- "started_utc": "2026-12-02T17:05:52Z",
+ "run_id": "20261202T213653Z_actions_fetch-jpy-real_a2d4",
+ "started_utc": "2026-12-02T21:36:53Z",
  "step": "jpy_real"
 }
