@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import os
 import re
+import shlex
 import subprocess
 import sys
 import fnmatch
@@ -149,6 +150,25 @@ def auth_env(token, base=None, cwd=None):
     return env
 
 
+# t460u: driver de merge JSON por clave para data/_ingest/watch_state.json (lo declara .gitattributes).
+# Un driver de .gitattributes gana a «-X theirs»: dos jobs que refrescan el fichero ya no se pisan.
+WATCH_STATE_DRIVER = "watchStateJson"
+WATCH_STATE_HELPER = os.path.join("scripts", "tools", "watch_state_merge.py")
+
+
+def register_watch_state_driver(cwd, env):
+    """git config local del clon: merge.watchStateJson.driver. Sin el script en el clon no se registra
+    (git usa entonces el merge de texto de siempre) y se avisa por stderr."""
+    helper = os.path.join(cwd, WATCH_STATE_HELPER)
+    if not os.path.isfile(helper):
+        print("[vps_git] driver watch_state no registrado: falta %s en el clon" % WATCH_STATE_HELPER, file=sys.stderr)
+        return False
+    _run(["git", "config", "merge.%s.name" % WATCH_STATE_DRIVER, "watch_state.json merge by key"], cwd, env)
+    _run(["git", "config", "merge.%s.driver" % WATCH_STATE_DRIVER,
+          "%s %s %%O %%A %%B" % (shlex.quote(sys.executable), shlex.quote(helper))], cwd, env)
+    return True
+
+
 def _sync_then_push(cwd, env, remote, branch):
     """Fetch + rebase onto origin, then push. No ``pull --rebase --autostash``.
 
@@ -156,6 +176,7 @@ def _sync_then_push(cwd, env, remote, branch):
     the repo and restored after the push. ProtectHome-safe: uses env from
     auth_env(..., cwd=cwd).
     """
+    register_watch_state_driver(cwd, env)       # t460u: antes del rebase y del stash pop
     leftover = [p for st, p in iter_porcelain(cwd) if not _untracked(st)]
     stashed = False
     if leftover:

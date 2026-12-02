@@ -9,6 +9,8 @@
 # Excepción data/votes.csv (ORDEN_ENZO_REVISION-TRIPLE-01 bloque 2, 14-nov-2026 19:16 WAT):
 # -X theirs no resuelve ese fichero. El driver votesAppend deja los bytes de main como prefijo
 # y añade solo las filas de este commit cuya clave (fecha_cierre, script, ccy) no esté ya.
+# Excepción data/_ingest/watch_state.json (t460u): driver watchStateJson (scripts/tools/watch_state_merge.py),
+# fusión JSON por clave; si algún lado no se lee, el driver falla y el push aborta (no gana ningún lado).
 set -u
 n=${1:-5}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -23,6 +25,13 @@ touch .git/info/attributes
 grep -qxF "$attr_line" .git/info/attributes || printf '%s\n' "$attr_line" >> .git/info/attributes
 git config merge.votesAppend.name "votes.csv append-only by key"
 git config merge.votesAppend.driver "python3 \"$HELPER\" %O %A %B"
+# t460u: data/_ingest/watch_state.json lo refrescan varios jobs; .gitattributes lo asigna a este driver (merge JSON
+# por clave) y un driver de .gitattributes gana a «-X theirs». Sin el helper en el clon no se registra.
+WS_HELPER="$ROOT/scripts/tools/watch_state_merge.py"
+if [ -f "$WS_HELPER" ]; then
+  git config merge.watchStateJson.name "watch_state.json merge by key"
+  git config merge.watchStateJson.driver "python3 \"$WS_HELPER\" %O %A %B"
+fi
 for i in $(seq 1 "$n"); do
   echo "push: intento $i de $n"
   # t329u: --autostash guarda lo no commiteado (p. ej. un private_data pull)
