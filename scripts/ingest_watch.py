@@ -578,7 +578,8 @@ def main(argv=None, now=time.time, root=ROOT):
     now_ts = now()
     now_utc = datetime.fromtimestamp(now_ts, tz=timezone.utc)
     alerts, info, info_keys, retired = {}, [], set(), set()
-    book = notify.AlertBook(os.path.join(root, "data", "_ingest", "watch_state.json"))
+    # t454u: «ya avisado hoy» por clave (notified_day en watch_state.json), común a todos los jobs que lo refrescan
+    book = notify.AlertBook(os.path.join(root, "data", "_ingest", "watch_state.json"), daily_guard=True)
     for fn in (check_executors, check_actions, check_credentials, check_private_status, check_feed_proxy, check_duplicate_turn_publishes):
         try:
             if fn is check_actions:

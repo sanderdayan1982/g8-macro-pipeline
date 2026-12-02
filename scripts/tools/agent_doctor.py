@@ -752,6 +752,34 @@ def format_telegram_summary(diag):
     return "\n".join(out_lines)
 
 
+def doctor_digest(diag):
+    """t454u · huella estable del aviso del doctor: incidencias (id, estado) y auto-reparaciones, ordenadas."""
+    import hashlib
+    incs = sorted("%s|%s" % (i.get("id"), i.get("state")) for i in (diag.get("incidents") or []))
+    reps = sorted(str(a) for a in (diag.get("auto_repairs") or []))
+    return hashlib.sha256(json.dumps([incs, reps], ensure_ascii=False).encode("utf-8")).hexdigest()[:8]
+
+
+def _malabo_today(now=None):
+    """t454u · día civil en Africa/Malabo (UTC+1 fijo)."""
+    tz = dt.timezone(dt.timedelta(hours=1))
+    now = now if now is not None else dt.datetime.now(dt.timezone.utc)
+    return now.astimezone(tz).date().isoformat()
+
+
+def _write_doctor_mark(w_path, mark):
+    """t454u · guarda {"day","digest"} del último aviso del doctor en watch_state.json sin tocar el resto."""
+    wdoc = _load_json(w_path)
+    if not isinstance(wdoc, dict):
+        wdoc = {"active": {}, "pending": []}
+    wdoc["doctor"] = mark
+    os.makedirs(os.path.dirname(os.path.abspath(w_path)), exist_ok=True)
+    tmp = w_path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(wdoc, fh, indent=1, ensure_ascii=False, sort_keys=True)
+    os.replace(tmp, w_path)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=DATA)
@@ -793,7 +821,13 @@ def main(argv=None):
     if args.send_telegram:
         sys.path.insert(0, os.path.join(ROOT, "scripts"))
         import notify_telegram as NT
-        NT.send("<b>G8 MACRO PIPELINE · AGENTE DOCTOR</b>\n" + tg_txt)
+        w_path = os.path.join(args.data_dir, "_ingest", "watch_state.json")
+        mark = {"day": _malabo_today(), "digest": doctor_digest(diag)}
+        wdoc = _load_json(w_path)
+        if isinstance(wdoc, dict) and wdoc.get("doctor") == mark:
+            print("agent_doctor: ya avisado hoy (digest %s), sin Telegram" % mark["digest"])
+        elif NT.send("<b>G8 MACRO PIPELINE · AGENTE DOCTOR</b>\n" + tg_txt):
+            _write_doctor_mark(w_path, mark)
 
     if args.telegram_summary:
         print(tg_txt)
