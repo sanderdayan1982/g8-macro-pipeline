@@ -2,3 +2,6 @@
 # añaden líneas a la vez, git conserva las de ambas en vez de abortar el rebase; los lectores ordenan por fecha.
 data/_ingest/evidence/*.jsonl merge=union
 data/_ingest/runs/**/*.jsonl merge=union
+# t460u: watch_state.json lo refrescan varios jobs (VPS y Actions): merge JSON por clave, no «-X theirs» del fichero entero.
+# El driver (merge.watchStateJson.driver) lo registran vps/vps_git_push.py y scripts/tools/git_push_retry.sh.
+data/_ingest/watch_state.json merge=watchStateJson
