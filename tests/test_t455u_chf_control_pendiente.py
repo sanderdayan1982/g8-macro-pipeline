@@ -140,6 +140,23 @@ class ControlCHFPendiente(unittest.TestCase):
         self.assertIn(CONTROL, issues)
         self.assertIn(CONTROL, alerts)
 
+    def test_historial_parcial_no_reabre_la_espera_vencida(self):
+        self.publish_monthly("2026-12-02T09:00:00Z")
+        read_at = HM.F.TreeSource.read_at
+        first_snapshot = datetime.fromisoformat("2026-12-02T09:00:00+00:00")
+
+        def read_partial(src, name, instant):
+            if instant < first_snapshot:
+                return None
+            return read_at(src, name, instant)
+
+        with patch.object(HM.F.TreeSource, "read_at", read_partial):
+            for instant in ("2026-12-02T12:00:00Z", "2026-12-03T07:46:00Z"):
+                with self.subTest(instant=instant):
+                    control, _, _ = self.health(instant)
+                    self.assertEqual((control["status"], control["state"]), ("LATE", "OVERDUE"))
+                    self.assertIn("Historial de llegada sin confirmar", control["reason"])
+
     def test_un_nuevo_mes_no_reinicia_la_espera_por_el_insumo(self):
         report = HM.build(self.root, datetime.fromisoformat("2027-01-04T15:00:00+00:00"))
         control = next(item for item in report["feeds"] if item["file"] == CONTROL)

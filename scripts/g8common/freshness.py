@@ -350,15 +350,21 @@ def _chf_control_turn(obs, due, now, monthly_available):
     turn = due.replace(hour=7, minute=45, second=0, microsecond=0)
     fallback = turn if turn > due else turn + timedelta(days=1)
     available_before_turn = None
+    earliest_turn = turn
     while turn <= now:
         available_before_turn = monthly_available(obs, turn - timedelta(microseconds=1))
         if available_before_turn is True:
-            return turn, False
+            if turn == earliest_turn or turn <= fallback:
+                return turn, False
+            # Un árbol posterior con el cierre no demuestra que faltaba en los turnos sin historial.
+            break
+        if available_before_turn is False:
+            earliest_turn = turn + timedelta(days=1)
         turn += timedelta(days=1)
     # Si Git acredita la llegada después del último turno, se espera al siguiente.
     if available_before_turn is False and monthly_available(obs, now) is True:
         return turn, False
-    return fallback, True
+    return max(fallback, earliest_turn), True
 
 
 def evaluate(output, rule, param, cals, now, have_dates, input_max_at=None, evidence=None, facts=None, passes=None,
