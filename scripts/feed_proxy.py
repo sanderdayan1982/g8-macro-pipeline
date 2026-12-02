@@ -89,13 +89,21 @@ def load_substitutes(root=ROOT):
     path = os.path.join(root, SUB_FILE)
     if not os.path.exists(path):
         return []
+    monthly_files = _monthly_files(root)
+    registry = load_registry_meta(root)
     out = []
     with open(path, encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
             lag = (r.get("expected_lag_bd") or "").strip()
+            feed_id = (r.get("feed_id") or "").strip()
+            file = (r.get("file") or "").strip()
+            frequency = (r.get("frequency") or "").strip()
+            registry_frequency = registry.get(feed_id, {}).get("frequency", "")
+            if file in monthly_files or registry_frequency.lower().startswith("monthly"):
+                frequency = "monthly"
             out.append(SubRow(
-                feed_id=(r.get("feed_id") or "").strip(),
-                file=(r.get("file") or "").strip(),
+                feed_id=feed_id,
+                file=file,
                 primary_source=(r.get("primary_source") or "").strip(),
                 substitute_feed=(r.get("substitute_feed") or "").strip(),
                 substitute_file=(r.get("substitute_file") or "").strip(),
@@ -105,9 +113,24 @@ def load_substitutes(root=ROOT):
                 notes=(r.get("notes") or "").strip(),
                 calendar=(r.get("calendar") or "").strip(),
                 expected_lag_bd=int(lag) if lag.isdigit() else 0,
-                frequency=(r.get("frequency") or "").strip(),
+                frequency=frequency,
             ))
     return out
+
+
+def _monthly_files(root):
+    """Identifica los archivos con calendario mensual de publicación."""
+    path = Path(root) / "sources" / "freshness_rules.csv"
+    if not path.exists():
+        return set()
+    with path.open(encoding="utf-8", newline="") as fh:
+        return {
+            file.strip()
+            for rule in csv.DictReader(fh)
+            if rule["frequency"].strip().lower().startswith("monthly:")
+            for file in rule["files"].split(";")
+            if file.strip()
+        }
 
 
 def load_registry_meta(root=ROOT):
@@ -268,8 +291,10 @@ def inspect_feed(root, sub, cals, as_of, file_text=None, sub_text=None):
     off = official_rows(rows)
     last_off = off[-1]["date"] if off else None
     last_any = rows[-1]["date"] if rows else None
-    cal = sub.calendar
-    late, expected = late_business_days(cals, cal, last_off, as_of, sub.expected_lag_bd)
+    # El monitor de salud evalúa las publicaciones mensuales con su propio calendario.
+    late, expected = 0, None
+    if not sub.frequency.lower().startswith("monthly"):
+        late, expected = late_business_days(cals, sub.calendar, last_off, as_of, sub.expected_lag_bd)
     return FeedState(
         feed_id=sub.feed_id,
         file=sub.file,
@@ -288,11 +313,7 @@ def apply_one(root, sub, cals, as_of, file_text=None, sub_text=None, force_from=
     st, rows, off = inspect_feed(root, sub, cals, as_of, file_text, sub_text)
     events = []
     if official_text is not None:
-        off = official_rows(parse_rows(official_text))
-        # fechas que eran PROXY y ahora trae la primaria
-        recovered_pre = [p["date"] for p in proxy_rows(rows) if p["date"] in {r["date"] for r in off}]
-    else:
-        recovered_pre = []
+        st, _, off = inspect_feed(root, sub, cals, as_of, file_text=official_text)
     if sub.approval_status != "active" or not sub.substitute_file:
         if st.late_bd >= 2:
             kind = "late3" if st.late_bd >= 3 else "late2"
@@ -312,7 +333,7 @@ def apply_one(root, sub, cals, as_of, file_text=None, sub_text=None, force_from=
         fill_to = prev_bd(cals, sub.calendar, fill_to, 1)
 
     official_dates = {r["date"] for r in off}
-    recovered = list(recovered_pre)
+    recovered = []
     kept_proxy = []
     for p in proxy_rows(rows):
         if p["date"] in official_dates:
@@ -373,20 +394,15 @@ def apply_one(root, sub, cals, as_of, file_text=None, sub_text=None, force_from=
             text="G8 · %s: volvió la fuente primaria (%s). Se retiran las filas PROXY de %s. El dato oficial vuelve a usarse."
                  % (sub.feed_id, sub.primary_source, ", ".join(_iso(d) for d in recovered[:8]) + ("…" if len(recovered) > 8 else "")),
         ))
-    if new_st.late_bd >= 2 or new_proxies:
-        if new_proxies and (changed or new_st.proxy_dates):
-            first = min(p["date"] for p in new_proxies)
-            last = max(p["date"] for p in new_proxies)
-            events.append(Event(
-                key="proxy:active:%s" % sub.feed_id,
-                kind="proxy",
-                text="G8 · %s: PROXY activo = %s del %s al %s (fuente/fecha visibles en el CSV). Un dato PROXY no vota. Cuando %s vuelva, recuperación automática."
-                     % (sub.feed_id, sub.substitute_feed, _iso(first), _iso(last), sub.primary_source),
-            ))
-        elif new_st.late_bd >= 3 and sub.approval_status != "active":
-            events.append(_event(new_st, "late3", sub))
-        elif new_st.late_bd >= 2 and not new_proxies:
-            events.append(_event(new_st, "late2", sub))
+    if any(last_off is None or p["date"] > last_off for p in new_proxies):
+        events.append(Event(
+            key="proxy:active:%s" % sub.feed_id,
+            kind="proxy",
+            text="G8 · %s: PROXY activo = %s. Un dato PROXY no vota. Cuando %s vuelva, recuperación automática."
+                 % (sub.feed_id, sub.substitute_feed, sub.primary_source),
+        ))
+    elif new_st.late_bd >= 2:
+        events.append(_event(new_st, "late3" if new_st.late_bd >= 3 else "late2", sub))
     return (new_bytes if changed else None), events, new_st
 
 
@@ -474,10 +490,6 @@ def watch(root, as_of, apply=False, force_cash_from=None):
     return events, written, states
 
 
-# frequency is on registry, not SubRow — don't use that broken ternary. I'll attach frequency on SubRow in loader.
-# Fix watch() non-active branch in a follow-up patch if needed. For non-active daily feeds, 2bd/3bd alerts yes.
-# Skip event-driven / monthly / disabled via calendar notes: add frequency to SubRow.
-
 def check_for_ingest_watch(root, now_utc, alerts, info, prev_active=None):
     """Enganche de ingest_watch: solo avisa, no escribe CSV (el publicador del Mac aplica/recupera)."""
     as_of = now_utc.date() if hasattr(now_utc, "date") else now_utc
@@ -488,7 +500,7 @@ def check_for_ingest_watch(root, now_utc, alerts, info, prev_active=None):
     except Exception as e:
         alerts["proxy:error"] = "feed_proxy: error al revisar feeds: %s" % e
         return
-    active_proxy = [s for s in states if s.proxy_dates]
+    active_proxy = [ev for ev in events if ev.kind == "proxy"]
     late = [s for s in states if s.late_bd >= 2]
     info.append("feed_proxy: %d feeds revisados · %d con PROXY · %d tarde ≥2 d.h."
                 % (len(states), len(active_proxy), len(late)))

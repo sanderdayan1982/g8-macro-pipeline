@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from g8common import freshness as FR  # noqa: E402
 from g8common import runlog, series as S  # noqa: E402
+from fetch_chf_snb1a import SPOT_MONTHLY  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 UTC = timezone.utc
@@ -42,6 +43,7 @@ class TreeSource(object):
     def __init__(self, root):
         self.root = root
         self._git_ok = None
+        self._snapshots = {}
 
     def read(self, f):
         p = os.path.join(self.root, "data", f)
@@ -63,6 +65,18 @@ class TreeSource(object):
 
     def _git(self, *args):
         return subprocess.run(["git", "-C", self.root] + list(args), capture_output=True, check=True).stdout
+
+    def read_at(self, f, instant):
+        """Lee el fichero del último árbol publicado en la rama a esa hora."""
+        try:
+            if instant not in self._snapshots:
+                self._snapshots[instant] = self._git(
+                    "rev-list", "--first-parent", "-1", "--before=%d" % int(instant.timestamp()), "HEAD"
+                ).decode().strip()
+            commit = self._snapshots[instant]
+            return self._git("show", "%s:data/%s" % (commit, f)) if commit else None
+        except (OSError, subprocess.CalledProcessError):
+            return None
 
     def input_max_at(self, f, instant):
         """Fecha máxima de data/<f> en el instante dado: historial de git si lo hay; si no, historial de evidencia
@@ -377,6 +391,28 @@ def _annotate_availability(r, ev):
     return r
 
 
+def _monthly_availability(src):
+    """Un tenor con el cierre mensual basta para que SNB1A pueda generar una fila."""
+    current = {}
+
+    def available(obs, instant):
+        if obs not in current:
+            current[obs] = [f for f in SPOT_MONTHLY.values() if obs in _src_valued_obs(src, f)]
+        candidates = current[obs]
+        if instant is None:
+            return bool(candidates)
+        incomplete = False
+        for f in candidates:
+            data = src.read_at(f, instant)
+            if data is None:
+                incomplete = True
+            elif obs in FR.valued_obs_dates_from_bytes(data):
+                return True
+        return None if incomplete else False
+
+    return available
+
+
 def build(root, at, src):
     rules, params, outputs, cals = FR.load_config(root)
     passes = FR.SC.load_passes(root)
@@ -393,7 +429,8 @@ def build(root, at, src):
             continue
         r = FR.evaluate(o, rule, param, cals, at, have, input_max_at=src.input_max_at, evidence=ev,
                         facts=src.facts_for(o), passes=passes, runs=src.runs_for(o),
-                        evidence_available=src.evidence_available)
+                        evidence_available=src.evidence_available,
+                        monthly_available=_monthly_availability(src) if o["rule_id"] == "CHF_CURVE_MONTH_END" else None)
         _annotate_availability(r, ev)
         first.append(r)
         by_file[o["file"]] = r
