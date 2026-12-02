@@ -348,11 +348,17 @@ def classify_cause(fname, obs, due_first, now, scheduled, runs, downloads, evide
 def _chf_control_turn(obs, due, now, monthly_available):
     # Turno diario de vps/g8-snb-daily.timer. Se comprueba la entrada antes del arranque.
     turn = due.replace(hour=7, minute=45, second=0, microsecond=0)
+    fallback = turn if turn > due else turn + timedelta(days=1)
+    available_before_turn = None
     while turn <= now:
-        if monthly_available(obs, turn - timedelta(microseconds=1)):
-            return turn
+        available_before_turn = monthly_available(obs, turn - timedelta(microseconds=1))
+        if available_before_turn is True:
+            return turn, False
         turn += timedelta(days=1)
-    return None
+    # Si Git acredita la llegada después del último turno, se espera al siguiente.
+    if available_before_turn is False and monthly_available(obs, now) is True:
+        return turn, False
+    return fallback, True
 
 
 def evaluate(output, rule, param, cals, now, have_dates, input_max_at=None, evidence=None, facts=None, passes=None,
@@ -366,7 +372,8 @@ def evaluate(output, rule, param, cals, now, have_dates, input_max_at=None, evid
     evidence_available: False en reproducciones históricas (no existía el historial): la causa queda incierta.
     written_at: instante de la última escritura publicada de la salida (derivados), o None si se desconoce.
     provenance/input_states/input_shas/input_dates/input_obs/input_meta: procedencia de un derivado (t347u/t364u); opcionales.
-    monthly_available(obs, instant): presencia del cierre mensual para el control CHF. None como instante consulta el árbol evaluado."""
+    monthly_available(obs, instant): presencia del cierre mensual para el control CHF. Devuelve None si falta el historial.
+    None como instante consulta el árbol evaluado."""
     model = param["model"]
     cal = output.get("calendar") or rule.get("calendar") or ""
     tz = output.get("timezone") or rule.get("timezone") or "UTC"
@@ -381,20 +388,38 @@ def evaluate(output, rule, param, cals, now, have_dates, input_max_at=None, evid
     pubs = control_turn = None
     if rule["rule_id"] == "CHF_CURVE_MONTH_END" and monthly_available is not None:
         pubs = publications(rule, param, cal, tz, cals, now)
-        obs, due, _ = pubs[0]
+        obs, due, nominal_deadline = pubs[0]
         if obs not in (have_dates or ()):
             res.update(expected_obs=obs.isoformat(), due_obs=obs.isoformat(), due_since=_ts(due))
             if not monthly_available(obs, None):
-                res.update(state="DUE", reason="Espera el cierre mensual de rendeiduebd")
+                # SLA B1: un día hábil CH adicional desde la exigibilidad nominal.
+                # Un nuevo mes no reinicia la espera de un control que ya venía atrasado.
+                if have_dates:
+                    last_control = max(have_dates)
+                    nominal_deadline = min((ex for d, _, ex in pubs if d > last_control),
+                                           default=nominal_deadline)
+                input_deadline = sla_deadline(_ts(nominal_deadline), cal, cals)
+                res["overdue_at"] = _ts(input_deadline)
+                if now < input_deadline:
+                    res.update(state="DUE", reason="Espera el cierre mensual de rendeiduebd")
+                else:
+                    res.update(state="OVERDUE", reason="SLA agotado: falta el cierre mensual de rendeiduebd",
+                               missing=[obs.isoformat()], overdue_since=_ts(input_deadline),
+                               cause="INSUMO_MENSUAL_ATRASADO", cause_certainty="configuracion",
+                               flags=["CAUSA_INSUMO_MENSUAL_ATRASADO"])
+                    if rule.get("status") != "OFICIAL_GENERAL":
+                        res["flags"].append("RULE_PROVISIONAL")
                 return res
-            control_turn = _chf_control_turn(obs, due, now, monthly_available)
+            control_turn, used_fallback = _chf_control_turn(obs, due, now, monthly_available)
             # El timer admite 1 min de retraso y el servicio tiene 10 min de timeout.
             # Se reservan 30 min en total para ejecución, publicación y visibilidad en el monitor.
-            deadline = control_turn + timedelta(minutes=30) if control_turn else None
-            if deadline is None or now < deadline:
-                res.update(state="DUE", reason="Espera el primer turno de SNB1A con el cierre mensual y su margen")
-                if deadline is not None:
-                    res["overdue_at"] = _ts(deadline)
+            deadline = control_turn + timedelta(minutes=30)
+            if used_fallback:
+                res["reason"] = "Historial de llegada sin confirmar; plazo desde el primer turno de SNB1A tras la publicación nominal"
+            if now < deadline:
+                res.update(state="DUE", overdue_at=_ts(deadline))
+                if not used_fallback:
+                    res["reason"] = "Espera el primer turno de SNB1A con el cierre mensual y su margen"
                 return res
     if have_dates is None and control_turn is None:
         res.update(state="NO_OBS_DATE", reason="fichero ausente")

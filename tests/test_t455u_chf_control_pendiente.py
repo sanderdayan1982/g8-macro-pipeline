@@ -3,6 +3,7 @@
 
 import json
 import os
+from datetime import datetime
 from pathlib import Path
 import subprocess
 import sys
@@ -120,3 +121,27 @@ class ControlCHFPendiente(unittest.TestCase):
         self.assert_pending("2026-12-02T12:00:00Z")
         control, _, _ = self.health("2026-12-03T08:15:00Z")
         self.assertEqual(control["status"], "LATE")
+
+    def test_sin_historial_usa_el_turno_posterior_a_la_publicacion_nominal(self):
+        self.publish_monthly()
+        with patch.object(HM.F.TreeSource, "read_at", return_value=None):
+            self.assert_pending("2026-12-02T08:14:59Z")
+            control, issues, alerts = self.health("2026-12-02T08:15:00Z")
+        self.assertEqual((control["status"], control["state"]), ("LATE", "OVERDUE"))
+        self.assertIn("Historial de llegada sin confirmar", control["reason"])
+        self.assertIn(CONTROL, issues)
+        self.assertIn(CONTROL, alerts)
+
+    def test_sin_insumo_mensual_vence_un_dia_habil_despues_del_plazo_nominal(self):
+        self.assert_pending("2026-12-02T14:29:59Z")
+        control, issues, alerts = self.health("2026-12-02T14:30:00Z")
+        self.assertEqual((control["status"], control["state"]), ("LATE", "OVERDUE"))
+        self.assertEqual(control["cause"], "INSUMO_MENSUAL_ATRASADO")
+        self.assertIn(CONTROL, issues)
+        self.assertIn(CONTROL, alerts)
+
+    def test_un_nuevo_mes_no_reinicia_la_espera_por_el_insumo(self):
+        report = HM.build(self.root, datetime.fromisoformat("2027-01-04T15:00:00+00:00"))
+        control = next(item for item in report["feeds"] if item["file"] == CONTROL)
+        self.assertGreater(control["expected_obs"], NOV)
+        self.assertEqual((control["status"], control["cause"]), ("LATE", "INSUMO_MENSUAL_ATRASADO"))

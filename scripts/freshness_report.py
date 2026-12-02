@@ -401,8 +401,14 @@ def _monthly_availability(src):
         candidates = current[obs]
         if instant is None:
             return bool(candidates)
-        return any(obs in (FR.valued_obs_dates_from_bytes(src.read_at(f, instant)) or ())
-                   for f in candidates)
+        incomplete = False
+        for f in candidates:
+            data = src.read_at(f, instant)
+            if data is None:
+                incomplete = True
+            elif obs in FR.valued_obs_dates_from_bytes(data):
+                return True
+        return None if incomplete else False
 
     return available
 
