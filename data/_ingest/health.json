@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-02T00:26:00.602477Z",
+ "generated_utc": "2026-12-02T02:22:05.061259Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -57,7 +57,7 @@
    "slow_fallback": true
   }
  ],
- "unknown_count": 1,
+ "unknown_count": 2,
  "feeds": [
   {
    "file": "SOFR.csv",
@@ -108,7 +108,7 @@
    "file": "TONA.csv",
    "state": "CURRENT",
    "have_max": "2026-11-30",
-   "expected_obs": "2026-11-27",
+   "expected_obs": "2026-11-30",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -962,19 +962,20 @@
   },
   {
    "file": "NZD_CASH_ON.csv",
-   "state": "VERIFIED_SPARSE",
+   "state": "UNKNOWN_SCHEDULE",
    "have_max": "2026-11-30",
    "expected_obs": null,
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Última observación disponible en B2 diario, contrastada con descarga y publicación. Los huecos de cash del proveedor se conservan; no se inventan valores diarios.",
+   "reason": "Falta comprobar la última publicación B2 o su recepción íntegra. Una observación cash dispersa no se rellena.",
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "UNKNOWN",
    "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false,
-   "verified_download_utc": "2026-12-01T20:00:13Z"
+   "verified_download_utc": "2026-12-01T20:00:13Z",
+   "expected_resolution_utc": "2026-12-02T18:30:00Z"
   },
   {
    "file": "NZD_IIB_2025.csv",
@@ -1366,7 +1367,7 @@
    "file": "S01B.json",
    "state": "NOT_MONITORED",
    "have_max": "2026-12-01",
-   "expected_obs": "2026-11-30",
+   "expected_obs": "2026-12-01",
    "calendar": "TARGET",
    "basis": "EXCLUIDO_DE_CAMBIOS_F6",
    "reason": "Fecha del panel contrastada con estado y log definitivos CTF; no certifica por sí sola todas las entradas macro.",
@@ -2398,7 +2399,7 @@
    "state": "CURRENT",
    "status": "CURRENT",
    "have_max": "2026-12-01",
-   "expected_obs": "2026-11-30",
+   "expected_obs": "2026-12-01",
    "reason": "Última evaluación definitiva; PROVISIONAL no cuenta como cierre",
    "flags": []
   },
