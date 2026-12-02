@@ -197,7 +197,22 @@ class AuditFixesTest(unittest.TestCase):
         self.assertIn("--max-turns 30", maint_wf)
 
         watch_wf = read(".github/workflows/ingest_watch.yml")
-        self.assertIn("cron: '13 17 * * 1,3,5'", watch_wf)
+        # t451u · orden expresa de Sander 2-dic-2026: ingest_watch pasa al timer g8-ingest-watch del VPS
+        # (#77); el cron de GitHub se retira y el yml queda solo con workflow_dispatch.
+        on_block, inside = [], False
+        for line in watch_wf.splitlines():
+            if line.rstrip() == "on:":
+                inside = True
+                continue
+            if inside and line and not line[0].isspace() and not line.startswith("#"):
+                break
+            if inside:
+                on_block.append(line.split("#", 1)[0])
+        on_block = "\n".join(on_block)
+        self.assertTrue(inside)
+        self.assertNotIn("schedule:", on_block)
+        self.assertNotIn("cron:", on_block)
+        self.assertIn("workflow_dispatch:", on_block)
 
         netlify = read("netlify.toml")
         self.assertIn("':!docs/actas' ':!docs/*.md'", netlify)
