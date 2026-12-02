@@ -74,7 +74,8 @@ def _norm(txt):
     (p. ej. «sigue abierta: aplazada…») sí se reenvía.
     """
     t = str(txt or "").split(" — su registro ya no existe:")[0]
-    return re.sub(r"[0-9a-f]{7,40}|\d+", "#", t)
+    # t458u: un sha es palabra entera y lleva al menos un dígito, para no tragarse «acabada» / «decaded».
+    return re.sub(r"\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b|\d+", "#", t)
 
 
 class AlertBook(object):

@@ -18,7 +18,7 @@ from unittest import mock
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 sys.path.insert(0, os.path.join(ROOT, "scripts", "tools"))
-from g8common.notify import AlertBook  # noqa: E402
+from g8common.notify import AlertBook, _norm  # noqa: E402
 import agent_doctor as AD  # noqa: E402
 
 WAT = timezone(timedelta(hours=1))
@@ -119,6 +119,17 @@ class YaAvisadoHoy(unittest.TestCase):
         st = json.load(open(os.path.join(data, "_ingest", "watch_state.json"), encoding="utf-8"))
         self.assertEqual("2026-12-03", st["doctor"]["day"])
         self.assertIn(K, st["active"])                                  # no borra el resto de la foto
+
+
+    def test_7_norm_no_trata_acabada_como_sha(self):
+        # t458u: «acabada» / «decaded» son palabras con letras a-f, no shas; los textos son distintos → se reenvía.
+        a = "G8 · aviso: descarga acabada sin dato oficial."
+        b = "G8 · aviso: descarga decaded sin dato oficial."
+        self.assertNotEqual(_norm(a), _norm(b))
+        self.assertEqual(_norm("commits 20fe7fc3, 87ca058b"), _norm("commits abcdef1, 12345678"))
+        self.assertEqual(_norm("al 2026-11-26"), _norm("al 2026-11-30"))
+        self.assertEqual([("NEW", "k", a)], self.job({"k": a}, ts(1, 8, 0)))
+        self.assertEqual([("NEW", "k", b)], self.job({"k": b}, ts(1, 9, 0)))
 
 
 if __name__ == "__main__":
