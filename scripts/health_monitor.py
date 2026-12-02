@@ -15,6 +15,7 @@ from pathlib import Path
 
 import freshness_report as F
 import health_evidence as E
+from fetch_chf_snb1a import CONTROL_NAME as CHF_CONTROL
 from g8common import freshness as FR, schedule as SC, series, notify
 from tools.finalize_session import session_due
 
@@ -590,6 +591,9 @@ def main(argv=None):
         book = notify.AlertBook(str(ROOT / "data/_ingest/health_alert_state.json"))
         alerts = {x["file"]: "%s: %s · dato %s · esperado %s" % (x["file"], x["status"], x.get("have_max"), x.get("expected_obs")) for x in report["issues"]}
         plan = book.plan(alerts, now.timestamp())
+        # Si queda registrada una alerta anterior del control, la espera no es una recuperación.
+        if any(x["file"] == CHF_CONTROL and x["status"] == "PENDING" for x in report["feeds"]):
+            plan = [entry for entry in plan if entry[1] != CHF_CONTROL]
         sent, pending = set(), []
         # Bounded batches avoid marking truncated, unseen alerts as delivered.
         for i in range(0, len(plan), 8):
