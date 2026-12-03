@@ -422,6 +422,26 @@ def parse_all_sheets(xlsx_bytes_or_path, require_bracket=True):
     return out
 
 
+def fill_gap_results(xlsx_bytes_or_path, after, upto):
+    """t466u (orden de Sander 3-dic-2026): días con dato oficial en el libro leído que el CSV aún no tiene.
+    Devuelve, ordenados por fecha, los results de las hojas con  after < fecha < upto  (extremos excluidos:
+    `after` = última fila del CSV; `upto` = hoja más reciente, que ya calcula parse_workbook).
+    Mismo cálculo por hoja que el diario (compute_sheet, sin guardarraíl de bracket): ni más interpolación ni
+    otra metodología. Una hoja sin datos suficientes se omite (nada inventado). Nunca devuelve fechas
+    anteriores a `after`; solo cubre las hojas del libro que se ha descargado."""
+    wb, dated = _sheets_by_date(xlsx_bytes_or_path)
+    out = []
+    for sheet_date, sheet_name in dated:
+        if not (after < sheet_date < upto):
+            continue
+        r = compute_sheet(wb[sheet_name], sheet_date, strict=False)
+        if r is None:
+            sys.stderr.write("[fill-gaps] aviso: hoja %s sin datos suficientes; se omite\n" % sheet_date.isoformat())
+            continue
+        out.append(r)
+    return out
+
+
 # --------------------------------------------------------------------------- #
 # 3) ESCRITURA idempotente de RY_G8_EUR.csv  (upsert por DATE)
 # --------------------------------------------------------------------------- #
@@ -495,16 +515,44 @@ def render_upsert(new_rows, path):
     return f.getvalue().encode("utf-8")
 
 
-def publish_result(result):
+def last_csv_date(path):
+    """t466u: fecha (date) de la última fila publicada de `path`, o None si no existe o no tiene filas."""
+    best = None
+    if os.path.exists(path):
+        with open(path, "r", newline="") as f:
+            for parts in csv.reader(f):
+                if not parts:
+                    continue
+                head = parts[0].strip()
+                if len(parts) >= 4 and len(head) == 8 and head.isdigit() and (best is None or head > best):
+                    best = head
+    if best is None:
+        return None
+    try:
+        return dt.date(int(best[:4]), int(best[4:6]), int(best[6:8]))
+    except ValueError:
+        return None
+
+
+def publish_results(results):
     """Lote 3B: publicación segura — fusión monótona, validación de la serie (NOM10 con la plausibilidad del
     registro, fechas reales, horizonte) y escritura atómica. Ventana revisable: la última observación
-    (el escritor solo toca el día de la hoja; recalcular ese día no es una corrección histórica)."""
+    (el escritor solo toca el día de la hoja; recalcular ese día no es una corrección histórica).
+    t466u: `results` puede traer varios días (huecos posteriores a la última fila + el más reciente): TODOS
+    salen en UNA sola publicación (un solo ctx.publish). Con un único result es exactamente el comportamiento
+    anterior. Devuelve (fecha del último result, informe)."""
     ctx = _context()
     name = os.path.basename(OUT_CSV)
-    d, row = _result_row(result)
-    rep = ctx.publish(name, render_upsert({d: row}, os.path.join(ctx.root, "data", name)), revision_window=1,
+    new_rows = dict(_result_row(r) for r in results)
+    d = _result_row(results[-1])[0]
+    rep = ctx.publish(name, render_upsert(new_rows, os.path.join(ctx.root, "data", name)), revision_window=1,
                       measures=MEASURES)   # B3-1: la observación son las tres medidas
     return d, rep
+
+
+def publish_result(result):
+    """Un solo día (compatibilidad): igual que publish_results([result])."""
+    return publish_results([result])
 
 
 def write_rows(results, path=OUT_CSV):
@@ -625,11 +673,27 @@ def main():
                         % (result["date"].isoformat(), STALENESS_LIMIT_DAYS))
         return _context().finish(1)
 
+    # t466u: días con dato oficial POSTERIORES a la última fila del CSV y anteriores a la hoja más reciente.
+    # Nunca anteriores a la última fila. Un fallo aquí no impide publicar el día más reciente (como hasta ahora).
+    fills = []
+    try:
+        last = last_csv_date(os.path.join(_context().root, "data", os.path.basename(OUT_CSV)))
+        if last is not None and last < result["date"]:
+            import io
+            fills = fill_gap_results(io.BytesIO(data), last, result["date"])
+    except Exception as e:                          # noqa: BLE001
+        sys.stderr.write("[fill-gaps] aviso: no se pudieron calcular los días intermedios (%s); "
+                         "se publica solo la hoja más reciente\n" % e)
+        fills = []
+    if fills:
+        print("\nRelleno de huecos: %d día(s) posteriores a la última fila del CSV: %s"
+              % (len(fills), ", ".join(r["date"].strftime("%Y%m%d") for r in fills)))
+
     if args.dry_run:
         print("\n[--dry-run] OK (no se escribio CSV).")
         return 0
 
-    datestr, rep = publish_result(result)
+    datestr, rep = publish_results(fills + [result])
     print("\nPublicación %s -> fila %s: %s %s" % (OUT_CSV, datestr, rep["status"], rep.get("detail", "")))
     return _context().finish(0)
 
