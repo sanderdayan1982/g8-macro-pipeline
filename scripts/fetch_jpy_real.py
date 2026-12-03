@@ -84,6 +84,7 @@ OUT_CSV = os.path.join("data", "RY_G8_JPY.csv")
 TARGET_TENOR_Y = 10.0
 STALENESS_LIMIT_DAYS = 7
 LOOKBACK_DAYS = 9               # días hacia atrás a probar para hallar el último CSV
+FILL_MAX_BACK_DAYS = 45         # t467u: tope (días naturales hacia atrás desde el último fichero) del relleno de huecos
 ENCODING = "shift_jis"
 OTR_MIN_RESID = 8.5            # el on-the-run 10Y debe rondar ~9-10y; aviso si baja de esto
 
@@ -172,6 +173,60 @@ def fetch_latest_csv():
             continue
     raise RuntimeError("No encontré ningún ES*.csv del JSDA en los últimos %d días (%s)."
                        % (LOOKBACK_DAYS, last_err))
+
+
+def _fetch_day(d):
+    """t467u: el ES*.csv de UN día concreto, con la misma petición que fetch_latest_csv. None si ese día no hay
+    fichero (festivo / sin publicación: el 404 es «sin publicación», no un fallo) o si la descarga no sirve."""
+    url = _url_for(d)
+    try:
+        r = _context().requests(provider="jsda", not_found_is_no_publication=True).get(
+            url, headers={"User-Agent": UA, "Accept": "*/*"}, timeout=60)
+        data = r.content
+        if data and len(data) > 1000:
+            return data.decode(ENCODING, "replace")
+    except Exception as e:                          # noqa: BLE001
+        sys.stderr.write("[fill-gaps] aviso: %s sin fichero utilizable (%s)\n" % (d.isoformat(), type(e).__name__))
+    return None
+
+
+def last_csv_date(path):
+    """t467u: fecha (date) de la última fila publicada de `path`, o None si no existe o no tiene filas."""
+    best = None
+    if os.path.exists(path):
+        with open(path, "r", newline="") as f:
+            for parts in csv.reader(f):
+                if not parts:
+                    continue
+                head = parts[0].strip()
+                if len(parts) >= 4 and len(head) == 8 and head.isdigit() and (best is None or head > best):
+                    best = head
+    return _pdate(best) if best else None
+
+
+def fill_gap_results(after, upto, fetch_day=None):
+    """t467u (orden de Sander 3-dic-2026): días con fichero oficial del JSDA que el CSV aún no tiene.
+    Devuelve, ordenados por fecha, los results de los días hábiles con  after < día < upto  (extremos excluidos:
+    `after` = última fila del CSV; `upto` = fecha del fichero más reciente, que ya calcula el camino diario).
+    Mismo cálculo por día que el diario (parse_csv + compute): ni otra metodología ni nada inventado. Un día sin
+    fichero (festivo) o sin datos suficientes se omite. Nunca devuelve fechas anteriores a `after` y no mira más
+    allá de FILL_MAX_BACK_DAYS hacia atrás desde `upto`."""
+    fetch_day = fetch_day or _fetch_day
+    out, seen = [], set()
+    d = after + dt.timedelta(days=1)
+    while d < upto:
+        if d.weekday() < 5 and (upto - d).days <= FILL_MAX_BACK_DAYS:
+            text = fetch_day(d)
+            if text is not None:
+                try:
+                    fd, jgbi, noms = parse_csv(text)
+                    if after < fd < upto and fd not in seen:
+                        out.append(compute(fd, jgbi, noms))
+                        seen.add(fd)
+                except Exception as e:              # noqa: BLE001
+                    sys.stderr.write("[fill-gaps] aviso: %s no calculable (%s); se omite\n" % (d.isoformat(), e))
+        d += dt.timedelta(days=1)
+    return sorted(out, key=lambda r: r["date"])
 
 
 # --------------------------------------------------------------------------- #
@@ -330,10 +385,10 @@ def write_csv(result, path=OUT_CSV):
     return datestr
 
 
-def render_csv(result, path):
-    """Mismo contenido byte a byte que el escritor write_csv (result, path), en memoria (lote 3B)."""
+def render_csv_multi(results, path):
+    """t467u: como render_csv, pero con varios results (huecos + día más reciente) en la misma pasada.
+    Con un único result es byte a byte el contenido de siempre. Devuelve (fecha del último result, bytes)."""
     import io
-    datestr = result["date"].strftime("%Y%m%d")
     rows = {}
     if os.path.exists(path):
         with open(path, "r", newline="") as f:
@@ -345,23 +400,37 @@ def render_csv(result, path):
                     continue
                 if len(parts) >= 4 and h.isdigit():
                     rows[h] = [p.strip() for p in parts[:4]]
-    rows[datestr] = [datestr, "%g" % result["NOM10"], "%g" % result["REAL10"], "%g" % result["BE10"]]
+    for result in results:
+        k = result["date"].strftime("%Y%m%d")
+        rows[k] = [k, "%g" % result["NOM10"], "%g" % result["REAL10"], "%g" % result["BE10"]]
     f = io.StringIO(newline="")
     f.write(HEADER_COMMENT + "\n")
     w = csv.writer(f, lineterminator="\n")
     w.writerow(COLS)
     for k in sorted(rows):
         w.writerow(rows[k])
-    return datestr, f.getvalue().encode("utf-8")
+    return results[-1]["date"].strftime("%Y%m%d"), f.getvalue().encode("utf-8")
+
+
+def render_csv(result, path):
+    """Mismo contenido byte a byte que el escritor write_csv (result, path), en memoria (lote 3B)."""
+    return render_csv_multi([result], path)
+
+
+def publish_results(results):
+    """Lote 3B: fusión monótona + validación de la serie + escritura atómica (ver fetch_eur_real).
+    t467u: `results` puede traer varios días (huecos posteriores a la última fila + el más reciente): TODOS salen
+    en UNA sola publicación (un solo ctx.publish). Con un único result es exactamente el comportamiento anterior."""
+    ctx = _context()
+    name = os.path.basename(OUT_CSV)
+    datestr, data = render_csv_multi(results, os.path.join(ctx.root, "data", name))
+    return datestr, ctx.publish(name, data, revision_window=1,
+                      measures=MEASURES)   # B3-1: la observación son las tres medidas
 
 
 def publish_result(result):
-    """Lote 3B: fusión monótona + validación de la serie + escritura atómica (ver fetch_eur_real)."""
-    ctx = _context()
-    name = os.path.basename(OUT_CSV)
-    datestr, data = render_csv(result, os.path.join(ctx.root, "data", name))
-    return datestr, ctx.publish(name, data, revision_window=1,
-                      measures=MEASURES)   # B3-1: la observación son las tres medidas
+    """Un solo día (compatibilidad): igual que publish_results([result])."""
+    return publish_results([result])
 
 
 def freshness_gate(result):
@@ -416,10 +485,24 @@ def main():
         _context().fail("fuente sin actualizar: el último ES*.csv del JSDA es de %s (límite %d días)"
                         % (res["date"].isoformat(), STALENESS_LIMIT_DAYS))
         return _context().finish(1)
+    # t467u: días con fichero oficial POSTERIORES a la última fila del CSV y anteriores al fichero más reciente.
+    # Nunca anteriores a la última fila. Un fallo aquí no impide publicar el día más reciente (como hasta ahora).
+    fills = []
+    try:
+        last = last_csv_date(os.path.join(_context().root, "data", os.path.basename(OUT_CSV)))
+        if last is not None and last < res["date"]:
+            fills = fill_gap_results(last, res["date"])
+    except Exception as e:                          # noqa: BLE001
+        sys.stderr.write("[fill-gaps] aviso: no se pudieron calcular los días intermedios (%s); "
+                         "se publica solo el fichero más reciente\n" % e)
+        fills = []
+    if fills:
+        print("\nRelleno de huecos: %d día(s) posteriores a la última fila del CSV: %s"
+              % (len(fills), ", ".join(r["date"].strftime("%Y%m%d") for r in fills)))
     if args.dry_run:
         print("\n[--dry-run] OK (no se escribió CSV).")
         return 0
-    ds, rep = publish_result(res)
+    ds, rep = publish_results(fills + [res])
     print("\nPublicación %s -> fila %s: %s %s" % (OUT_CSV, ds, rep["status"], rep.get("detail", "")))
     return _context().finish(0)
 
