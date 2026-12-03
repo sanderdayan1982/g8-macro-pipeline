@@ -1,11 +1,11 @@
 {
- "generated_utc": "2026-12-03T15:30:24Z",
+ "generated_utc": "2026-12-03T15:51:53Z",
  "section_numbering": "00-07",
  "doctrine": "Contexto de composición. La dirección nace en el embudo 7+1 (TradingView); el dashboard informa, no decide. Ninguna línea es una señal de entrada.",
  "as_of": {
   "rates": "2026-12-03",
   "cot": "2026-11-24",
-  "options": "2026-12-02",
+  "options": null,
   "metals": "2026-12-01",
   "s01b": "2026-12-02",
   "factor": "2026-12-02"
@@ -22,7 +22,7 @@
  "bullets": [
   {
    "sec": "§02 Floor spreads",
-   "text": "USD +12.0 bp PRESSURE (z extremo) · EUR -5.6 bp AMPLE (z extremo) · GBP -1.5 bp AMPLE (z extremo) · CAD +5.0 bp TIGHT · NZD +9.0 bp TIGHT"
+   "text": "USD +9.0 bp TIGHT (z extremo) · EUR -5.6 bp AMPLE (z extremo) · GBP -1.5 bp AMPLE (z extremo) · CAD +5.0 bp TIGHT · NZD +9.0 bp TIGHT"
   },
   {
    "sec": "§03 Term premium",
@@ -67,9 +67,9 @@
    "tp": 1.374,
    "tp_z": 0.459096999805291,
    "tp_asof": "2026-12-01",
-   "rfr": 4.02,
-   "floor_bp": 12.0,
-   "floor_badge": "PRESSURE",
+   "rfr": 3.99,
+   "floor_bp": 9.0,
+   "floor_badge": "TIGHT",
    "vs_usd_bp": null,
    "real_vs_usd_bp": null,
    "real_vs_usd_z": null,
@@ -218,8 +218,7 @@
     "NOM SNB live",
     "REAL ex post (nom − IPC a/a BFS 11/2026); BE = IPC a/a, no breakeven",
     "TP ACM K=3 (nowcast 10Y)",
-    "COT DIV LF/AM",
-    "walls PROXY"
+    "COT DIV LF/AM"
    ],
    "nom": 0.633,
    "real": -0.767,
@@ -238,6 +237,11 @@
    "cot_state": "STRETCH-"
   }
  ],
+ "notes": [
+  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
+  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
+  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')"
+ ],
  "doctor_summary": {
   "priority_counts": {
    "daily": 7,
@@ -246,6 +250,6 @@
    "prohibited": 0
   },
   "incidents_count": 8,
-  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 7 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1,\n• [1º/WARNING] actions:job:verify_daily:step:private_verify_daily: Actions verify_daily: el paso private_verify_daily terminó con código 1 (ver el registro d\n• [1º/WARNING] actions:job:verify_usd_factor:step:private_verify_usd_factor: Actions verify_usd_factor: el paso private_verify_usd_factor terminó con código 1 (ver el \n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t\n• [1º/UNKNOWN] CHF_CURVE_METH_BREAK.json: sin fecha de observación legible"
+  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 7 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1,\n• [1º/WARNING] actions:job:verify_usd_factor:step:private_verify_usd_factor: Actions verify_usd_factor: el paso private_verify_usd_factor terminó con código 1 (ver el \n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t\n• [1º/WARNING] proxy:active:NZD_CASH_ON: G8 · NZD_CASH_ON: PROXY activo = NZD_OCR. Un dato PROXY no vota. Cuando RBNZ B2 INM.DN.NZK\n• [1º/UNKNOWN] CHF_CURVE_METH_BREAK.json: sin fecha de observación legible"
  }
 }
