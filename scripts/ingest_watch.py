@@ -37,6 +37,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -188,6 +189,28 @@ def _failure_text(rec):
     return "el script terminó con error sin llegar a descargar"
 
 
+_VERIFY_DIFFER_PATH = re.compile(r"^[A-Za-z0-9_./-]{1,120}$")
+
+
+def _verify_differ_paths(detail):
+    """Rutas de «differ=a,b» en el detalle del paso (solo rutas con forma de ruta; máx. 8)."""
+    m = re.search(r"differ=(\S+)", detail or "")
+    if not m:
+        return []
+    return [x for x in m.group(1).split(",") if _VERIFY_DIFFER_PATH.match(x)][:8]
+
+
+def _verify_alert_text(job, st, led):
+    detail = next((s.get("detail") or "" for s in (led.get("steps") or []) if s.get("name") == st["name"]), "")
+    files = _verify_differ_paths(detail)
+    if files:
+        return ("Actions %s: el paso %s terminó con código %s: no coinciden %s entre el repo público y el privado. "
+                "Es una comparación de ficheros: no se restauró ninguna salida; revisar el verify (ver el registro del "
+                "job)." % (job, st["name"], st.get("rc"), ", ".join(files)))
+    return ("Actions %s: el paso %s terminó con código %s (ver el registro del job). Es una comparación de "
+            "ficheros: no se restauró ninguna salida." % (job, st["name"], st.get("rc")))
+
+
 def check_actions(root, now_utc, alerts, info, prev_active=None, retired_keys=None):
     """Descargadores de Actions: cuarentena, fallos finales, ficheros rechazados, pasos del job cortados,
     fallidos o con salidas restauradas, y SILENCIO. Nada se da por resuelto sin un registro posterior que lo
@@ -290,6 +313,11 @@ def check_actions(root, now_utc, alerts, info, prev_active=None, retired_keys=No
                     for lg in ledgers.values())
                     or any(p.get("step") == step_name and p.get("rc") == 0 and (p.get("finished_utc") or "") > led_time
                            for p in pointers.values())):
+                continue
+            if str(st["name"]).startswith("private_verify_"):
+                # t469u: private_data verify solo compara ficheros (no restaura nada): se nombran las rutas que no
+                # coinciden (de step_alarm --detail «differ=ruta,ruta»), nunca contenido ni cifras.
+                alerts["actions:job:%s:step:%s" % (job, st["name"])] = _verify_alert_text(job, st, led)
                 continue
             alerts["actions:job:%s:step:%s" % (job, st["name"])] = (
                 "Actions %s: el paso %s terminó con código %s (ver el registro del job). Sus salidas válidas se "

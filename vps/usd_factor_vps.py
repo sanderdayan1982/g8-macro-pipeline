@@ -10,6 +10,9 @@ Mismos pasos que .github/workflows/usd_factor.yml (que queda solo con workflow_d
   → commit [vps-push] de las mismas rutas que el workflow → log de alertas + private push (11,12)
   → private verify → registros verify_usd_factor y usd_factor_steps con [vps-push]
   → job en rojo si el Telegram de ingest_watch no se entregó (como el workflow).
+t469u: el verify compara privado contra privado (--workspace, como metals_vps.py t417u): lo que se empujó
+al repo privado (data/alerts/private/) contra el clon. Un verify con rc≠0 es un error del job (la unidad
+falla y salta g8-alarm@) y su salida (solo cuentas y rutas) se escribe en el journal.
 
 Una unidad, dos turnos: g8-usd-factor (L–V 15:30 y 17:30 UTC). Clon y flock propios.
 Secretos (por nombre, /etc/g8/secrets.env): G8_FULL, G8_DATA_READ_CI, G8_DATA_WRITE,
@@ -22,6 +25,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -44,6 +48,13 @@ LICENSED_GLOBS = ("data/OPTIONS_SURFACE.json", "data/futures/canonical/*.csv")
 SECRET_NAMES = ("G8_FULL", "G8_DATA_READ_CI", "G8_DATA_WRITE", "FRED_API_KEY", "TELEGRAM_BOT_TOKEN",
                 "TELEGRAM_CHAT_ID", "G8_RO_DATA", "G8_RO_MESA", "G8_RO_PIPELINE")
 BOT = ("-c", "user.name=g8-vps", "-c", "user.email=g8-vps@users.noreply.github.com")
+# t469u: verify privado contra privado (igual que metals_vps.py, t417u).
+PRIVATE_ALERT_NAMES = ("brief.json", "state.json")  # mismas filas 11,12 de private_data.py
+VERIFY_ROWS = "11,12"
+# Lo único que verify imprime: cuentas, «differ:» y rutas, más mensajes fijos. Nada más llega al journal.
+_VERIFY_COUNTS = re.compile(r"^compared=\d+ same=\d+ differ=\d+$")
+_VERIFY_MSG = re.compile(r"^private_data: [A-Za-zñáéíóú .]{1,80}$")
+_VERIFY_PATH = re.compile(r"^data/[A-Za-z0-9_./-]{1,120}$")
 
 
 def _utcnow():
@@ -91,6 +102,82 @@ def step(cmd, workdir, env, secrets=(), timeout=1200, log=None):
     print("[usd_factor_vps] paso %s rc=%s" % (" ".join(os.path.basename(c) for c in cmd[1:3]), r.returncode))
     print("[usd_factor_vps] salida suprimida: %d líneas" % len(out.splitlines()))
     return r.returncode
+
+
+def verify_workspace(workdir, dest_root):
+    """Workspace del verify (filas 11,12): por cada fichero, la copia de data/alerts/private/ si existe
+    (lo que se empujó al privado); si no hay copia privada, el path público del workdir. Devuelve {rel: "private"|"public"}.
+    Misma lógica que metals_vps.verify_workspace (t417u)."""
+    sources = {}
+    for name in PRIVATE_ALERT_NAMES:
+        rel = "data/alerts/" + name
+        src = os.path.join(workdir, "data", "alerts", "private", name)
+        source = "private"
+        if not os.path.isfile(src):
+            src = os.path.join(workdir, rel)
+            source = "public"
+            if not os.path.isfile(src):
+                continue
+        dst = os.path.join(dest_root, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(src, dst)
+        sources[rel] = source
+    return sources
+
+
+def verify_step(cmd, workdir, env, secrets=(), timeout=1200):
+    """Corre private_data verify y escribe su salida en el journal SIN suprimirla, pero solo las líneas de
+    forma conocida (cuentas, «differ:», rutas data/…, mensajes fijos): nunca cifras. Devuelve (rc, rutas distintas)."""
+    r = subprocess.run(cmd, cwd=workdir, env=env, capture_output=True, text=True, timeout=timeout)
+    out = (r.stdout or "") + (r.stderr or "")
+    for s in secrets:
+        if s:
+            out = out.replace(s, "***")
+    shown, differ, omitted, in_differ = [], [], 0, False
+    for line in out.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line == "differ:":
+            in_differ = True
+            shown.append(line)
+        elif _VERIFY_COUNTS.match(line) or _VERIFY_MSG.match(line):
+            shown.append(line)
+        elif in_differ and _VERIFY_PATH.match(line):
+            shown.append(line)
+            differ.append(line)
+        else:
+            omitted += 1
+    print("[usd_factor_vps] paso private_data verify rc=%s" % r.returncode)
+    for line in shown:
+        print("[usd_factor_vps] verify: %s" % line)
+    if omitted:
+        print("[usd_factor_vps] verify: %d líneas omitidas (forma no reconocida)" % omitted)
+    return r.returncode, differ
+
+
+def verify_names(differ):
+    return ",".join(differ[:8]) + (",…" if len(differ) > 8 else "")
+
+
+def verify_error(vrc, differ):
+    """Texto del error del job cuando verify da rc≠0 (rutas, nunca contenido)."""
+    if differ:
+        return "private verify rc=%s: no coinciden %s" % (vrc, verify_names(differ))
+    return "private verify rc=%s (ver el journal)" % vrc
+
+
+def verify_detail(vrc, differ):
+    """Detalle del registro de step_alarm (lo lee ingest_watch para nombrar los ficheros en el Telegram)."""
+    base = "private_data verify rc=%s" % vrc
+    if not differ:
+        return base
+    names = []
+    for path in differ[:8]:  # step_alarm recorta el detalle a 300 caracteres: rutas enteras o ninguna
+        if len(base + " differ=" + ",".join(names + [path])) > 300:
+            break
+        names.append(path)
+    return base + " differ=%s" % ",".join(names)
 
 
 def dirty(workdir):
@@ -216,16 +303,24 @@ def run(workdir):
                                                         write_tok, owned=private_paths)
             except Exception as e:  # noqa: BLE001
                 fail("push privado", e)
-        # always(), continue-on-error: verify + registros (dedup 20 h como --commit).
+        # always(): verify + registros (dedup 20 h como --commit). Los registros siguen en continue-on-error;
+        # el rc del verify ya no: t469u lo anota en out["errors"].
         try:
-            vrc = step([py, "scripts/tools/private_data.py", "verify", priv, "--rows", "11,12"], workdir, base,
-                       secrets)
+            # t469u: privado contra privado (como metals t417u) y rc≠0 = error del job (opción A de Sander).
+            vws = os.path.join(tmp, "verify_ws")
+            verify_workspace(workdir, vws)
+            vrc, vdiff = verify_step([py, "scripts/tools/private_data.py", "verify", priv, "--rows", VERIFY_ROWS,
+                                      "--workspace", vws], workdir, base, secrets)
             out["verify_rc"] = vrc
+            if vrc != 0:
+                out["errors"].append(verify_error(vrc, vdiff))
             step([py, "scripts/tools/step_alarm.py", "record", "private_verify_usd_factor", str(vrc),
-                  "--detail", "private_data verify rc=%s" % vrc], workdir, base, secrets)
+                  "--detail", verify_detail(vrc, vdiff)], workdir, base, secrets)
             C.publish_record(workdir, py, base, "verify_usd_factor", ["--only", "private_verify_usd_factor"])
         except Exception as e:  # noqa: BLE001
             print("[usd_factor_vps] verify (continue-on-error): %s" % C.sanitize(e, secrets), file=sys.stderr)
+            if out.get("verify_rc") is None:  # t469u: si el verify ni llegó a correr, tampoco se esconde
+                out["errors"].append("private verify no se pudo ejecutar: %s" % type(e).__name__)
         try:
             C.publish_record(workdir, py, base, "usd_factor_steps",
                              ["--outcome", "dashboard_alerts_usd_factor=%s" % ("success" if dash_rc == 0 else "failure")])
