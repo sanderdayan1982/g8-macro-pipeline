@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-04T17:13:16.099672Z",
+ "generated_utc": "2026-12-04T21:29:36.502349Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -56,14 +56,24 @@
    "slow_fallback": false
   },
   {
-   "file": "vps/code_lag:usd_factor_vps.py",
+   "file": "vps/code_lag:freshness_watch.py",
    "status": "ERROR",
    "state": "CODE_LAG",
    "flags": [
     "VPS_UNITS"
    ],
-   "have_max": "2026-12-04T15:52:08Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (usd_factor_vps.py, age_sec=4507)"
+   "have_max": "2026-12-04T18:37:16Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (freshness_watch.py, age_sec=9894)"
+  },
+  {
+   "file": "vps/code_lag:vps_status.py",
+   "status": "ERROR",
+   "state": "CODE_LAG",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "have_max": "2026-12-04T18:37:16Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (vps_status.py, age_sec=9894)"
   }
  ],
  "unknown_count": 2,
@@ -72,7 +82,7 @@
    "file": "SOFR.csv",
    "state": "CURRENT",
    "have_max": "2026-12-03",
-   "expected_obs": "2026-12-02",
+   "expected_obs": "2026-12-03",
    "calendar": "US_REPO",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
@@ -593,7 +603,7 @@
    "file": "CAD_BILL_3M.csv",
    "state": "CURRENT",
    "have_max": "2026-12-03",
-   "expected_obs": "2026-12-02",
+   "expected_obs": "2026-12-03",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -607,7 +617,7 @@
    "file": "CAD_BILL_6M.csv",
    "state": "CURRENT",
    "have_max": "2026-12-03",
-   "expected_obs": "2026-12-02",
+   "expected_obs": "2026-12-03",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -621,7 +631,7 @@
    "file": "CAD_BILL_1Y.csv",
    "state": "CURRENT",
    "have_max": "2026-12-03",
-   "expected_obs": "2026-12-02",
+   "expected_obs": "2026-12-03",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -813,210 +823,166 @@
   },
   {
    "file": "NZD_BILL_30D.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-02",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-03",
    "expected_obs": "2026-12-03",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-07T04:04:00Z UTC)",
-   "cause": "SIN_PASADA_PROGRAMADA",
-   "flags": [
-    "CAUSA_SIN_PASADA_PROGRAMADA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "PENDING",
-   "sla_deadline_utc": "2026-12-07T04:04:00Z",
+   "reason": null,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_BILL_60D.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-02",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-03",
    "expected_obs": "2026-12-03",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-07T04:04:00Z UTC)",
-   "cause": "SIN_PASADA_PROGRAMADA",
-   "flags": [
-    "CAUSA_SIN_PASADA_PROGRAMADA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "PENDING",
-   "sla_deadline_utc": "2026-12-07T04:04:00Z",
+   "reason": null,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_BILL_90D.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-02",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-03",
    "expected_obs": "2026-12-03",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-07T04:04:00Z UTC)",
-   "cause": "SIN_PASADA_PROGRAMADA",
-   "flags": [
-    "CAUSA_SIN_PASADA_PROGRAMADA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "PENDING",
-   "sla_deadline_utc": "2026-12-07T04:04:00Z",
-   "age_business_days": 2,
+   "reason": null,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_BOND_1Y.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-02",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-03",
    "expected_obs": "2026-12-03",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-07T04:04:00Z UTC)",
-   "cause": "SIN_PASADA_PROGRAMADA",
-   "flags": [
-    "CAUSA_SIN_PASADA_PROGRAMADA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "PENDING",
-   "sla_deadline_utc": "2026-12-07T04:04:00Z",
+   "reason": null,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_BOND_2Y.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-02",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-03",
    "expected_obs": "2026-12-03",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-07T04:04:00Z UTC)",
-   "cause": "SIN_PASADA_PROGRAMADA",
-   "flags": [
-    "CAUSA_SIN_PASADA_PROGRAMADA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "PENDING",
-   "sla_deadline_utc": "2026-12-07T04:04:00Z",
+   "reason": null,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_BOND_5Y.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-02",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-03",
    "expected_obs": "2026-12-03",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-07T04:04:00Z UTC)",
-   "cause": "SIN_PASADA_PROGRAMADA",
-   "flags": [
-    "CAUSA_SIN_PASADA_PROGRAMADA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "PENDING",
-   "sla_deadline_utc": "2026-12-07T04:04:00Z",
-   "age_business_days": 2,
+   "reason": null,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_BOND_10Y.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-02",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-03",
    "expected_obs": "2026-12-03",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-07T04:04:00Z UTC)",
-   "cause": "SIN_PASADA_PROGRAMADA",
-   "flags": [
-    "CAUSA_SIN_PASADA_PROGRAMADA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "PENDING",
-   "sla_deadline_utc": "2026-12-07T04:04:00Z",
-   "age_business_days": 2,
+   "reason": null,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_IIB_2030.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-02",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-03",
    "expected_obs": "2026-12-03",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-07T04:04:00Z UTC)",
-   "cause": "SIN_PASADA_PROGRAMADA",
-   "flags": [
-    "CAUSA_SIN_PASADA_PROGRAMADA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "PENDING",
-   "sla_deadline_utc": "2026-12-07T04:04:00Z",
+   "reason": null,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_IIB_2035.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-02",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-03",
    "expected_obs": "2026-12-03",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-07T04:04:00Z UTC)",
-   "cause": "SIN_PASADA_PROGRAMADA",
-   "flags": [
-    "CAUSA_SIN_PASADA_PROGRAMADA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "PENDING",
-   "sla_deadline_utc": "2026-12-07T04:04:00Z",
-   "age_business_days": 2,
+   "reason": null,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_IIB_2040.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-02",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-03",
    "expected_obs": "2026-12-03",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-07T04:04:00Z UTC)",
-   "cause": "SIN_PASADA_PROGRAMADA",
-   "flags": [
-    "CAUSA_SIN_PASADA_PROGRAMADA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "PENDING",
-   "sla_deadline_utc": "2026-12-07T04:04:00Z",
+   "reason": null,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_IIB_2050.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-02",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-03",
    "expected_obs": "2026-12-03",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-07T04:04:00Z UTC)",
-   "cause": "SIN_PASADA_PROGRAMADA",
-   "flags": [
-    "CAUSA_SIN_PASADA_PROGRAMADA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "PENDING",
-   "sla_deadline_utc": "2026-12-07T04:04:00Z",
+   "reason": null,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "NZD_CASH_ON.csv",
    "state": "UNKNOWN_SCHEDULE",
-   "have_max": "2026-12-02",
+   "have_max": "2026-12-03",
    "expected_obs": null,
    "calendar": "NZ",
    "basis": "PROVISIONAL",
@@ -1024,11 +990,11 @@
    "cause": null,
    "flags": [],
    "status": "UNKNOWN",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false,
-   "verified_download_utc": "2026-12-03T20:00:13Z",
-   "expected_resolution_utc": "2026-12-04T18:30:00Z"
+   "verified_download_utc": "2026-12-04T20:00:13Z",
+   "expected_resolution_utc": "2026-12-07T18:30:00Z"
   },
   {
    "file": "NZD_IIB_2025.csv",
@@ -1047,7 +1013,7 @@
   {
    "file": "CHF_NOM_10Y.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-03",
+   "have_max": "2026-12-04",
    "expected_obs": "2026-12-03",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -1055,14 +1021,14 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 0,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "CHF_SARON.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-02",
+   "have_max": "2026-12-03",
    "expected_obs": "2026-12-02",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -1070,7 +1036,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1351,7 +1317,7 @@
   },
   {
    "file": "ACM_G8_NZD.csv",
-   "state": "DUE",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-02",
    "expected_obs": "2026-12-02",
    "calendar": "",
@@ -1361,7 +1327,7 @@
    "flags": [
     "INPUT_VERSION_UNKNOWN"
    ],
-   "status": "PENDING",
+   "status": "CURRENT",
    "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
@@ -1386,7 +1352,7 @@
   },
   {
    "file": "RY_G8_NZD.csv",
-   "state": "DUE",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-02",
    "expected_obs": "2026-12-02",
    "calendar": "NZ",
@@ -1396,7 +1362,7 @@
    "flags": [
     "INPUT_VERSION_UNKNOWN"
    ],
-   "status": "PENDING",
+   "status": "CURRENT",
    "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
@@ -1434,7 +1400,7 @@
   {
    "file": "pos_g8_cot.json",
    "state": "CURRENT",
-   "have_max": "2026-11-24",
+   "have_max": "2026-12-01",
    "expected_obs": "2026-11-24",
    "calendar": "US",
    "basis": "OFICIAL_GENERAL",
@@ -1442,7 +1408,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 7,
+   "age_business_days": 3,
    "publication_frequency": "weekly:FRI",
    "slow_fallback": false
   },
@@ -2459,7 +2425,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-04T15:51:31Z",
+   "have_max": "2026-12-04T21:29:35Z",
    "flags": []
   },
   {
@@ -2576,14 +2542,24 @@
    "reason": "NO DISPONIBLE: fuente trimestral excluida; máximo mensual"
   },
   {
-   "file": "vps/code_lag:usd_factor_vps.py",
+   "file": "vps/code_lag:freshness_watch.py",
    "status": "ERROR",
    "state": "CODE_LAG",
    "flags": [
     "VPS_UNITS"
    ],
-   "have_max": "2026-12-04T15:52:08Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (usd_factor_vps.py, age_sec=4507)"
+   "have_max": "2026-12-04T18:37:16Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (freshness_watch.py, age_sec=9894)"
+  },
+  {
+   "file": "vps/code_lag:vps_status.py",
+   "status": "ERROR",
+   "state": "CODE_LAG",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "have_max": "2026-12-04T18:37:16Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (vps_status.py, age_sec=9894)"
   }
  ],
  "note": "Fechas de observación y calendario de cada fuente. UNKNOWN no significa fresco. EST no es dato oficial."
