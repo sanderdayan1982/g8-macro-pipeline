@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-04T15:51:32.353153Z",
+ "generated_utc": "2026-12-04T17:13:16.099672Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -22,6 +22,24 @@
  "needs_repair": true,
  "issues": [
   {
+   "file": "CAD_NOM_2Y.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-12-02",
+   "expected_obs": "2026-12-03",
+   "calendar": "CA",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
+   "age_business_days": 2,
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
    "file": "SWPT.csv",
    "state": "OVERDUE",
    "have_max": "2026-11-25",
@@ -36,6 +54,16 @@
    "status": "LATE",
    "publication_frequency": "weekly:THU",
    "slow_fallback": false
+  },
+  {
+   "file": "vps/code_lag:usd_factor_vps.py",
+   "status": "ERROR",
+   "state": "CODE_LAG",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "have_max": "2026-12-04T15:52:08Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (usd_factor_vps.py, age_sec=4507)"
   }
  ],
  "unknown_count": 2,
@@ -605,15 +633,18 @@
   },
   {
    "file": "CAD_NOM_2Y.csv",
-   "state": "DUE",
+   "state": "OVERDUE",
    "have_max": "2026-12-02",
-   "expected_obs": "2026-12-02",
+   "expected_obs": "2026-12-03",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "PENDING",
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
    "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -1374,7 +1405,7 @@
    "file": "USD_FACTOR.json",
    "state": "CURRENT",
    "have_max": "2026-12-04",
-   "expected_obs": "2026-12-03",
+   "expected_obs": "2026-12-04",
    "calendar": "TARGET",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
@@ -1811,7 +1842,7 @@
    "file": "usd_factor/ecb_rates.csv",
    "state": "CURRENT",
    "have_max": "2026-12-04",
-   "expected_obs": "2026-12-03",
+   "expected_obs": "2026-12-04",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1825,7 +1856,7 @@
    "file": "usd_factor/canonical.csv",
    "state": "CURRENT",
    "have_max": "2026-12-04",
-   "expected_obs": "2026-12-03",
+   "expected_obs": "2026-12-04",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2543,6 +2574,16 @@
    "publication_frequency": "excluded",
    "slow_fallback": false,
    "reason": "NO DISPONIBLE: fuente trimestral excluida; máximo mensual"
+  },
+  {
+   "file": "vps/code_lag:usd_factor_vps.py",
+   "status": "ERROR",
+   "state": "CODE_LAG",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "have_max": "2026-12-04T15:52:08Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (usd_factor_vps.py, age_sec=4507)"
   }
  ],
  "note": "Fechas de observación y calendario de cada fuente. UNKNOWN no significa fresco. EST no es dato oficial."
