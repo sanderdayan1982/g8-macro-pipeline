@@ -134,7 +134,19 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          python3 scripts/tools/private_data.py verify "$RUNNER_TEMP/g8data" --rows 11,12
+          # t469u: verify privado contra privado (igual que vps/metals_vps.py, t417u). El path público ya lleva la
+          # proyección (public-alerts); al repo privado se subió la copia de data/alerts/private/ (--from-private-copies).
+          vws="$RUNNER_TEMP/verify_ws"
+          rm -rf "$vws"
+          mkdir -p "$vws/data/alerts"
+          for n in brief.json state.json; do
+            if [ -f "data/alerts/private/$n" ]; then
+              cp "data/alerts/private/$n" "$vws/data/alerts/$n"
+            elif [ -f "data/alerts/$n" ]; then
+              cp "data/alerts/$n" "$vws/data/alerts/$n"
+            fi
+          done
+          python3 scripts/tools/private_data.py verify "$RUNNER_TEMP/g8data" --rows 11,12 --workspace "$vws"
           rc=$?
           echo "private_data verify rc=${rc}"
           # t297u (b): rc≠0 (differ>0 o fallo) queda en data/_ingest/latest/actions__job_verify_usd_factor.json,
