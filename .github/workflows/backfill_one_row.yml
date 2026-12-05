@@ -1,0 +1,88 @@
+# t485u (orden de Sander, 5-dic-2026) · Inserta UNA fila que falta en data/RY_G8_EUR.csv o data/RY_G8_JPY.csv.
+# Solo workflow_dispatch (sin schedule: nada corre hasta que este fichero esté en main y Sander lo lance).
+# Sustituye a backfill-eur-real.yml / backfill-jpy-real.yml para este caso: esos reconstruyen el histórico y
+# reescriben de más; este NUNCA cambia otra fila (scripts/tools/backfill_one_row.py aborta si el diff no es
+# exactamente una línea «+» y cero «-»).
+# dry_run=true (por defecto): descarga, calcula y comprueba el diff; no escribe ni commitea.
+# dry_run=false: escribe la fila, comprueba otra vez 1+/0- sobre el árbol y commitea SOLO ese CSV:
+#   data: backfill RY_G8_<FEED> <YYYYMMDD> [skip netlify]
+# Si la fila ya existe: NOOP (rc 0, sin commit). Lanzar una sola vez por feed, en fin de semana o festivo y
+# sin turno de ese feed ese día (decide Sander). Los valores van en variables de entorno, nunca interpolados.
+name: Backfill one row (one-shot)
+
+on:
+  workflow_dispatch:
+    inputs:
+      feed:
+        description: 'Feed a completar'
+        type: choice
+        options:
+          - EUR
+          - JPY
+        required: true
+      date:
+        description: 'Fecha de la fila que falta, YYYYMMDD (p. ej. 20261201 para EUR, 20260928 para JPY)'
+        type: string
+        required: true
+      dry_run:
+        description: 'true = solo comprobar (sin escribir ni commitear). false = escribir y commitear la fila.'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: g8-shared-data-alerts
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install deps
+        run: pip install openpyxl requests
+
+      - name: Backfill one row (guard +1/-0)
+        env:
+          FEED: ${{ inputs.feed }}
+          ROW_DATE: ${{ inputs.date }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          JSDA_BASE: ${{ vars.JSDA_BASE }}
+        run: |
+          set -euo pipefail
+          [[ "$FEED" =~ ^(EUR|JPY)$ ]] || { echo "feed inválido" >&2; exit 2; }
+          [[ "$ROW_DATE" =~ ^[0-9]{8}$ ]] || { echo "fecha inválida (YYYYMMDD)" >&2; exit 2; }
+          args=(--feed "$FEED" --date "$ROW_DATE")
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          python scripts/tools/backfill_one_row.py "${args[@]}"
+
+      - name: Commit the single row
+        if: ${{ !inputs.dry_run }}
+        env:
+          FEED: ${{ inputs.feed }}
+          ROW_DATE: ${{ inputs.date }}
+        run: |
+          set -euo pipefail
+          f="data/RY_G8_${FEED}.csv"
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "NOOP: nada que commitear (la fila ya existía)."
+            exit 0
+          fi
+          # Solo ese CSV cambiado, y exactamente 1 línea añadida y 0 quitadas.
+          [ "$(git status --porcelain)" = " M $f" ] || { echo "cambios fuera de $f: aborta" >&2; git status --porcelain >&2; exit 3; }
+          [ "$(git diff --numstat -- "$f" | cut -f1,2 | tr '\t' ' ')" = "1 0" ] || { echo "el diff no es 1+/0-: aborta" >&2; exit 3; }
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$f"
+          git commit -m "data: backfill RY_G8_${FEED} ${ROW_DATE} [skip netlify]"
+          bash scripts/tools/git_push_retry.sh 5
