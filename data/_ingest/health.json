@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-05T03:05:21.276457Z",
+ "generated_utc": "2026-12-05T04:20:31.690007Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -45,7 +45,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-12-04T18:37:16Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (freshness_watch.py, age_sec=29699)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (freshness_watch.py, age_sec=34198)"
   },
   {
    "file": "vps/code_lag:vps_status.py",
@@ -55,7 +55,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-12-04T18:37:16Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (vps_status.py, age_sec=29699)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (vps_status.py, age_sec=34198)"
   }
  ],
  "unknown_count": 2,
@@ -1757,18 +1757,17 @@
   {
    "file": "OPTIONS_SURFACE.json",
    "state": "NOT_MONITORED",
-   "have_max": "2026-12-02",
+   "have_max": null,
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
-   "reason": "Dentro del presupuesto; calendario exacto de publicación sin validar",
+   "reason": "Sin observación legible para un feed del registro",
    "cause": null,
    "flags": [],
    "status": "EXCLUDED",
-   "age_business_days": 2,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta."
+   "note": "Inconsistencia en opciones: 'latest_session'"
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -1861,7 +1860,7 @@
   {
    "file": "votes.csv",
    "state": "NOT_MONITORED",
-   "have_max": "2026-12-03",
+   "have_max": "2026-12-04",
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
@@ -2405,7 +2404,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-04T22:45:45Z",
+   "have_max": "2026-12-05T04:20:30Z",
    "flags": []
   },
   {
@@ -2529,7 +2528,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-12-04T18:37:16Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (freshness_watch.py, age_sec=29699)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (freshness_watch.py, age_sec=34198)"
   },
   {
    "file": "vps/code_lag:vps_status.py",
@@ -2539,7 +2538,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-12-04T18:37:16Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (vps_status.py, age_sec=29699)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (vps_status.py, age_sec=34198)"
   }
  ],
  "note": "Fechas de observación y calendario de cada fuente. UNKNOWN no significa fresco. EST no es dato oficial."
