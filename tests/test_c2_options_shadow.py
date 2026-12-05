@@ -12,7 +12,7 @@ import cme_options_shadow as OPT  # noqa: E402
 
 # re-congelado SALUD-1: orden t186u (Sander, 15-nov-2026) — cme_options_collector.py y cme_options.yml
 FROZEN = {
-    "scripts/cme_options_collector.py": "ba50e4b30dde2f3cf80acccd32a82d3c1ceea7e80730afb7e59b4dbb4b6956d2",
+    "scripts/cme_options_collector.py": "8610fe47dd93c8159c7894205e61939795b078b21f8e8d6e33112818819fa63d",  # t491u · orden expresa de Sander 5-dic-2026: cme_options_collector.py se descongela solo para registrar la sesión 2026-12-03 como incompleta (OI no publicado por la fuente); umbral y cordura intactos. Hash ba50e4b3 → 8610fe47.
     "scripts/build_options_summary.py": "f0fdf61d1047d3d899b5037f3047dc194329b4a4d5de42b59bed1346e304e019",
     ".github/workflows/cme_options.yml": "522085a1b0280031dc322615981d86785206fac53bd220a947938d0281cb1282",  # t431u · orden expresa de Sander 30-nov-2026: cme_options.yml se descongela solo para quitar el trigger schedule; el dispatcher del VPS es el único escritor. Sin cambio del colector. Hash 1d249e64 → 522085a1.
     "scripts/dashboard_alerts.py": "9fa220dff10d0dadbe6c7b3ae862fafd82870928acbd93208a3d0677fa719968",  # t417u · orden expresa de Sander 29-nov-2026: dashboard_alerts.py se descongela solo para formatear como NA un floor sin dato (last=None); sin cambio de método. Hash 5b2ff39a → 9fa220df.
