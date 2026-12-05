@@ -1,0 +1,42 @@
+# t488u + t489u (orden de Sander, 5-dic-2026) · Consulta ÚNICA de solo lectura a Databento.
+# «t489u · orden expresa de Sander 5-dic-2026: consulta única a Databento con tope < 5 USD.»
+# Solo workflow_dispatch (sin schedule). Se lanza UNA vez, tras la revisión de Claude y la fusión por orden de Sander.
+# 1) metadata.get_cost de la consulta mínima (statistics de EUU, JPU, GBU, 6E, 6J, 6S, sesión 2026-12-03,
+#    ventana hasta 2026-12-05T12:00Z). 2) Si el coste es >= 5.00 USD: rc 0 y «coste ≥ 5 USD: no se consulta».
+# 3) Si es < 5.00 USD: la consulta mínima. Salida SOLO «OI 3-dic: cero / no cero» y la hora de llegada.
+# Sin ficheros escritos, sin commits, sin artefactos. La clave (secreto DATABENTO_API_KEY) solo está en el
+# entorno del paso de la consulta; nunca se imprime ni se vuelca el entorno. Excepción a «nunca pagar nada más»
+# válida SOLO para esta consulta.
+name: Databento OI probe (one-shot)
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: databento-oi-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install deps
+        run: pip install requests
+
+      - name: Databento get_cost + consulta mínima de OI (solo lectura)
+        env:
+          DATABENTO_API_KEY: ${{ secrets.DATABENTO_API_KEY }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -u scripts/tools/databento_oi_probe.py
