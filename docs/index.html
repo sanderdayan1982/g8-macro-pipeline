@@ -631,6 +631,7 @@
         <span class="section-meta">settle + OI per strike · front chain · Databento GLBX.MDP3 licensed · T+1</span>
     </div>
     <div class="section-body">
+        <div id="opt-incomplete"></div>
         <div id="opt-surface">
             <div class="attr-err" style="color:#5d6678">Loading public/CME_OPTIONS_SURFACE_public.json…</div>
         </div>
@@ -3056,6 +3057,40 @@ function boot(tries) {
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { boot(0); });
 } else { boot(0); }
+})();
+</script>
+
+<script>
+/* t491u — aviso de sesiones cme_options incompletas (OI no publicado por la fuente).
+   Lee data/public/options_incomplete_sessions.json (fichero de status nuevo, sin cifras). Solo muestra un aviso:
+   no inventa ni rellena nada y no toca el resto de la sección 06. */
+(function () {
+'use strict';
+var RAW_INC = 'https://raw.githubusercontent.com/sanderdayan1982/g8-macro-pipeline/main/data/';
+function escInc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function renderInc(doc) {
+    var el = document.getElementById('opt-incomplete');
+    if (!el || !doc || !doc.sessions || !doc.sessions.length) { return; }
+    var html = '';
+    doc.sessions.forEach(function (x) {
+        html += '<div class="attr-err" style="color:#fdb813;margin-bottom:8px">⚠ Sesión ' + escInc(x.session) + ' ' +
+            escInc(x.label || 'incompleta') + ' — ' + escInc((x.products || []).join(', ')) +
+            ' · vacía (ni cero ni copia de otro día); ningún cálculo con OI la usa</div>';
+    });
+    el.innerHTML = html;
+}
+function bootInc(tries) {
+    tries = tries || 0;
+    if ((!window.G8NET || !window.G8NET.fetchChain) && tries < 50) {
+        return setTimeout(function () { bootInc(tries + 1); }, 120);
+    }
+    window.G8NET.fetchChain([RAW_INC + 'public/options_incomplete_sessions.json'], { corsOk: true, staleOk: true })
+        .then(function (r) { if (r && r.ok) { renderInc(JSON.parse(r.text)); } })
+        .catch(function () { /* aviso opcional: si no carga, la sección 06 sigue igual */ });
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { bootInc(0); });
+} else { bootInc(0); }
 })();
 </script>
 

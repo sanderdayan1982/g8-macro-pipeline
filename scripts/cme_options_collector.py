@@ -242,6 +242,25 @@ def present_sessions(out_dir=None):
     return sorted(found)
 
 
+EXCEPTIONS_FILE = Path(__file__).resolve().parents[1] / "sources" / "cme_options_session_exceptions.json"
+
+
+def excepted_session_reason(session, path=None):
+    """Reason string if `session` is a registered incomplete session, else None (t491u).
+
+    Never touches the sanity floors: a registered session is skipped whole (no download, no
+    CSV, no zero, no copy from another day). Missing/bad file = no exceptions.
+    """
+    try:
+        doc = json.loads(Path(path or EXCEPTIONS_FILE).read_text(encoding="utf-8"))
+        for item in doc.get("sessions", []):
+            if item.get("session") == str(session):
+                return str(item.get("reason") or "excepción registrada")
+    except (OSError, ValueError, AttributeError):
+        pass
+    return None
+
+
 def prev_weekday(d):
     d = d - timedelta(days=1)
     while d.weekday() >= 5:
@@ -580,6 +599,10 @@ def main():
     print(f"[{LOG_TAG}] pending sessions: {[str(p) for p in pending]}")
 
     for sess in pending:
+        reason = excepted_session_reason(sess)
+        if reason:  # t491u: registered exception; nothing is downloaded, written or invented
+            print(f"[{LOG_TAG}] {sess} incompleta ({reason}) — excepción registrada, se salta")
+            continue
         if session_complete(sess):  # defensive: never pay for a session on disk
             print(f"[{LOG_TAG}] {sess} already complete in canonical — skip")
             continue
