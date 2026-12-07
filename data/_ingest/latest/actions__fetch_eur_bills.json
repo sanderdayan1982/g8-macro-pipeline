@@ -6,21 +6,20 @@
   "EUR_BILL_10Y.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261207T132430Z_actions_fetch-eur-bills_74c6:c20a041c1f8b",
-   "dropped_by_source": 2,
+   "download_id": "20261207T213252Z_actions_fetch-eur-bills_80e1:c20a041c1f8b",
+   "dropped_by_source": 0,
    "file": "EUR_BILL_10Y.csv",
    "held": [],
-   "new": 1,
-   "repo_max": "20261203",
+   "new": 0,
+   "repo_max": "20261204",
    "revised": [],
    "src_max": "20261204",
-   "status": "PUBLISH",
-   "written": true
+   "status": "NOOP"
   },
   "EUR_BILL_1Y.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261207T132430Z_actions_fetch-eur-bills_74c6:c257deb3b799",
+   "download_id": "20261207T213252Z_actions_fetch-eur-bills_80e1:c257deb3b799",
    "dropped_by_source": 0,
    "file": "EUR_BILL_1Y.csv",
    "held": [],
@@ -33,7 +32,7 @@
   "EUR_BILL_2Y.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261207T132430Z_actions_fetch-eur-bills_74c6:84620e72baf9",
+   "download_id": "20261207T213252Z_actions_fetch-eur-bills_80e1:84620e72baf9",
    "dropped_by_source": 0,
    "file": "EUR_BILL_2Y.csv",
    "held": [],
@@ -46,7 +45,7 @@
   "EUR_BILL_3M.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261207T132430Z_actions_fetch-eur-bills_74c6:801baa1c381d",
+   "download_id": "20261207T213252Z_actions_fetch-eur-bills_80e1:801baa1c381d",
    "dropped_by_source": 0,
    "file": "EUR_BILL_3M.csv",
    "held": [],
@@ -59,7 +58,7 @@
   "EUR_BILL_5Y.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261207T132430Z_actions_fetch-eur-bills_74c6:b976e71249b8",
+   "download_id": "20261207T213252Z_actions_fetch-eur-bills_80e1:b976e71249b8",
    "dropped_by_source": 0,
    "file": "EUR_BILL_5Y.csv",
    "held": [],
@@ -72,7 +71,7 @@
   "EUR_BILL_6M.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261207T132430Z_actions_fetch-eur-bills_74c6:6091ea5a0b01",
+   "download_id": "20261207T213252Z_actions_fetch-eur-bills_80e1:6091ea5a0b01",
    "dropped_by_source": 0,
    "file": "EUR_BILL_6M.csv",
    "held": [],
@@ -83,25 +82,32 @@
    "status": "NOOP"
   }
  },
- "finished_utc": "2026-12-07T13:25:41Z",
- "gh_run_id": "47829432441",
+ "finished_utc": "2026-12-07T21:34:26Z",
+ "gh_run_id": "47923600361",
  "job": "fetch_eur_bills",
- "last_ok_utc": "2026-12-07T13:25:41Z",
+ "last_ok_utc": "2026-12-07T21:34:26Z",
  "not_before": {},
  "rc": 0,
  "requests": [
   {
    "attempts": [
     {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "HTTP 503",
+     "n": 1,
+     "secs": 0.55,
+     "status": 503
+    },
+    {
      "cls": "OK",
      "detail": "",
-     "n": 1,
-     "secs": 5.78,
+     "n": 2,
+     "secs": 12.36,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Mon, 07 Dec 2026 13:24:35 GMT",
+   "date_header": "Mon, 07 Dec 2026 21:33:14 GMT",
    "detail": "",
    "last_modified": "Mon, 7 Dec 2026 11:00:00 GMT",
    "not_before_epoch": null,
@@ -115,12 +121,12 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 11.02,
+     "secs": 22.44,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Mon, 07 Dec 2026 13:24:46 GMT",
+   "date_header": "Mon, 07 Dec 2026 21:33:37 GMT",
    "detail": "",
    "last_modified": "Mon, 7 Dec 2026 11:00:00 GMT",
    "not_before_epoch": null,
@@ -134,12 +140,12 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 11.44,
+     "secs": 15.11,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Mon, 07 Dec 2026 13:24:57 GMT",
+   "date_header": "Mon, 07 Dec 2026 21:33:52 GMT",
    "detail": "",
    "last_modified": "Mon, 7 Dec 2026 11:00:00 GMT",
    "not_before_epoch": null,
@@ -153,12 +159,12 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 8.77,
+     "secs": 9.49,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Mon, 07 Dec 2026 13:25:06 GMT",
+   "date_header": "Mon, 07 Dec 2026 21:34:01 GMT",
    "detail": "",
    "last_modified": "Mon, 7 Dec 2026 11:00:00 GMT",
    "not_before_epoch": null,
@@ -169,22 +175,15 @@
   {
    "attempts": [
     {
-     "cls": "FAIL_TRANSIENT",
-     "detail": "HTTP 503",
-     "n": 1,
-     "secs": 0.4,
-     "status": 503
-    },
-    {
      "cls": "OK",
      "detail": "",
-     "n": 2,
-     "secs": 11.24,
+     "n": 1,
+     "secs": 11.36,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Mon, 07 Dec 2026 13:25:28 GMT",
+   "date_header": "Mon, 07 Dec 2026 21:34:13 GMT",
    "detail": "",
    "last_modified": "Mon, 7 Dec 2026 11:00:00 GMT",
    "not_before_epoch": null,
@@ -198,12 +197,12 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 12.3,
+     "secs": 12.34,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Mon, 07 Dec 2026 13:25:40 GMT",
+   "date_header": "Mon, 07 Dec 2026 21:34:25 GMT",
    "detail": "",
    "last_modified": "Mon, 7 Dec 2026 11:00:00 GMT",
    "not_before_epoch": null,
@@ -212,7 +211,7 @@
    "url": "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?format=csvdata&startPeriod=2021-12-08&endPeriod=2026-12-07"
   }
  ],
- "run_id": "20261207T132430Z_actions_fetch-eur-bills_74c6",
- "started_utc": "2026-12-07T13:24:30Z",
+ "run_id": "20261207T213252Z_actions_fetch-eur-bills_80e1",
+ "started_utc": "2026-12-07T21:32:52Z",
  "step": "eur_bills"
 }
