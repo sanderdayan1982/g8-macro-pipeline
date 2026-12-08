@@ -1,69 +1,91 @@
 {
- "deadline_utc": "2026-12-08T00:45:43Z",
+ "deadline_utc": "2026-12-08T03:17:59Z",
  "executor": "actions",
  "failed": [],
  "job": "intraday",
  "reserve_s": "300",
  "restored": [],
- "run_id": "47953537678",
+ "run_id": "47974945951",
  "steps": [
   {
    "allowed_s": 180.0,
    "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_tona.py",
-   "name": "tona",
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_estr.py",
+   "name": "estr",
    "phase": "fetch",
    "rc": 0,
-   "secs": 2.8,
-   "started_utc": "2026-12-08T00:25:43Z",
+   "secs": 6.0,
+   "started_utc": "2026-12-08T02:57:59Z",
    "status": "OK"
   },
   {
    "allowed_s": 180.0,
    "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_aonia.py",
-   "name": "aonia",
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_sonia.py",
+   "name": "sonia",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 1.6,
+   "started_utc": "2026-12-08T02:58:05Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 180.0,
+   "cap_s": 180.0,
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_eur_bills.py",
+   "name": "eur_bills",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 59.2,
+   "started_utc": "2026-12-08T02:58:07Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 180.0,
+   "cap_s": 180.0,
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_gbp_bills.py",
+   "name": "gbp_bills",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 4.0,
+   "started_utc": "2026-12-08T02:59:06Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 180.0,
+   "cap_s": 180.0,
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_eur_real.py",
+   "name": "eur_real",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 2.7,
+   "started_utc": "2026-12-08T02:59:10Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 180.0,
+   "cap_s": 180.0,
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/real_yields_g8.py GBP",
+   "name": "real_yields",
    "phase": "fetch",
    "rc": 0,
    "secs": 1.2,
-   "started_utc": "2026-12-08T00:25:45Z",
+   "started_utc": "2026-12-08T02:59:13Z",
    "status": "OK"
   },
   {
    "allowed_s": 180.0,
    "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_aud_bills.py",
-   "name": "aud_bills",
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_chf_cpi.py",
+   "name": "chf_cpi",
    "phase": "fetch",
    "rc": 0,
-   "secs": 1.1,
-   "started_utc": "2026-12-08T00:25:47Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 180.0,
-   "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_jpy_bills.py",
-   "name": "jpy_bills",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 3.9,
-   "started_utc": "2026-12-08T00:25:48Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 180.0,
-   "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_jpy_real.py",
-   "name": "jpy_real",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 2.9,
-   "started_utc": "2026-12-08T00:25:52Z",
+   "secs": 3.3,
+   "started_utc": "2026-12-08T02:59:14Z",
    "status": "OK"
   }
  ],
  "time_limited": [],
  "unrestorable": [],
- "written_utc": "2026-12-08T00:25:55Z"
+ "written_utc": "2026-12-08T02:59:17Z"
 }
