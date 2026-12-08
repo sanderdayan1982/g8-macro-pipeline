@@ -200,6 +200,77 @@ def fetch_tona(
     return _fetch_month_range(start_yyyymm, end_yyyymm)
 
 
+# t607u/t612u (8-dic-2026): la API Time-Series del BoJ (fuente principal) carga el dato de un día un día
+# hábil DESPUÉS de que el BoJ lo publique: el BoJ publica el resultado final del día T hacia las 10:00 JST
+# de T+1 (fichero «Final results» del día), y la API lo incorpora a la mañana siguiente. Ejemplo real:
+# el 8-dic el BoJ ya había publicado el final del 7-dic (md20261207.xlsx), pero la API acababa en el 4-dic.
+# Complemento: para los días hábiles posteriores al último de la API (como mucho FINAL_LOOKBACK_DAYS
+# naturales atrás), se lee el fichero oficial «Final results» de ese día. Si aún no existe (404, festivo),
+# se omite sin error. Cuando la API trae el día, manda la API (mismo valor oficial).
+FINAL_RELEASE_URL = "https://www.boj.or.jp/en/statistics/market/short/mutan/d_release/md/{y}/md{ymd}.xlsx"
+FINAL_LOOKBACK_DAYS = 10
+JST = timedelta(hours=9)
+
+
+def final_release_candidates(last_api: str, now_utc: datetime) -> list[str]:
+    """Días L-V con last_api < día < hoy (JST) y dentro de FINAL_LOOKBACK_DAYS. El final de hoy sale mañana."""
+    today_jst = (now_utc + JST).date()
+    out = []
+    for k in range(FINAL_LOOKBACK_DAYS, 0, -1):
+        d = today_jst - timedelta(days=k)
+        ymd = d.strftime("%Y%m%d")
+        if d.weekday() < 5 and ymd > last_api:
+            out.append(ymd)
+    return out
+
+
+def parse_final_release(content: bytes, ymd: str):
+    """Media («Average») del fichero oficial de resultados finales del día ymd, o None si no cuadra."""
+    import openpyxl
+    from datetime import date as _date
+    try:
+        wb = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
+    except Exception:  # noqa: BLE001  (no es un xlsx: p. ej. página de error)
+        return None
+    d = _date(int(ymd[:4]), int(ymd[4:6]), int(ymd[6:]))
+    title_ok, avg = False, None
+    for ws in wb.worksheets:
+        for row in ws.iter_rows(values_only=True):
+            cells = [c for c in row if c is not None]
+            for i, c in enumerate(cells):
+                if isinstance(c, str):
+                    t = " ".join(c.split())
+                    if "Final results" in t and ("%s %d " % (d.strftime("%B"), d.day)) in (t + " "):
+                        title_ok = True
+                    if t.endswith("Average") and avg is None:
+                        nums = [x for x in cells[i + 1:] if isinstance(x, (int, float)) and not isinstance(x, bool)]
+                        if nums:
+                            avg = float(nums[0])
+    if not title_ok or avg is None or not (-5.0 < avg < 20.0):
+        return None
+    return avg
+
+
+def fetch_final_releases(last_api: str, now_utc: datetime, getter) -> list[tuple[str, float]]:
+    rows = []
+    for ymd in final_release_candidates(last_api, now_utc):
+        url = FINAL_RELEASE_URL.format(y=ymd[:4], ymd=ymd)
+        try:
+            resp = getter(url, headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT_SECONDS)
+            if getattr(resp, "status_code", 200) != 200:
+                continue
+            content = resp.content
+        except Exception as exc:  # noqa: BLE001  (404 = aún no publicado / festivo)
+            print(f"    Final release {ymd}: no disponible ({type(exc).__name__})")
+            continue
+        val = parse_final_release(content, ymd)
+        if val is None:
+            print(f"    Final release {ymd}: fichero sin el formato esperado, omitido")
+            continue
+        rows.append((ymd, val))
+    return rows
+
+
 def write_csv(rows: list[tuple[str, float]], output_path: Path) -> None:
     """Write rows to OHLCV format CSV (O=H=L=C for daily rates, V=0)."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -252,6 +323,12 @@ def main() -> int:
     if not rows:
         print("ERROR: No rows returned", file=sys.stderr)
         return _ctx.finish(1)
+
+    _rel = _ctx.requests(provider='boj_release', not_found_is_no_publication=True, max_attempts=1)
+    extra = fetch_final_releases(rows[-1][0], today, _rel.get)
+    if extra:
+        print(f"Complemento BoJ «Final results»: {', '.join(d for d, _ in extra)} (API hasta {rows[-1][0]})")
+        rows = rows + extra
 
     output_path = OUTPUT_DIR / OUTPUT_FILENAME
     _rep = _ctx.publish(output_path.name, render_csv(rows), retain_from=date_from.strftime("%Y%m%d"))
