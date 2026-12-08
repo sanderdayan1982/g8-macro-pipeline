@@ -6,37 +6,43 @@
   "ESTR.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261208T071526Z_actions_fetch-estr_9c83:1984ac221d20",
+   "download_id": "20261208T132038Z_actions_fetch-estr_81ef:1984ac221d20",
    "dropped_by_source": 0,
    "file": "ESTR.csv",
    "held": [],
-   "new": 1,
-   "repo_max": "20261204",
+   "new": 0,
+   "repo_max": "20261207",
    "revised": [],
    "src_max": "20261207",
-   "status": "PUBLISH",
-   "written": true
+   "status": "NOOP"
   }
  },
- "finished_utc": "2026-12-08T07:15:28Z",
- "gh_run_id": "48008951483",
+ "finished_utc": "2026-12-08T13:20:55Z",
+ "gh_run_id": "48069015560",
  "job": "fetch_estr",
- "last_ok_utc": "2026-12-08T07:15:28Z",
+ "last_ok_utc": "2026-12-08T13:20:55Z",
  "not_before": {},
  "rc": 0,
  "requests": [
   {
    "attempts": [
     {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "HTTP 503",
+     "n": 1,
+     "secs": 0.63,
+     "status": 503
+    },
+    {
      "cls": "OK",
      "detail": "",
-     "n": 1,
-     "secs": 1.73,
+     "n": 2,
+     "secs": 6.78,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Tue, 08 Dec 2026 07:15:27 GMT",
+   "date_header": "Tue, 08 Dec 2026 13:20:55 GMT",
    "detail": "",
    "last_modified": "Tue, 8 Dec 2026 07:04:49 GMT",
    "not_before_epoch": null,
@@ -45,7 +51,7 @@
    "url": "https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.WT?startPeriod=2021-12-09&endPeriod=2026-12-08&format=csvdata"
   }
  ],
- "run_id": "20261208T071526Z_actions_fetch-estr_9c83",
- "started_utc": "2026-12-08T07:15:26Z",
+ "run_id": "20261208T132038Z_actions_fetch-estr_81ef",
+ "started_utc": "2026-12-08T13:20:38Z",
  "step": "estr"
 }
