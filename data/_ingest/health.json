@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-10T21:35:21.182133Z",
+ "generated_utc": "2026-12-10T22:45:38.496345Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -146,6 +146,22 @@
    "slow_fallback": false
   },
   {
+   "file": "SWPT.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-12-02",
+   "expected_obs": "2026-12-09",
+   "calendar": "US",
+   "basis": "OFICIAL_GENERAL",
+   "reason": null,
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA"
+   ],
+   "status": "LATE",
+   "publication_frequency": "weekly:THU",
+   "slow_fallback": false
+  },
+  {
    "file": "manual/cb_meetings.csv:AU",
    "status": "LATE",
    "state": "CALENDAR_EXHAUSTED",
@@ -154,6 +170,26 @@
    "expected_obs": null,
    "publication_frequency": "event",
    "reason": "Sin decisión futura en el calendario oficial: actualizar desde la web del banco central"
+  },
+  {
+   "file": "vps/code_lag:enzo_ops.py",
+   "status": "ERROR",
+   "state": "CODE_LAG",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "have_max": "2026-12-10T21:07:15Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=5399)"
+  },
+  {
+   "file": "vps/code_lag:enzo_ops_clean_clone.py",
+   "status": "ERROR",
+   "state": "CODE_LAG",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "have_max": "2026-12-10T21:07:15Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=5399)"
   }
  ],
  "unknown_count": 1,
@@ -1292,7 +1328,7 @@
    "file": "ACM_G8_USD.csv",
    "state": "CURRENT",
    "have_max": "2026-12-09",
-   "expected_obs": "2026-12-07",
+   "expected_obs": "2026-12-08",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1327,7 +1363,7 @@
    "file": "ACM_G8_JPY.csv",
    "state": "PENDING_TIME_UNKNOWN",
    "have_max": "2026-12-09",
-   "expected_obs": "2026-12-08",
+   "expected_obs": "2026-12-09",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1362,7 +1398,7 @@
    "file": "ACM_G8_CAD.csv",
    "state": "CURRENT",
    "have_max": "2026-12-09",
-   "expected_obs": "2026-12-08",
+   "expected_obs": "2026-12-09",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1380,7 +1416,7 @@
    "file": "ACM_G8_AUD.csv",
    "state": "CURRENT",
    "have_max": "2026-12-09",
-   "expected_obs": "2026-12-08",
+   "expected_obs": "2026-12-09",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1398,7 +1434,7 @@
    "file": "ACM_G8_NZD.csv",
    "state": "CURRENT",
    "have_max": "2026-12-09",
-   "expected_obs": "2026-12-08",
+   "expected_obs": "2026-12-09",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1415,7 +1451,7 @@
    "file": "ACM_G8_CHF.csv",
    "state": "CURRENT",
    "have_max": "2026-12-10",
-   "expected_obs": "2026-12-09",
+   "expected_obs": "2026-12-10",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1433,7 +1469,7 @@
    "file": "RY_G8_NZD.csv",
    "state": "CURRENT",
    "have_max": "2026-12-09",
-   "expected_obs": "2026-12-08",
+   "expected_obs": "2026-12-09",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1510,43 +1546,43 @@
      "price:XAU": {
       "source": "yfinance:GC=F",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-09",
+      "latest_observation": "2026-12-10",
       "used_observation": "2026-12-08"
      },
      "BE10": {
       "source": "data/RY_G8_USD.csv:BE10",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "DGS10": {
       "source": "FRED:DGS10",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "EFFR": {
       "source": "FRED:EFFR",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "NFA_DEBT": {
       "source": "Treasury:DebtToPenny",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "WRESBAL": {
       "source": "FRED:WRESBAL",
       "publication_frequency": "weekly",
-      "latest_observation": "2026-12-02",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-02"
      },
      "WTREGEN": {
       "source": "FRED:WTREGEN",
       "publication_frequency": "weekly",
-      "latest_observation": "2026-12-02",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-02"
      },
      "DTWEXBGS": {
@@ -1558,7 +1594,7 @@
      "REAL10": {
       "source": "data/RY_G8_USD.csv:REAL10",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      }
     },
@@ -1566,25 +1602,25 @@
      "price:XAG": {
       "source": "yfinance:SI=F",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-09",
+      "latest_observation": "2026-12-10",
       "used_observation": "2026-12-08"
      },
      "price:XAU": {
       "source": "yfinance:GC=F",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-09",
+      "latest_observation": "2026-12-10",
       "used_observation": "2026-12-08"
      },
      "price:COPPER": {
       "source": "yfinance:HG=F",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-09",
+      "latest_observation": "2026-12-10",
       "used_observation": "2026-12-08"
      },
      "REAL10": {
       "source": "data/RY_G8_USD.csv:REAL10",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "DTWEXBGS": {
@@ -1618,43 +1654,43 @@
      "price:XAU": {
       "source": "yfinance:GC=F",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-09",
+      "latest_observation": "2026-12-10",
       "used_observation": "2026-12-08"
      },
      "BE10": {
       "source": "data/RY_G8_USD.csv:BE10",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "DGS10": {
       "source": "FRED:DGS10",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "EFFR": {
       "source": "FRED:EFFR",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "NFA_DEBT": {
       "source": "Treasury:DebtToPenny",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "WRESBAL": {
       "source": "FRED:WRESBAL",
       "publication_frequency": "weekly",
-      "latest_observation": "2026-12-02",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-02"
      },
      "WTREGEN": {
       "source": "FRED:WTREGEN",
       "publication_frequency": "weekly",
-      "latest_observation": "2026-12-02",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-02"
      },
      "DTWEXBGS": {
@@ -1666,7 +1702,7 @@
      "REAL10": {
       "source": "data/RY_G8_USD.csv:REAL10",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      }
     },
@@ -1674,25 +1710,25 @@
      "price:XAG": {
       "source": "yfinance:SI=F",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-09",
+      "latest_observation": "2026-12-10",
       "used_observation": "2026-12-08"
      },
      "price:XAU": {
       "source": "yfinance:GC=F",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-09",
+      "latest_observation": "2026-12-10",
       "used_observation": "2026-12-08"
      },
      "price:COPPER": {
       "source": "yfinance:HG=F",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-09",
+      "latest_observation": "2026-12-10",
       "used_observation": "2026-12-08"
      },
      "REAL10": {
       "source": "data/RY_G8_USD.csv:REAL10",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "DTWEXBGS": {
@@ -1726,43 +1762,43 @@
      "price:XAU": {
       "source": "yfinance:GC=F",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-09",
+      "latest_observation": "2026-12-10",
       "used_observation": "2026-12-08"
      },
      "BE10": {
       "source": "data/RY_G8_USD.csv:BE10",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "DGS10": {
       "source": "FRED:DGS10",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "EFFR": {
       "source": "FRED:EFFR",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "NFA_DEBT": {
       "source": "Treasury:DebtToPenny",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "WRESBAL": {
       "source": "FRED:WRESBAL",
       "publication_frequency": "weekly",
-      "latest_observation": "2026-12-02",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-02"
      },
      "WTREGEN": {
       "source": "FRED:WTREGEN",
       "publication_frequency": "weekly",
-      "latest_observation": "2026-12-02",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-02"
      },
      "DTWEXBGS": {
@@ -1774,7 +1810,7 @@
      "REAL10": {
       "source": "data/RY_G8_USD.csv:REAL10",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      }
     },
@@ -1782,25 +1818,25 @@
      "price:XAG": {
       "source": "yfinance:SI=F",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-09",
+      "latest_observation": "2026-12-10",
       "used_observation": "2026-12-08"
      },
      "price:XAU": {
       "source": "yfinance:GC=F",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-09",
+      "latest_observation": "2026-12-10",
       "used_observation": "2026-12-08"
      },
      "price:COPPER": {
       "source": "yfinance:HG=F",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-09",
+      "latest_observation": "2026-12-10",
       "used_observation": "2026-12-08"
      },
      "REAL10": {
       "source": "data/RY_G8_USD.csv:REAL10",
       "publication_frequency": "daily",
-      "latest_observation": "2026-12-08",
+      "latest_observation": "2026-12-09",
       "used_observation": "2026-12-08"
      },
      "DTWEXBGS": {
@@ -1916,7 +1952,7 @@
    "file": "AUD_NOWCAST.csv",
    "state": "CURRENT",
    "have_max": "2026-12-09",
-   "expected_obs": "2026-12-08",
+   "expected_obs": "2026-12-09",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2478,15 +2514,17 @@
   },
   {
    "file": "SWPT.csv",
-   "state": "DUE",
+   "state": "OVERDUE",
    "have_max": "2026-12-02",
-   "expected_obs": "2026-12-02",
+   "expected_obs": "2026-12-09",
    "calendar": "US",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "PENDING",
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA"
+   ],
+   "status": "LATE",
    "publication_frequency": "weekly:THU",
    "slow_fallback": false
   },
@@ -2503,7 +2541,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-10T17:30:28Z",
+   "have_max": "2026-12-10T22:45:37Z",
    "flags": []
   },
   {
@@ -2618,6 +2656,26 @@
    "publication_frequency": "excluded",
    "slow_fallback": false,
    "reason": "NO DISPONIBLE: fuente trimestral excluida; máximo mensual"
+  },
+  {
+   "file": "vps/code_lag:enzo_ops.py",
+   "status": "ERROR",
+   "state": "CODE_LAG",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "have_max": "2026-12-10T21:07:15Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=5399)"
+  },
+  {
+   "file": "vps/code_lag:enzo_ops_clean_clone.py",
+   "status": "ERROR",
+   "state": "CODE_LAG",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "have_max": "2026-12-10T21:07:15Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=5399)"
   }
  ],
  "note": "Fechas de observación y calendario de cada fuente. UNKNOWN no significa fresco. EST no es dato oficial."
