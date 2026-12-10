@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-10T15:53:15.058551Z",
+ "generated_utc": "2026-12-10T18:08:17.586313Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -146,6 +146,24 @@
    "slow_fallback": false
   },
   {
+   "file": "CAD_NOM_2Y.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-12-08",
+   "expected_obs": "2026-12-09",
+   "calendar": "CA",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
+   "age_business_days": 2,
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
    "file": "ACM_G8_EUR.csv",
    "state": "OVERDUE",
    "have_max": "2026-12-08",
@@ -196,7 +214,7 @@
    "file": "SOFR.csv",
    "state": "CURRENT",
    "have_max": "2026-12-09",
-   "expected_obs": "2026-12-08",
+   "expected_obs": "2026-12-09",
    "calendar": "US_REPO",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
@@ -723,7 +741,7 @@
    "file": "CAD_BILL_3M.csv",
    "state": "CURRENT",
    "have_max": "2026-12-09",
-   "expected_obs": "2026-12-08",
+   "expected_obs": "2026-12-09",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -737,7 +755,7 @@
    "file": "CAD_BILL_6M.csv",
    "state": "CURRENT",
    "have_max": "2026-12-09",
-   "expected_obs": "2026-12-08",
+   "expected_obs": "2026-12-09",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -751,7 +769,7 @@
    "file": "CAD_BILL_1Y.csv",
    "state": "CURRENT",
    "have_max": "2026-12-09",
-   "expected_obs": "2026-12-08",
+   "expected_obs": "2026-12-09",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -763,15 +781,18 @@
   },
   {
    "file": "CAD_NOM_2Y.csv",
-   "state": "DUE",
+   "state": "OVERDUE",
    "have_max": "2026-12-08",
-   "expected_obs": "2026-12-08",
+   "expected_obs": "2026-12-09",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "PENDING",
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
    "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -1532,7 +1553,7 @@
    "file": "USD_FACTOR.json",
    "state": "CURRENT",
    "have_max": "2026-12-10",
-   "expected_obs": "2026-12-09",
+   "expected_obs": "2026-12-10",
    "calendar": "TARGET",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
@@ -1969,7 +1990,7 @@
    "file": "usd_factor/ecb_rates.csv",
    "state": "CURRENT",
    "have_max": "2026-12-10",
-   "expected_obs": "2026-12-09",
+   "expected_obs": "2026-12-10",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1983,7 +2004,7 @@
    "file": "usd_factor/canonical.csv",
    "state": "CURRENT",
    "have_max": "2026-12-10",
-   "expected_obs": "2026-12-09",
+   "expected_obs": "2026-12-10",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -2584,7 +2605,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-10T15:53:14Z",
+   "have_max": "2026-12-10T18:08:16Z",
    "flags": []
   },
   {
