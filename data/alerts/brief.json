@@ -1,11 +1,11 @@
 {
- "generated_utc": "2026-12-11T17:30:47Z",
+ "generated_utc": "2026-12-11T19:31:48Z",
  "section_numbering": "00-07",
  "doctrine": "Contexto de composición. La dirección nace en el embudo 7+1 (TradingView); el dashboard informa, no decide. Ninguna línea es una señal de entrada.",
  "as_of": {
   "rates": "2026-12-11",
   "cot": "2026-12-01",
-  "options": "2026-12-10",
+  "options": null,
   "metals": "2026-12-08",
   "s01b": "2026-12-11",
   "factor": "2026-12-11"
@@ -22,7 +22,7 @@
  "bullets": [
   {
    "sec": "§02 Floor spreads",
-   "text": "EUR -5.7 bp AMPLE (z extremo) · GBP -1.4 bp AMPLE (z extremo) · NZD +9.0 bp TIGHT"
+   "text": "EUR -5.7 bp AMPLE (z extremo) · GBP -1.4 bp AMPLE (z extremo) · NZD NA NA"
   },
   {
    "sec": "§03 Term premium",
@@ -174,6 +174,7 @@
    "flags": [
     "REAL IIB (B2)",
     "TP ACM K=3 short sample",
+    "RFR overnight PROXY (NZD_OCR); diferencial overnight−OCR = NA",
     "REAL vs USD z suelo",
     "vs USD z suelo"
    ],
@@ -184,9 +185,9 @@
    "tp": 1.4089,
    "tp_z": -0.8355659746761398,
    "tp_asof": "2026-12-09",
-   "rfr": 2.84,
-   "floor_bp": 9.0,
-   "floor_badge": "TIGHT",
+   "rfr": 2.75,
+   "floor_bp": null,
+   "floor_badge": "NA",
    "vs_usd_bp": -22.0,
    "real_vs_usd_bp": -24.3,
    "real_vs_usd_z": -1.76,
@@ -218,25 +219,29 @@
     "NOM SNB live",
     "REAL ex post (nom − IPC a/a BFS 11/2026); BE = IPC a/a, no breakeven",
     "TP ACM K=3 (nowcast 10Y)",
-    "COT DIV LF/AM",
-    "walls PROXY"
+    "COT DIV LF/AM"
    ],
-   "nom": 0.565,
-   "real": -0.835,
+   "nom": 0.492,
+   "real": -0.908,
    "be": 1.4,
-   "nom_asof": "2026-12-10",
+   "nom_asof": "2026-12-11",
    "tp": -0.193,
    "tp_z": -1.2816612679912005,
    "tp_asof": "2026-12-10",
    "rfr": -0.04,
    "floor_bp": -4.0,
    "floor_badge": "AMPLE",
-   "vs_usd_bp": -435.5,
+   "vs_usd_bp": -442.8,
    "real_vs_usd_bp": null,
    "real_vs_usd_z": null,
    "lf_z": -0.84,
    "cot_state": "NEUTRAL"
   }
+ ],
+ "notes": [
+  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
+  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
+  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')"
  ],
  "doctor_summary": {
   "priority_counts": {
