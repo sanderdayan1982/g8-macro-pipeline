@@ -1,14 +1,14 @@
 {
- "generated_utc": "2026-12-11T15:21:29Z",
+ "generated_utc": "2026-12-11T15:30:52Z",
  "section_numbering": "00-07",
  "doctrine": "Contexto de composición. La dirección nace en el embudo 7+1 (TradingView); el dashboard informa, no decide. Ninguna línea es una señal de entrada.",
  "as_of": {
   "rates": "2026-12-11",
   "cot": "2026-12-01",
-  "options": null,
+  "options": "2026-12-10",
   "metals": "2026-12-08",
-  "s01b": "2026-12-10",
-  "factor": "2026-12-10"
+  "s01b": "2026-12-11",
+  "factor": "2026-12-11"
  },
  "gates": {
   "pos_twin": {
@@ -46,11 +46,11 @@
   },
   {
    "sec": "§01-b CTF",
-   "text": "CTF ON: ninguna · ΔTP22 USD -16 EUR -9 GBP -6 JPY -19 AUD -4 NZD -3 CAD -15 CHF +0"
+   "text": "CTF ON: ninguna (PROVISIONAL) · ΔTP22 USD -16 EUR -11 GBP -5 JPY -29 AUD -17 NZD -7 CAD -15 CHF -4"
   },
   {
    "sec": "§07 Factor USD",
-   "text": "f USD 21 s. +2.45 % (z +1.29) · dispersión MIXTO p31.7 · S 61 %"
+   "text": "f USD 21 s. +2.38 % (z +1.24) · dispersión MIXTO p28.6 · S 62 %"
   }
  ],
  "dqm": [],
@@ -218,7 +218,8 @@
     "NOM SNB live",
     "REAL ex post (nom − IPC a/a BFS 11/2026); BE = IPC a/a, no breakeven",
     "TP ACM K=3 (nowcast 10Y)",
-    "COT DIV LF/AM"
+    "COT DIV LF/AM",
+    "walls PROXY"
    ],
    "nom": 0.565,
    "real": -0.835,
@@ -237,11 +238,6 @@
    "cot_state": "NEUTRAL"
   }
  ],
- "notes": [
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')"
- ],
  "doctor_summary": {
   "priority_counts": {
    "daily": 17,
@@ -250,6 +246,6 @@
    "prohibited": 0
   },
   "incidents_count": 18,
-  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 17 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/ERROR] vps/code_lag:enzo_ops.py: código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=57596)\n• [1º/ERROR] vps/code_lag:enzo_ops_clean_clone.py: código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=5\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1,\n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t\n• [1º/WARNING] proxy:active:NZD_CASH_ON: G8 · NZD_CASH_ON: PROXY activo = NZD_OCR. Un dato PROXY no vota. Cuando RBNZ B2 INM.DN.NZK"
+  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 17 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/ERROR] vps/code_lag:enzo_ops.py: código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=64800)\n• [1º/ERROR] vps/code_lag:enzo_ops_clean_clone.py: código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=6\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1,\n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t\n• [1º/WARNING] proxy:active:NZD_CASH_ON: G8 · NZD_CASH_ON: PROXY activo = NZD_OCR. Un dato PROXY no vota. Cuando RBNZ B2 INM.DN.NZK"
  }
 }
