@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-11T06:35:51.770545Z",
+ "generated_utc": "2026-12-11T07:52:41.152312Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -78,7 +78,7 @@
   {
    "file": "AU_POLICY.csv",
    "state": "EVIDENCE_EXPIRED",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
@@ -86,7 +86,7 @@
    "cause": null,
    "flags": [],
    "status": "LATE",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.rba.gov.au/media-releases/2026/mr-26-30.html",
@@ -126,24 +126,6 @@
    ],
    "status": "LATE",
    "publication_frequency": "daily",
-   "slow_fallback": false
-  },
-  {
-   "file": "RY_G8_AUD.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-02",
-   "expected_obs": "2026-12-09",
-   "calendar": "AU",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": "EJECUTADA_SIN_DESCARGA_DEL_FICHERO",
-   "flags": [
-    "CAUSA_EJECUTADA_SIN_DESCARGA_DEL_FICHERO",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "LATE",
-   "age_business_days": 7,
-   "publication_frequency": "weekly:FRI",
    "slow_fallback": false
   },
   {
@@ -197,7 +179,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-12-10T21:07:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=33300)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=37799)"
   },
   {
    "file": "vps/code_lag:enzo_ops_clean_clone.py",
@@ -207,7 +189,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-12-10T21:07:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=33300)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=37799)"
   }
  ],
  "unknown_count": 2,
@@ -229,7 +211,7 @@
   },
   {
    "file": "ESTR.csv",
-   "state": "CURRENT",
+   "state": "DUE",
    "have_max": "2026-12-09",
    "expected_obs": "2026-12-09",
    "calendar": "TARGET",
@@ -237,7 +219,7 @@
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -321,7 +303,7 @@
   {
    "file": "FLOOR_EUR.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-10",
+   "have_max": "2026-12-11",
    "expected_obs": "2026-12-09",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
@@ -329,7 +311,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 0,
    "publication_frequency": "event+daily",
    "slow_fallback": false
   },
@@ -405,7 +387,7 @@
   {
    "file": "AU_POLICY.csv",
    "state": "EVIDENCE_EXPIRED",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
@@ -413,7 +395,7 @@
    "cause": null,
    "flags": [],
    "status": "LATE",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.rba.gov.au/media-releases/2026/mr-26-30.html",
@@ -842,13 +824,14 @@
    "expected_obs": "2026-12-09",
    "calendar": "AU",
    "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": "EJECUTADA_SIN_DESCARGA_DEL_FICHERO",
+   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2026-12-14T04:00:00Z UTC)",
+   "cause": "SIN_PASADA_PROGRAMADA",
    "flags": [
-    "CAUSA_EJECUTADA_SIN_DESCARGA_DEL_FICHERO",
+    "CAUSA_SIN_PASADA_PROGRAMADA",
     "RULE_PROVISIONAL"
    ],
-   "status": "LATE",
+   "status": "PENDING",
+   "sla_deadline_utc": "2026-12-14T04:00:00Z",
    "age_business_days": 7,
    "publication_frequency": "weekly:FRI",
    "slow_fallback": false
@@ -2094,7 +2077,7 @@
   {
    "file": "CHF_SPOT_1Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2108,7 +2091,7 @@
   {
    "file": "CHF_SPOT_2Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2122,7 +2105,7 @@
   {
    "file": "CHF_SPOT_3Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2136,7 +2119,7 @@
   {
    "file": "CHF_SPOT_4Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2150,7 +2133,7 @@
   {
    "file": "CHF_SPOT_5Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2164,7 +2147,7 @@
   {
    "file": "CHF_SPOT_6Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2178,7 +2161,7 @@
   {
    "file": "CHF_SPOT_7Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2192,7 +2175,7 @@
   {
    "file": "CHF_SPOT_8Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2206,7 +2189,7 @@
   {
    "file": "CHF_SPOT_9Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2220,7 +2203,7 @@
   {
    "file": "CHF_SPOT_10Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2234,7 +2217,7 @@
   {
    "file": "CHF_SPOT_11Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2248,7 +2231,7 @@
   {
    "file": "CHF_SPOT_12Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2262,7 +2245,7 @@
   {
    "file": "CHF_SPOT_13Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2276,7 +2259,7 @@
   {
    "file": "CHF_SPOT_14Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2290,7 +2273,7 @@
   {
    "file": "CHF_SPOT_15Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2304,7 +2287,7 @@
   {
    "file": "CHF_SPOT_16Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2318,7 +2301,7 @@
   {
    "file": "CHF_SPOT_17Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2332,7 +2315,7 @@
   {
    "file": "CHF_SPOT_18Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2346,7 +2329,7 @@
   {
    "file": "CHF_SPOT_19Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2360,7 +2343,7 @@
   {
    "file": "CHF_SPOT_20Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2374,7 +2357,7 @@
   {
    "file": "CHF_SPOT_21Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2388,7 +2371,7 @@
   {
    "file": "CHF_SPOT_22Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2402,7 +2385,7 @@
   {
    "file": "CHF_SPOT_23Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2416,7 +2399,7 @@
   {
    "file": "CHF_SPOT_24Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2430,7 +2413,7 @@
   {
    "file": "CHF_SPOT_25Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2444,7 +2427,7 @@
   {
    "file": "CHF_SPOT_26Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2458,7 +2441,7 @@
   {
    "file": "CHF_SPOT_27Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2472,7 +2455,7 @@
   {
    "file": "CHF_SPOT_28Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2486,7 +2469,7 @@
   {
    "file": "CHF_SPOT_29Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2500,7 +2483,7 @@
   {
    "file": "CHF_SPOT_30Y_DAILY.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CH",
    "basis": "PROVISIONAL",
@@ -2610,7 +2593,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-11T06:35:51Z",
+   "have_max": "2026-12-11T07:52:40Z",
    "flags": []
   },
   {
@@ -2734,7 +2717,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-12-10T21:07:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=33300)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=37799)"
   },
   {
    "file": "vps/code_lag:enzo_ops_clean_clone.py",
@@ -2744,7 +2727,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-12-10T21:07:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=33300)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=37799)"
   }
  ],
  "note": "Fechas de observación y calendario de cada fuente. UNKNOWN no significa fresco. EST no es dato oficial."
