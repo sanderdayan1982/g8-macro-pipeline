@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-11T19:31:49.074715Z",
+ "generated_utc": "2026-12-11T21:34:48.840691Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -125,24 +125,6 @@
     "RULE_PROVISIONAL"
    ],
    "status": "LATE",
-   "publication_frequency": "daily",
-   "slow_fallback": false
-  },
-  {
-   "file": "CAD_NOM_2Y.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-09",
-   "expected_obs": "2026-12-10",
-   "calendar": "CA",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
-   "flags": [
-    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "LATE",
-   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -475,7 +457,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-12-10T21:07:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=80100)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=87295)"
   },
   {
    "file": "vps/code_lag:enzo_ops_clean_clone.py",
@@ -485,7 +467,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-12-10T21:07:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=80100)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=87295)"
   }
  ],
  "unknown_count": 1,
@@ -594,7 +576,7 @@
    "age_business_days": 0,
    "publication_frequency": "event+daily",
    "slow_fallback": false,
-   "announced_max": "2026-12-11"
+   "announced_max": "2026-12-14"
   },
   {
    "file": "FLOOR_EUR.csv",
@@ -718,57 +700,57 @@
   },
   {
    "file": "US_BILL_3M.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-09",
+   "state": "CURRENT",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "US_BILL_6M.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-09",
+   "state": "CURRENT",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "US_BILL_1Y.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-09",
+   "state": "CURRENT",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "US_BILL_2Y.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-09",
+   "state": "CURRENT",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1058,19 +1040,16 @@
   },
   {
    "file": "CAD_NOM_2Y.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-09",
+   "state": "CURRENT",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
-   "flags": [
-    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "LATE",
-   "age_business_days": 2,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1148,16 +1127,16 @@
   },
   {
    "file": "RY_G8_USD.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-09",
+   "state": "CURRENT",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
-   "age_business_days": 2,
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1178,16 +1157,16 @@
   },
   {
    "file": "RY_G8_CAD.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-09",
+   "state": "CURRENT",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
-   "age_business_days": 2,
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1223,16 +1202,16 @@
   },
   {
    "file": "ACM_TP_10Y.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-09",
+   "state": "CURRENT",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
-   "age_business_days": 2,
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1672,8 +1651,8 @@
   },
   {
    "file": "ACM_G8_USD.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-09",
+   "state": "CURRENT",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-08",
    "calendar": "",
    "basis": "PROVISIONAL",
@@ -1683,8 +1662,8 @@
     "EXTERNAL_INPUTS_UNVERSIONED",
     "INPUT_VERSION_UNKNOWN"
    ],
-   "status": "PENDING",
-   "age_business_days": 2,
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1743,7 +1722,7 @@
   {
    "file": "ACM_G8_CAD.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-09",
+   "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "",
    "basis": "PROVISIONAL",
@@ -1754,7 +1733,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1796,7 +1775,7 @@
   {
    "file": "ACM_G8_CHF.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-10",
+   "have_max": "2026-12-11",
    "expected_obs": "2026-12-10",
    "calendar": "",
    "basis": "PROVISIONAL",
@@ -1806,7 +1785,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 0,
    "publication_frequency": "derived",
    "slow_fallback": false,
    "frequency_note": "Salida diaria estimada; curva oficial mensual + nominal 10Y diario (NOWCAST)"
@@ -1850,10 +1829,10 @@
    "expected_obs": "2026-12-10",
    "calendar": "TARGET",
    "basis": "EXCLUIDO_DE_CAMBIOS_F6",
-   "reason": "Vista PROVISIONAL de la sesión 2026-12-11; el cierre definitivo llega con su pasada programada. Último cierre 2026-12-10 al día.",
+   "reason": "Fecha del panel contrastada con estado y log definitivos CTF; no certifica por sí sola todas las entradas macro.",
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "age_business_days": 0,
    "publication_frequency": "derived",
    "slow_fallback": false
@@ -1861,15 +1840,15 @@
   {
    "file": "pos_g8_cot.json",
    "state": "CURRENT",
-   "have_max": "2026-12-01",
-   "expected_obs": "2026-12-01",
+   "have_max": "2026-12-08",
+   "expected_obs": "2026-12-08",
    "calendar": "US",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 8,
+   "age_business_days": 3,
    "publication_frequency": "weekly:FRI",
    "slow_fallback": false
   },
@@ -2239,17 +2218,18 @@
   {
    "file": "OPTIONS_SURFACE.json",
    "state": "NOT_MONITORED",
-   "have_max": null,
+   "have_max": "2026-12-10",
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
-   "reason": "Sin observación legible para un feed del registro",
+   "reason": "Dentro del presupuesto; calendario exacto de publicación sin validar",
    "cause": null,
    "flags": [],
    "status": "EXCLUDED",
+   "age_business_days": 1,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Inconsistencia en opciones: 'latest_session'"
+   "note": "Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta."
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -2877,7 +2857,7 @@
    "file": "s01b/state.json",
    "state": "CURRENT",
    "status": "CURRENT",
-   "have_max": "2026-12-10",
+   "have_max": "2026-12-11",
    "expected_obs": "2026-12-10",
    "reason": "Última evaluación definitiva; PROVISIONAL no cuenta como cierre",
    "flags": []
@@ -2886,7 +2866,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-11T19:31:48Z",
+   "have_max": "2026-12-11T21:05:56Z",
    "flags": []
   },
   {
@@ -3019,7 +2999,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-12-10T21:07:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=80100)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=87295)"
   },
   {
    "file": "vps/code_lag:enzo_ops_clean_clone.py",
@@ -3029,7 +3009,7 @@
     "VPS_UNITS"
    ],
    "have_max": "2026-12-10T21:07:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=80100)"
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=87295)"
   }
  ],
  "note": "Fechas de observación y calendario de cada fuente. UNKNOWN no significa fresco. EST no es dato oficial."
