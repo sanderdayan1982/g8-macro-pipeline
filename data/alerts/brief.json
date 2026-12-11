@@ -1,11 +1,11 @@
 {
- "generated_utc": "2026-12-11T19:31:48Z",
+ "generated_utc": "2026-12-11T21:05:56Z",
  "section_numbering": "00-07",
  "doctrine": "Contexto de composición. La dirección nace en el embudo 7+1 (TradingView); el dashboard informa, no decide. Ninguna línea es una señal de entrada.",
  "as_of": {
   "rates": "2026-12-11",
-  "cot": "2026-12-01",
-  "options": null,
+  "cot": "2026-12-08",
+  "options": "2026-12-10",
   "metals": "2026-12-08",
   "s01b": "2026-12-11",
   "factor": "2026-12-11"
@@ -13,7 +13,7 @@
  "gates": {
   "pos_twin": {
    "status": "PASSED",
-   "label": "POS twin-test: PASSED (60 barras, 15.0 sem)",
+   "label": "POS twin-test: PASSED (60 barras, 15.4 sem)",
    "bars": 60,
    "from": "2026-08-25",
    "to": "2026-09-29"
@@ -42,7 +42,7 @@
   },
   {
    "sec": "COT · fuera de la página",
-   "text": "EUR STRETCH- (LF z -1.95) · CHF divergencia LF/AM"
+   "text": "EUR CROWD SHORT (LF z -2.49) · GBP STRETCH- (LF z -1.57) · JPY divergencia LF/AM"
   },
   {
    "sec": "§01-b CTF",
@@ -73,7 +73,7 @@
    "vs_usd_bp": null,
    "real_vs_usd_bp": null,
    "real_vs_usd_z": null,
-   "lf_z": 0.63,
+   "lf_z": 0.72,
    "cot_state": "NEUTRAL"
   },
   {
@@ -94,8 +94,8 @@
    "vs_usd_bp": -177.6,
    "real_vs_usd_bp": -156.8,
    "real_vs_usd_z": -1.37,
-   "lf_z": -1.95,
-   "cot_state": "STRETCH-"
+   "lf_z": -2.49,
+   "cot_state": "CROWD SHORT"
   },
   {
    "ccy": "GBP",
@@ -117,14 +117,15 @@
    "vs_usd_bp": 17.4,
    "real_vs_usd_bp": -80.4,
    "real_vs_usd_z": -1.57,
-   "lf_z": -0.74,
-   "cot_state": "NEUTRAL"
+   "lf_z": -1.57,
+   "cot_state": "STRETCH-"
   },
   {
    "ccy": "JPY",
    "flags": [
     "TP/NOM ▲60%",
-    "vs USD z suelo"
+    "vs USD z suelo",
+    "COT DIV LF/AM"
    ],
    "nom": 2.6751,
    "real": 0.8425,
@@ -139,7 +140,7 @@
    "vs_usd_bp": -224.5,
    "real_vs_usd_bp": -196.8,
    "real_vs_usd_z": -1.57,
-   "lf_z": 0.48,
+   "lf_z": 1.14,
    "cot_state": "NEUTRAL"
   },
   {
@@ -166,7 +167,7 @@
    "vs_usd_bp": -15.8,
    "real_vs_usd_bp": -16.7,
    "real_vs_usd_z": -2.15,
-   "lf_z": 0.09,
+   "lf_z": 0.06,
    "cot_state": "NEUTRAL"
   },
   {
@@ -191,7 +192,7 @@
    "vs_usd_bp": -22.0,
    "real_vs_usd_bp": -24.3,
    "real_vs_usd_z": -1.76,
-   "lf_z": -1.13,
+   "lf_z": -1.4,
    "cot_state": "NEUTRAL"
   },
   {
@@ -210,7 +211,7 @@
    "vs_usd_bp": -88.0,
    "real_vs_usd_bp": -94.0,
    "real_vs_usd_z": -1.77,
-   "lf_z": -0.3,
+   "lf_z": 0.02,
    "cot_state": "NEUTRAL"
   },
   {
@@ -219,7 +220,7 @@
     "NOM SNB live",
     "REAL ex post (nom − IPC a/a BFS 11/2026); BE = IPC a/a, no breakeven",
     "TP ACM K=3 (nowcast 10Y)",
-    "COT DIV LF/AM"
+    "walls PROXY"
    ],
    "nom": 0.492,
    "real": -0.908,
@@ -234,23 +235,18 @@
    "vs_usd_bp": -442.8,
    "real_vs_usd_bp": null,
    "real_vs_usd_z": null,
-   "lf_z": -0.84,
+   "lf_z": -0.78,
    "cot_state": "NEUTRAL"
   }
  ],
- "notes": [
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')"
- ],
  "doctor_summary": {
   "priority_counts": {
-   "daily": 18,
+   "daily": 35,
    "weekly": 1,
    "monthly": 0,
    "prohibited": 0
   },
-  "incidents_count": 19,
-  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 18 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/ERROR] vps/code_lag:enzo_ops.py: código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=72000)\n• [1º/ERROR] vps/code_lag:enzo_ops_clean_clone.py: código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=7\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1,\n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t\n• [1º/WARNING] proxy:active:NZD_CASH_ON: G8 · NZD_CASH_ON: PROXY activo = NZD_OCR. Un dato PROXY no vota. Cuando RBNZ B2 INM.DN.NZK"
+  "incidents_count": 36,
+  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 35 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/ERROR] NZD_BILL_30D.csv: CAUSA_CONSULTADA_SIN_NOVEDAD, RULE_PROVISIONAL, LAST_FETCH_FAILED, OVERDUE\n• [1º/ERROR] NZD_BILL_60D.csv: CAUSA_CONSULTADA_SIN_NOVEDAD, RULE_PROVISIONAL, LAST_FETCH_FAILED, OVERDUE\n• [1º/ERROR] NZD_BILL_90D.csv: CAUSA_CONSULTADA_SIN_NOVEDAD, RULE_PROVISIONAL, LAST_FETCH_FAILED, OVERDUE\n• [1º/ERROR] NZD_BOND_10Y.csv: CAUSA_CONSULTADA_SIN_NOVEDAD, RULE_PROVISIONAL, LAST_FETCH_FAILED, OVERDUE\n• [1º/ERROR] NZD_BOND_1Y.csv: CAUSA_CONSULTADA_SIN_NOVEDAD, RULE_PROVISIONAL, LAST_FETCH_FAILED, OVERDUE\n• [1º/ERROR] NZD_BOND_2Y.csv: CAUSA_CONSULTADA_SIN_NOVEDAD, RULE_PROVISIONAL, LAST_FETCH_FAILED, OVERDUE"
  }
 }
