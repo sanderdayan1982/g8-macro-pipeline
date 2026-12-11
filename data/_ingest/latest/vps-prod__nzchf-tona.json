@@ -1,8 +1,10 @@
 {
- "alerts": [],
+ "alerts": [
+  "fetch:nzd"
+ ],
  "credentials": {
   "cls": "OK",
-  "days_left": 345.12,
+  "days_left": 344.19,
   "detail": "sin X-OAuth-Scopes (token fine-grained): el permiso de escritura se verifica al publicar el latido",
   "excess": [],
   "expires_utc": "2027-11-20T23:00:00Z",
@@ -20,7 +22,7 @@
  "executor": "vps-prod",
  "families": {
   "CH-CURVA": {
-   "download_id": "20261210T200018Z_vps-prod_nzchf-tona_2451:CH-CURVA:d8a2dce9aeb5",
+   "download_id": "20261211T183017Z_vps-prod_nzchf-tona_e186:CH-CURVA:d8a2dce9aeb5",
    "download_kind": "FRESH",
    "fetch_rc": "0",
    "files": {
@@ -170,7 +172,7 @@
    "status": "NOOP"
   },
   "CH-DIARIO": {
-   "download_id": "20261210T200018Z_vps-prod_nzchf-tona_2451:CH-DIARIO:56c2b6e731cd",
+   "download_id": "20261211T183017Z_vps-prod_nzchf-tona_e186:CH-DIARIO:da3f2a3026f9",
    "download_kind": "FRESH",
    "fetch_rc": "0",
    "files": {
@@ -179,40 +181,41 @@
      "detail": "",
      "dropped_by_source": 0,
      "held": [],
-     "new": 0,
+     "new": 1,
      "repo_max": "20261210",
      "revised": [],
-     "src_max": "20261210",
-     "status": "NOOP"
+     "src_max": "20261211",
+     "status": "PUBLISH"
     },
     "CHF_SARON.csv": {
      "backfill": 0,
      "detail": "",
      "dropped_by_source": 0,
      "held": [],
-     "new": 0,
+     "new": 1,
      "repo_max": "20261209",
      "revised": [],
-     "src_max": "20261209",
-     "status": "NOOP"
+     "src_max": "20261210",
+     "status": "PUBLISH"
     }
    },
    "held": [],
    "hold_new_from": null,
    "outcome": {
-    "accepted_server_utc": null,
+    "accepted_server_utc": "2026-12-11T18:30:43Z",
     "attempts": 1,
-    "commit": null,
+    "commit": "37c3b8ef61bb536b2caee5306164ae8709cd42b6",
     "detail": "",
-    "observed_on_branch_utc": null,
-    "status": "NOOP"
+    "observed_on_branch_utc": "2026-12-11T18:30:44Z",
+    "status": "PUBLISHED"
    },
-   "status": "NOOP"
+   "published": true,
+   "status": "PUBLISHED"
   },
   "NZ-B2": {
    "download_id": "20261210T200018Z_vps-prod_nzchf-tona_2451:NZ-B2:4524589ba1bf",
-   "download_kind": "FRESH",
-   "fetch_rc": "0",
+   "download_kind": "RETRY_PREVIOUS",
+   "fetch_rc": "1",
    "files": {
     "NZD_BILL_30D.csv": {
      "backfill": 0,
@@ -361,14 +364,18 @@
    "held": [],
    "hold_new_from": null,
    "outcome": {
-    "accepted_server_utc": null,
+    "accepted_server_utc": "2026-12-11T18:30:29Z",
     "attempts": 1,
-    "commit": null,
+    "commit": "d724fd391b30a848c63257583f13f9a2cd407a7a",
     "detail": "",
-    "observed_on_branch_utc": null,
-    "status": "NOOP"
+    "observed_on_branch_utc": "2026-12-11T18:30:29Z",
+    "status": "PUBLISHED"
    },
-   "status": "NOOP"
+   "proxy_events": [
+    "G8 · NZD_CASH_ON: PROXY activo = NZD_OCR. Un dato PROXY no vota. Cuando RBNZ B2 INM.DN.NZK (RBNZ vía proxy CF) vuelva, recuperación automática."
+   ],
+   "published": true,
+   "status": "PUBLISHED"
   }
  },
  "fetch_detail": {
@@ -377,14 +384,14 @@
    "files": {
     "CHF_NOM_10Y.csv": {
      "kept_from_previous": 0,
-     "max_date": "20261210",
-     "rows": 7877,
+     "max_date": "20261211",
+     "rows": 7878,
      "status": "WRITTEN"
     },
     "CHF_SARON.csv": {
      "kept_from_previous": 0,
-     "max_date": "20261209",
-     "rows": 6924,
+     "max_date": "20261210",
+     "rows": 6925,
      "status": "WRITTEN"
     },
     "CHF_SPOT_10Y.csv": {
@@ -460,7 +467,7 @@
      "status": "WRITTEN"
     }
    },
-   "finished_utc": "2026-12-10T20:00:18Z",
+   "finished_utc": "2026-12-11T18:30:17Z",
    "rc": 0,
    "requests": [
     {
@@ -481,102 +488,31 @@
    ]
   },
   "nzd": {
-   "errors": [],
-   "files": {
-    "NZD_BILL_30D.csv": {
-     "kept_from_previous": 0,
-     "max_date": "20261209",
-     "rows": 4479,
-     "status": "WRITTEN"
-    },
-    "NZD_BILL_60D.csv": {
-     "kept_from_previous": 0,
-     "max_date": "20261209",
-     "rows": 4479,
-     "status": "WRITTEN"
-    },
-    "NZD_BILL_90D.csv": {
-     "kept_from_previous": 0,
-     "max_date": "20261209",
-     "rows": 4479,
-     "status": "WRITTEN"
-    },
-    "NZD_BOND_10Y.csv": {
-     "kept_from_previous": 0,
-     "max_date": "20261209",
-     "rows": 4483,
-     "status": "WRITTEN"
-    },
-    "NZD_BOND_1Y.csv": {
-     "kept_from_previous": 0,
-     "max_date": "20261209",
-     "rows": 3218,
-     "status": "WRITTEN"
-    },
-    "NZD_BOND_2Y.csv": {
-     "kept_from_previous": 0,
-     "max_date": "20261209",
-     "rows": 3906,
-     "status": "WRITTEN"
-    },
-    "NZD_BOND_5Y.csv": {
-     "kept_from_previous": 0,
-     "max_date": "20261209",
-     "rows": 4483,
-     "status": "WRITTEN"
-    },
-    "NZD_CASH_ON.csv": {
-     "kept_from_previous": 10,
-     "max_date": "20261209",
-     "rows": 9360,
-     "status": "WRITTEN"
-    },
-    "NZD_IIB_2030.csv": {
-     "kept_from_previous": 0,
-     "max_date": "20261209",
-     "rows": 2237,
-     "status": "WRITTEN"
-    },
-    "NZD_IIB_2035.csv": {
-     "kept_from_previous": 0,
-     "max_date": "20261209",
-     "rows": 2237,
-     "status": "WRITTEN"
-    },
-    "NZD_IIB_2040.csv": {
-     "kept_from_previous": 0,
-     "max_date": "20261209",
-     "rows": 2237,
-     "status": "WRITTEN"
-    },
-    "NZD_IIB_2050.csv": {
-     "kept_from_previous": 0,
-     "max_date": "20261209",
-     "rows": 306,
-     "status": "WRITTEN"
-    }
-   },
-   "finished_utc": "2026-12-10T20:00:14Z",
-   "rc": 0,
+   "errors": [
+    "descarga B2: [fetch_nzd_b2] download failed: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://g8-institutional.netlify.app/proxy/rbnz/-/media/project/sites/rbnz/files/statistics/series/b/b2/hb2-daily-close.xlsx)"
+   ],
+   "files": {},
+   "finished_utc": "2026-12-11T18:30:12Z",
+   "rc": 1,
    "requests": [
     {
-     "cls": "OK",
-     "detail": "",
-     "status": 200
+     "cls": "FAIL_ACCESS",
+     "detail": "403 del proveedor (bloqueo de acceso, no credencial)",
+     "status": 403
     }
    ]
   }
  },
  "fetch_status": {
   "chf": "0",
-  "nzd": "0"
+  "nzd": "1"
  },
- "finished_utc": "2026-12-10T20:00:40Z",
+ "finished_utc": "2026-12-11T18:30:44Z",
  "heartbeat": {
   "status": "NOT_ATTEMPTED"
  },
  "job": "nzchf-tona",
- "run_id": "20261210T200018Z_vps-prod_nzchf-tona_2451",
- "started_utc": "2026-12-10T20:00:18Z",
+ "run_id": "20261211T183017Z_vps-prod_nzchf-tona_e186",
+ "started_utc": "2026-12-11T18:30:17Z",
  "version": "push_nzd_to_github v2.2"
 }
