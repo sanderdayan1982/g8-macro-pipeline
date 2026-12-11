@@ -4,7 +4,7 @@
  ],
  "credentials": {
   "cls": "OK",
-  "days_left": 344.19,
+  "days_left": 344.12,
   "detail": "sin X-OAuth-Scopes (token fine-grained): el permiso de escritura se verifica al publicar el latido",
   "excess": [],
   "expires_utc": "2027-11-20T23:00:00Z",
@@ -22,7 +22,7 @@
  "executor": "vps-prod",
  "families": {
   "CH-CURVA": {
-   "download_id": "20261211T183017Z_vps-prod_nzchf-tona_e186:CH-CURVA:d8a2dce9aeb5",
+   "download_id": "20261211T200016Z_vps-prod_nzchf-tona_ab62:CH-CURVA:d8a2dce9aeb5",
    "download_kind": "FRESH",
    "fetch_rc": "0",
    "files": {
@@ -172,7 +172,7 @@
    "status": "NOOP"
   },
   "CH-DIARIO": {
-   "download_id": "20261211T183017Z_vps-prod_nzchf-tona_e186:CH-DIARIO:da3f2a3026f9",
+   "download_id": "20261211T200016Z_vps-prod_nzchf-tona_ab62:CH-DIARIO:da3f2a3026f9",
    "download_kind": "FRESH",
    "fetch_rc": "0",
    "files": {
@@ -181,40 +181,39 @@
      "detail": "",
      "dropped_by_source": 0,
      "held": [],
-     "new": 1,
-     "repo_max": "20261210",
+     "new": 0,
+     "repo_max": "20261211",
      "revised": [],
      "src_max": "20261211",
-     "status": "PUBLISH"
+     "status": "NOOP"
     },
     "CHF_SARON.csv": {
      "backfill": 0,
      "detail": "",
      "dropped_by_source": 0,
      "held": [],
-     "new": 1,
-     "repo_max": "20261209",
+     "new": 0,
+     "repo_max": "20261210",
      "revised": [],
      "src_max": "20261210",
-     "status": "PUBLISH"
+     "status": "NOOP"
     }
    },
    "held": [],
    "hold_new_from": null,
    "outcome": {
-    "accepted_server_utc": "2026-12-11T18:30:43Z",
+    "accepted_server_utc": null,
     "attempts": 1,
-    "commit": "37c3b8ef61bb536b2caee5306164ae8709cd42b6",
+    "commit": null,
     "detail": "",
-    "observed_on_branch_utc": "2026-12-11T18:30:44Z",
-    "status": "PUBLISHED"
+    "observed_on_branch_utc": null,
+    "status": "NOOP"
    },
-   "published": true,
-   "status": "PUBLISHED"
+   "status": "NOOP"
   },
   "NZ-B2": {
-   "download_id": "20261210T200018Z_vps-prod_nzchf-tona_2451:NZ-B2:4524589ba1bf",
-   "download_kind": "RETRY_PREVIOUS",
+   "download_id": null,
+   "download_kind": "UNVERIFIED",
    "fetch_rc": "1",
    "files": {
     "NZD_BILL_30D.csv": {
@@ -364,18 +363,14 @@
    "held": [],
    "hold_new_from": null,
    "outcome": {
-    "accepted_server_utc": "2026-12-11T18:30:29Z",
+    "accepted_server_utc": null,
     "attempts": 1,
-    "commit": "d724fd391b30a848c63257583f13f9a2cd407a7a",
+    "commit": null,
     "detail": "",
-    "observed_on_branch_utc": "2026-12-11T18:30:29Z",
-    "status": "PUBLISHED"
+    "observed_on_branch_utc": null,
+    "status": "NOOP"
    },
-   "proxy_events": [
-    "G8 · NZD_CASH_ON: PROXY activo = NZD_OCR. Un dato PROXY no vota. Cuando RBNZ B2 INM.DN.NZK (RBNZ vía proxy CF) vuelva, recuperación automática."
-   ],
-   "published": true,
-   "status": "PUBLISHED"
+   "status": "NOOP"
   }
  },
  "fetch_detail": {
@@ -467,7 +462,7 @@
      "status": "WRITTEN"
     }
    },
-   "finished_utc": "2026-12-11T18:30:17Z",
+   "finished_utc": "2026-12-11T20:00:16Z",
    "rc": 0,
    "requests": [
     {
@@ -492,7 +487,7 @@
     "descarga B2: [fetch_nzd_b2] download failed: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://g8-institutional.netlify.app/proxy/rbnz/-/media/project/sites/rbnz/files/statistics/series/b/b2/hb2-daily-close.xlsx)"
    ],
    "files": {},
-   "finished_utc": "2026-12-11T18:30:12Z",
+   "finished_utc": "2026-12-11T20:00:11Z",
    "rc": 1,
    "requests": [
     {
@@ -507,12 +502,12 @@
   "chf": "0",
   "nzd": "1"
  },
- "finished_utc": "2026-12-11T18:30:44Z",
+ "finished_utc": "2026-12-11T20:00:37Z",
  "heartbeat": {
   "status": "NOT_ATTEMPTED"
  },
  "job": "nzchf-tona",
- "run_id": "20261211T183017Z_vps-prod_nzchf-tona_e186",
- "started_utc": "2026-12-11T18:30:17Z",
+ "run_id": "20261211T200016Z_vps-prod_nzchf-tona_ab62",
+ "started_utc": "2026-12-11T20:00:16Z",
  "version": "push_nzd_to_github v2.2"
 }
