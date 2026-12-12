@@ -1,5 +1,11 @@
 """
-fetch_nzd_b2.py — RBNZ Table B2 (Wholesale interest rates) daily close  — v1.6 (2026-10-17, lote B6)
+fetch_nzd_b2.py — RBNZ Table B2 (Wholesale interest rates) daily close  — v1.7 (2026-12-12, t639u)
+
+v1.7 (t639u): si la descarga principal (origen RBNZ o capa G8NET /proxy/rbnz) falla o no devuelve un
+XLSX, se prueba UNA vez el sitio de respaldo oficial del RBNZ (BACKUP_URL, backup.rbnz.govt.nz), donde el
+banco publica el mismo libro B2 mientras www.rbnz.govt.nz está fuera de línea (11-dic-2026). Misma fuente,
+mismos Series Id y mismo parser: no es un sustituto. Se registra la vía usada; si las dos fallan, rc=1
+como antes y nada se escribe.
 
 v1.6 (lote B6): an inflation-indexed bond matures on 20 September of the year in
 NZD_IIB_<year>.csv. On that Auckland calendar day the last close may still be written.
@@ -79,6 +85,9 @@ def resolved_urls():
         return base + u[len(RBNZ_ORIGIN):]
     return via(URL), via(HIST_URL)
 REFERER = "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates"
+# v1.7 (t639u): sitio de respaldo oficial del RBNZ (mismo libro B2). Solo si la vía principal falla.
+BACKUP_URL = "https://backup.rbnz.govt.nz/files/hb2-daily-close.xlsx"
+BACKUP_REFERER = "https://backup.rbnz.govt.nz/"
 
 HEADERS = {
     "User-Agent": ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -188,6 +197,35 @@ def download_xlsx(url: str) -> bytes:
         raise RuntimeError(f"[fetch_nzd_b2] download failed: {e}")
     print(f"[fetch_nzd_b2] downloaded {len(content):,} bytes")
     return content
+
+
+def is_xlsx(content) -> bool:
+    """Un XLSX es un ZIP: empieza por PK. Una página HTML (aviso, desafío, redirección) no lo es."""
+    return bool(content) and bytes(content[:2]) == b"PK"
+
+
+def download_b2():
+    """v1.7 (t639u): (contenido, vía). Primero la vía principal; si falla o no es un XLSX, el respaldo oficial."""
+    primary_err = None
+    try:
+        content = download_xlsx(resolved_urls()[0])
+        if is_xlsx(content):
+            return content, "principal"
+        primary_err = "la vía principal no devolvió un XLSX (%d bytes)" % len(content or b"")
+    except Exception as e:
+        primary_err = str(e)
+    print(f"[fetch_nzd_b2] vía principal sin B2 ({primary_err}); pruebo el respaldo oficial RBNZ")
+    headers = dict(HEADERS, Referer=BACKUP_REFERER)
+    try:
+        print(f"[fetch_nzd_b2] GET {BACKUP_URL}")
+        content = _fetch().get(BACKUP_URL, headers=headers, timeout=TIMEOUT_SECONDS)
+    except macfetch.FetchError as e:
+        raise RuntimeError(f"[fetch_nzd_b2] download failed: {primary_err} | respaldo: {e}")
+    if not is_xlsx(content):
+        raise RuntimeError(f"[fetch_nzd_b2] download failed: {primary_err} | respaldo: no es un XLSX "
+                           f"({len(content or b'')} bytes)")
+    print(f"[fetch_nzd_b2] downloaded {len(content):,} bytes (respaldo oficial RBNZ)")
+    return content, "respaldo_rbnz"
 
 
 def locate_series_columns(ws) -> dict:
@@ -354,7 +392,8 @@ def main() -> int:
             print(f"[fetch_nzd_b2] FATAL hist: {e}", file=sys.stderr)
             return 1
     try:
-        content = download_xlsx(resolved_urls()[0])
+        content, via = download_b2()
+        print(f"[fetch_nzd_b2] B2 vía: {via}")
     except Exception as e:
         print(f"[fetch_nzd_b2] FATAL download: {e}", file=sys.stderr)
         _fetch().error("descarga B2: %s" % e)
