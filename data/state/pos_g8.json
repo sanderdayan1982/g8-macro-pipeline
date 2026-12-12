@@ -4,14 +4,14 @@
     "question": "Who is already inside the trade? Speculative COT positioning (LF/MM) vs structural (AM), per G8 currency and metals.",
     "pine_version": "v1_2_6",
     "py_version": "0.1.0",
-    "generated_at": "2026-12-08T09:05:20+00:00",
+    "generated_at": "2026-12-11T21:05:53+00:00",
     "run_id": "local",
-    "commit": "91b4189d06f0",
+    "commit": "d925c3720bad",
     "schema_version": "1.0",
     "twin_test": {
       "status": "PASSED",
       "started": "2026-08-25",
-      "weeks_elapsed": 14.9,
+      "weeks_elapsed": 15.0,
       "state_discrepancy_pct": 6.67,
       "acta": null,
       "per_key": {
@@ -40,8 +40,8 @@
       "ccy": "GLOBAL",
       "metric": "tff",
       "value": 9.0,
-      "data_date": "2026-12-01",
-      "age_bd": 5,
+      "data_date": "2026-12-08",
+      "age_bd": 3,
       "quality": "LIVE",
       "source_used": "PRIMARY",
       "calendar": "US",
@@ -50,16 +50,16 @@
   ],
   "outputs": {
     "regime": {
-      "label": "STRETCHED",
-      "since": "2026-11-24",
-      "changed_this_run": false
+      "label": "CROWDED",
+      "since": "2026-12-08",
+      "changed_this_run": true
     },
     "per_ccy": {
       "EUR": {
-        "score": -1.95,
-        "state": "STRETCH-",
-        "percentile": 5.1,
-        "z": -1.95,
+        "score": -2.49,
+        "state": "CROWD SHORT",
+        "percentile": 0.6,
+        "z": -2.49,
         "window_bars": 156,
         "thresholds_frozen": {
           "warn": 1.51,
@@ -67,25 +67,25 @@
           "z_cap": 3.0
         },
         "components": {
-          "lf_net": -62701.0,
-          "lf_cot_index": 11.8,
-          "lf_pct_oi": -6.9,
-          "d_print": -6478.0,
-          "d_4w": 15858.0,
-          "d_13w": -24528.0,
-          "am_net": 188237.0,
-          "am_z": -1.3,
+          "lf_net": -81580.0,
+          "lf_cot_index": 0.0,
+          "lf_pct_oi": -8.9,
+          "d_print": -18879.0,
+          "d_4w": -9904.0,
+          "d_13w": -48295.0,
+          "am_net": 241488.0,
+          "am_z": -0.57,
           "am_state_shadow": "NEUTRAL",
-          "time_in_state": 2,
+          "time_in_state": 1,
           "divergence": false
         },
         "na_reason": null
       },
       "GBP": {
-        "score": -0.74,
-        "state": "NEUTRAL",
-        "percentile": 21.2,
-        "z": -0.74,
+        "score": -1.57,
+        "state": "STRETCH-",
+        "percentile": 7.1,
+        "z": -1.57,
         "window_bars": 156,
         "thresholds_frozen": {
           "warn": 1.47,
@@ -93,25 +93,25 @@
           "z_cap": 3.0
         },
         "components": {
-          "lf_net": 20693.0,
-          "lf_cot_index": 34.4,
-          "lf_pct_oi": 7.3,
-          "d_print": -6215.0,
-          "d_4w": -5970.0,
-          "d_13w": -22474.0,
-          "am_net": -94585.0,
-          "am_z": -0.72,
+          "lf_net": 7144.0,
+          "lf_cot_index": 20.2,
+          "lf_pct_oi": 2.2,
+          "d_print": -13549.0,
+          "d_4w": -27351.0,
+          "d_13w": -27483.0,
+          "am_net": -57908.0,
+          "am_z": 0.12,
           "am_state_shadow": "NEUTRAL",
-          "time_in_state": 9,
+          "time_in_state": 1,
           "divergence": false
         },
         "na_reason": null
       },
       "JPY": {
-        "score": 0.48,
+        "score": 1.14,
         "state": "NEUTRAL",
-        "percentile": 66.7,
-        "z": 0.48,
+        "percentile": 84.6,
+        "z": 1.14,
         "window_bars": 156,
         "thresholds_frozen": {
           "warn": 1.44,
@@ -119,25 +119,25 @@
           "z_cap": 3.0
         },
         "components": {
-          "lf_net": -25512.0,
-          "lf_cot_index": 58.4,
-          "lf_pct_oi": -5.6,
-          "d_print": -17830.0,
-          "d_4w": -10695.0,
-          "d_13w": 76676.0,
-          "am_net": 53047.0,
-          "am_z": 0.65,
+          "lf_net": -644.0,
+          "lf_cot_index": 74.6,
+          "lf_pct_oi": -0.1,
+          "d_print": 24868.0,
+          "d_4w": 16211.0,
+          "d_13w": 48454.0,
+          "am_net": -28857.0,
+          "am_z": -0.69,
           "am_state_shadow": "NEUTRAL",
-          "time_in_state": 10,
-          "divergence": false
+          "time_in_state": 11,
+          "divergence": true
         },
         "na_reason": null
       },
       "AUD": {
-        "score": 0.09,
+        "score": 0.06,
         "state": "NEUTRAL",
-        "percentile": 62.2,
-        "z": 0.09,
+        "percentile": 61.5,
+        "z": 0.06,
         "window_bars": 156,
         "thresholds_frozen": {
           "warn": 1.46,
@@ -145,25 +145,25 @@
           "z_cap": 3.0
         },
         "components": {
-          "lf_net": 9621.0,
-          "lf_cot_index": 47.1,
-          "lf_pct_oi": 2.0,
-          "d_print": -26359.0,
-          "d_4w": -40485.0,
-          "d_13w": -40041.0,
-          "am_net": -137560.0,
-          "am_z": -2.23,
-          "am_state_shadow": "STRETCH-",
-          "time_in_state": 6,
+          "lf_net": 8728.0,
+          "lf_cot_index": 46.3,
+          "lf_pct_oi": 1.7,
+          "d_print": -893.0,
+          "d_4w": -42091.0,
+          "d_13w": -41051.0,
+          "am_net": -69971.0,
+          "am_z": -0.61,
+          "am_state_shadow": "NEUTRAL",
+          "time_in_state": 7,
           "divergence": false
         },
         "na_reason": null
       },
       "NZD": {
-        "score": -1.13,
+        "score": -1.4,
         "state": "NEUTRAL",
-        "percentile": 14.7,
-        "z": -1.13,
+        "percentile": 11.5,
+        "z": -1.4,
         "window_bars": 156,
         "thresholds_frozen": {
           "warn": 1.56,
@@ -171,25 +171,25 @@
           "z_cap": 3.0
         },
         "components": {
-          "lf_net": -19007.0,
-          "lf_cot_index": 28.0,
-          "lf_pct_oi": -11.3,
-          "d_print": 2065.0,
-          "d_4w": 4147.0,
-          "d_13w": 3331.0,
-          "am_net": -50356.0,
-          "am_z": -1.35,
+          "lf_net": -22214.0,
+          "lf_cot_index": 21.8,
+          "lf_pct_oi": -11.1,
+          "d_print": -3207.0,
+          "d_4w": 2618.0,
+          "d_13w": -4864.0,
+          "am_net": -40129.0,
+          "am_z": -0.81,
           "am_state_shadow": "NEUTRAL",
-          "time_in_state": 2,
+          "time_in_state": 3,
           "divergence": false
         },
         "na_reason": null
       },
       "CAD": {
-        "score": -0.3,
+        "score": 0.02,
         "state": "NEUTRAL",
-        "percentile": 38.5,
-        "z": -0.3,
+        "percentile": 46.2,
+        "z": 0.02,
         "window_bars": 156,
         "thresholds_frozen": {
           "warn": 1.51,
@@ -197,25 +197,25 @@
           "z_cap": 3.0
         },
         "components": {
-          "lf_net": -64356.0,
-          "lf_cot_index": 42.8,
-          "lf_pct_oi": -18.2,
-          "d_print": 7441.0,
-          "d_4w": 21946.0,
-          "d_13w": 4394.0,
-          "am_net": -28119.0,
-          "am_z": 0.6,
+          "lf_net": -57469.0,
+          "lf_cot_index": 50.4,
+          "lf_pct_oi": -15.9,
+          "d_print": 6887.0,
+          "d_4w": 10736.0,
+          "d_13w": -2021.0,
+          "am_net": -78500.0,
+          "am_z": -0.3,
           "am_state_shadow": "NEUTRAL",
-          "time_in_state": 5,
+          "time_in_state": 6,
           "divergence": false
         },
         "na_reason": null
       },
       "CHF": {
-        "score": -0.84,
+        "score": -0.78,
         "state": "NEUTRAL",
-        "percentile": 25.0,
-        "z": -0.84,
+        "percentile": 26.3,
+        "z": -0.78,
         "window_bars": 156,
         "thresholds_frozen": {
           "warn": 1.47,
@@ -223,25 +223,25 @@
           "z_cap": 3.0
         },
         "components": {
-          "lf_net": -12055.0,
-          "lf_cot_index": 39.6,
-          "lf_pct_oi": -8.7,
-          "d_print": 4747.0,
-          "d_4w": 4790.0,
-          "d_13w": -1757.0,
-          "am_net": -14627.0,
-          "am_z": 1.28,
-          "am_state_shadow": "STRETCH+",
-          "time_in_state": 1,
-          "divergence": true
+          "lf_net": -11754.0,
+          "lf_cot_index": 40.7,
+          "lf_pct_oi": -8.3,
+          "d_print": 301.0,
+          "d_4w": 4316.0,
+          "d_13w": 1686.0,
+          "am_net": -26195.0,
+          "am_z": 0.38,
+          "am_state_shadow": "NEUTRAL",
+          "time_in_state": 2,
+          "divergence": false
         },
         "na_reason": null
       },
       "USD": {
-        "score": 0.63,
+        "score": 0.72,
         "state": "NEUTRAL",
         "percentile": null,
-        "z": 0.63,
+        "z": 0.72,
         "window_bars": 156,
         "thresholds_frozen": {
           "warn": 0.79,
@@ -249,19 +249,19 @@
           "z_cap": 3.0
         },
         "components": {
-          "lf_net": 153317.0,
+          "lf_net": 157789.0,
           "proxy": true,
           "note": "desk proxy: -mean(7 LF Z) \u00b7 AM: -mean(7 AM Z)",
-          "am_z": 0.44,
+          "am_z": 0.36,
           "am_state_shadow": "NEUTRAL"
         },
         "na_reason": null
       },
       "XAU": {
-        "score": -1.11,
+        "score": -0.94,
         "state": "NEUTRAL",
-        "percentile": 9.6,
-        "z": -1.11,
+        "percentile": 17.9,
+        "z": -0.94,
         "window_bars": 156,
         "thresholds_frozen": {
           "warn": 1.68,
@@ -269,21 +269,21 @@
           "z_cap": 3.0
         },
         "components": {
-          "mm_net": 92294.0,
-          "mm_cot_index": 31.4,
-          "mm_pct_oi": 26.4,
-          "d_print": -9117.0,
-          "d_4w": -11320.0,
-          "d_13w": -44477.0,
-          "time_in_state": 113
+          "mm_net": 98851.0,
+          "mm_cot_index": 35.0,
+          "mm_pct_oi": 28.0,
+          "d_print": 6557.0,
+          "d_4w": -13490.0,
+          "d_13w": -36121.0,
+          "time_in_state": 114
         },
         "na_reason": null
       },
       "XAG": {
-        "score": -1.69,
+        "score": -1.81,
         "state": "STRETCH-",
         "percentile": 1.0,
-        "z": -1.69,
+        "z": -1.81,
         "window_bars": 104,
         "thresholds_frozen": {
           "warn": 1.61,
@@ -291,13 +291,13 @@
           "z_cap": 3.0
         },
         "components": {
-          "mm_net": -1137.0,
+          "mm_net": -3400.0,
           "mm_cot_index": 0.0,
-          "mm_pct_oi": -1.1,
-          "d_print": -222.0,
-          "d_4w": -5172.0,
-          "d_13w": -13735.0,
-          "time_in_state": 2
+          "mm_pct_oi": -3.0,
+          "d_print": -2263.0,
+          "d_4w": -7015.0,
+          "d_13w": -17786.0,
+          "time_in_state": 3
         },
         "na_reason": null
       }
@@ -320,44 +320,44 @@
     "cutoff_date": "2026-06-19",
     "signal_snapshot": {
       "EUR": {
-        "state": "STRETCH-",
-        "score": -1.95
+        "state": "CROWD SHORT",
+        "score": -2.49
       },
       "GBP": {
-        "state": "NEUTRAL",
-        "score": -0.74
+        "state": "STRETCH-",
+        "score": -1.57
       },
       "JPY": {
         "state": "NEUTRAL",
-        "score": 0.48
+        "score": 1.14
       },
       "AUD": {
         "state": "NEUTRAL",
-        "score": 0.09
+        "score": 0.06
       },
       "NZD": {
         "state": "NEUTRAL",
-        "score": -1.13
+        "score": -1.4
       },
       "CAD": {
         "state": "NEUTRAL",
-        "score": -0.3
+        "score": 0.02
       },
       "CHF": {
         "state": "NEUTRAL",
-        "score": -0.84
+        "score": -0.78
       },
       "USD": {
         "state": "NEUTRAL",
-        "score": 0.63
+        "score": 0.72
       },
       "XAU": {
         "state": "NEUTRAL",
-        "score": -1.11
+        "score": -0.94
       },
       "XAG": {
         "state": "STRETCH-",
-        "score": -1.69
+        "score": -1.81
       }
     },
     "forward_windows_bd": [
@@ -368,8 +368,13 @@
     "realised": null
   },
   "journal_link": {
-    "state_hash": "7da93020b6c85ed506cf4c0743f8e91666a8bb572ad2b30b45ca48195bef39ac",
+    "state_hash": "5d1b0e495bf86cc88d3be6b0faa7d801d4da3cae2505bfc35fc35312a5606ebc",
     "prev_state_hash": "7da93020b6c85ed506cf4c0743f8e91666a8bb572ad2b30b45ca48195bef39ac",
-    "diff_vs_prev": []
+    "diff_vs_prev": [
+      "EUR",
+      "GBP",
+      "regime",
+      "new_report:2026-12-08"
+    ]
   }
 }
