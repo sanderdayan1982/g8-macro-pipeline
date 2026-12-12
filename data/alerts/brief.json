@@ -1,11 +1,11 @@
 {
- "generated_utc": "2026-12-12T12:21:09Z",
+ "generated_utc": "2026-12-12T22:54:55Z",
  "section_numbering": "00-07",
  "doctrine": "Contexto de composición. La dirección nace en el embudo 7+1 (TradingView); el dashboard informa, no decide. Ninguna línea es una señal de entrada.",
  "as_of": {
   "rates": "2026-12-11",
   "cot": "2026-12-08",
-  "options": null,
+  "options": "2026-12-10",
   "metals": "2026-12-08",
   "s01b": "2026-12-11",
   "factor": "2026-12-11"
@@ -30,7 +30,7 @@
   },
   {
    "sec": "§01 Spread 10Y vs USD",
-   "text": "EUR−USD -179 bp (z suelo) · JPY−USD -226 bp (z suelo) · GBP−USD +16 bp (z suelo) · AUD−USD -16 bp (z suelo) · NZD−USD -22 bp (z suelo)"
+   "text": "EUR−USD -179 bp (z suelo) · JPY−USD -226 bp (z suelo) · GBP−USD +16 bp (z suelo) · AUD−USD -16 bp (z suelo) · NZD−USD -27 bp (z suelo)"
   },
   {
    "sec": "§01 REAL 10Y vs USD",
@@ -179,19 +179,19 @@
     "REAL vs USD z suelo",
     "vs USD z suelo"
    ],
-   "nom": 4.7,
-   "real": 2.5673,
-   "be": 2.1327,
-   "nom_asof": "2026-12-09",
-   "tp": 1.4089,
-   "tp_z": -0.8355659746761398,
-   "tp_asof": "2026-12-09",
-   "rfr": 2.75,
+   "nom": 4.66,
+   "real": 2.5551,
+   "be": 2.1049,
+   "nom_asof": "2026-12-10",
+   "tp": 1.38,
+   "tp_z": -1.0197283283640066,
+   "tp_asof": "2026-12-10",
+   "rfr": 3.0,
    "floor_bp": null,
    "floor_badge": "NA",
-   "vs_usd_bp": -22.0,
-   "real_vs_usd_bp": -24.3,
-   "real_vs_usd_z": -1.76,
+   "vs_usd_bp": -27.0,
+   "real_vs_usd_bp": -24.5,
+   "real_vs_usd_z": -1.75,
    "lf_z": -1.4,
    "cot_state": "NEUTRAL"
   },
@@ -219,7 +219,8 @@
    "flags": [
     "NOM SNB live",
     "REAL ex post (nom − IPC a/a BFS 11/2026); BE = IPC a/a, no breakeven",
-    "TP ACM K=3 (nowcast 10Y)"
+    "TP ACM K=3 (nowcast 10Y)",
+    "walls PROXY"
    ],
    "nom": 0.492,
    "real": -0.908,
@@ -238,19 +239,14 @@
    "cot_state": "NEUTRAL"
   }
  ],
- "notes": [
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')"
- ],
  "doctor_summary": {
   "priority_counts": {
-   "daily": 27,
+   "daily": 12,
    "weekly": 1,
    "monthly": 0,
    "prohibited": 0
   },
-  "incidents_count": 28,
-  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 27 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/ERROR] NZD_BILL_30D.csv: CAUSA_CONSULTADA_SIN_NOVEDAD, RULE_PROVISIONAL, LAST_FETCH_FAILED, OVERDUE\n• [1º/ERROR] NZD_BILL_60D.csv: CAUSA_CONSULTADA_SIN_NOVEDAD, RULE_PROVISIONAL, LAST_FETCH_FAILED, OVERDUE\n• [1º/ERROR] NZD_BILL_90D.csv: CAUSA_CONSULTADA_SIN_NOVEDAD, RULE_PROVISIONAL, LAST_FETCH_FAILED, OVERDUE\n• [1º/ERROR] NZD_BOND_10Y.csv: CAUSA_CONSULTADA_SIN_NOVEDAD, RULE_PROVISIONAL, LAST_FETCH_FAILED, OVERDUE\n• [1º/ERROR] NZD_BOND_1Y.csv: CAUSA_CONSULTADA_SIN_NOVEDAD, RULE_PROVISIONAL, LAST_FETCH_FAILED, OVERDUE\n• [1º/ERROR] NZD_BOND_2Y.csv: CAUSA_CONSULTADA_SIN_NOVEDAD, RULE_PROVISIONAL, LAST_FETCH_FAILED, OVERDUE"
+  "incidents_count": 13,
+  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 12 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/ERROR] vps/code_lag:enzo_ops.py: código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=178196)\n• [1º/ERROR] vps/code_lag:enzo_ops_clean_clone.py: código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=1\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1,\n• [1º/WARNING] actions:fetch_bis_ocr:degraded: Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallba\n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t"
  }
 }
