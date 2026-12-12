@@ -52,9 +52,20 @@ class Calendar(unittest.TestCase):
     def test_health_flags_exhausted_calendar(self):
         items = {x["file"]: x for x in HM.cb_calendar_items(ROOT, datetime(2026, 10, 16, tzinfo=timezone.utc))}
         self.assertTrue(all(x["status"] == "CURRENT" for x in items.values()))
-        late = {x["file"]: x for x in HM.cb_calendar_items(ROOT, datetime(2027, 1, 5, tzinfo=timezone.utc))}
-        self.assertEqual(late["manual/cb_meetings.csv:AU"]["status"], "LATE")   # RBA 2027 aún sin publicar
-        self.assertEqual(late["manual/cb_meetings.csv:US"]["status"], "CURRENT")
+        # t647u (OWNER 12-dic-2026): el caso «calendario agotado» se calcula desde el CSV, no con una fecha fija.
+        # Se mira el día siguiente a la última reunión publicada de la RBA: AU tiene que salir LATE y cada
+        # país sale CURRENT solo si su calendario publicado llega a esa fecha. Así el test no caduca cuando
+        # la RBA (o cualquier otro banco) publica un año nuevo.
+        last = {}
+        for x in rows():
+            last[x["country"]] = max(last.get(x["country"], ""), x["decision_date"])
+        after_au = datetime.strptime(last["AU"], "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(days=1)
+        late = {x["file"]: x for x in HM.cb_calendar_items(ROOT, after_au)}
+        self.assertEqual(late["manual/cb_meetings.csv:AU"]["status"], "LATE")
+        self.assertEqual(late["manual/cb_meetings.csv:AU"]["state"], "CALENDAR_EXHAUSTED")
+        for c, d in last.items():
+            want = "CURRENT" if d >= after_au.date().isoformat() else "LATE"
+            self.assertEqual(late["manual/cb_meetings.csv:%s" % c]["status"], want, (c, d))
 
 
 class Web(unittest.TestCase):
