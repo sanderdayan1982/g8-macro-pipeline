@@ -35,7 +35,8 @@ SEÑAL OPERATIVA, SIN LOOK-AHEAD (consenso 5/5)
   usaría datos futuros → solo se reservaría para auditoría histórica.
 - z-score con ventana EXPANSIVA hasta t-1.
 - MDP ajustado por half-life OU (urgencia de reversión).
-- Matriz de activación con COT Managed Money (overlay táctico, no driver).
+- COT Managed Money: NO entra en la señal (t645u, 12-dic-2026). El multiplicador MDP × COT
+  se retiró entero; el COT queda solo como dato descriptivo (z, percentil y fecha) en el dashboard.
 - Peso de riesgo nativo 1/√trace(P_t) (incertidumbre de régimen del propio filtro).
 
 DRIVERS MMT (consenso ronda 2)
@@ -63,12 +64,11 @@ FUENTES (local-first; calca real_yields_g8.py / acm_g8.py)
   DXY (broad)          FRED DTWEXBGS
   TP10 (challenger)    data/ACM_G8.csv (acm_g8) col TP10 → opcional
   Cobre (plata)        CSV TradingView (~/Downloads, hg_price.csv); ausente→degrada
-  COT MM (overlay)     data/POS_G8_COT.csv (POS-G8) col NET_MM → opcional
 
 FRECUENCIA: semanal, anclada al martes COT (W-TUE), as-of backward (sin look-ahead).
 
 Outputs (data/):
-  MFV_G8_<XAU|XAG>.csv  — serie temporal con fair, MDP, betas TVP, señal
+  MFV_G8_<XAU|XAG>.csv  — serie temporal con fair, MDP, betas TVP, señal (signal = z × risk_w)
   MFV_G8_state.json     — bridge (último MDP + cot_as_of + δ + métricas, para Pine)
   MFV_G8_walkforward_<metal>.csv — métricas OOS por δ (auditoría de calibración)
 
@@ -592,33 +592,6 @@ def calibrate_delta(y, X, z_window, log):
     return best["delta"], rows
 
 
-# ============================================================ matriz COT (overlay)
-def cot_activation(mdp_z, cot_z):
-    """Matriz MDP × COT (consenso ronda 1+2). Devuelve un multiplicador de convicción
-    en [0,1.5] por fila. Señal LIMPIA cuando MDP y COT apuntan en sentidos OPUESTOS
-    (caro + specs aún cortos / barato + specs aún largos del lado equivocado);
-    DEGRADADA cuando MDP extremo coincide con COT crowded en la misma dirección.
-    Sin COT → multiplicador neutro 1.0."""
-    n = len(mdp_z)
-    mult = np.ones(n)
-    if cot_z is None:
-        return mult
-    for i in range(n):
-        m, c = mdp_z[i], cot_z[i]
-        if np.isnan(m) or np.isnan(c):
-            mult[i] = np.nan
-            continue
-        if abs(m) < 1.0:
-            mult[i] = 0.5                       # MDP neutro → poca convicción
-        elif np.sign(m) == np.sign(c):
-            # caro & crowded-long (o barato & crowded-short): riesgo de reversión adversa
-            mult[i] = max(0.3, 1.0 - 0.3 * min(abs(c), 3.0))   # degradada
-        else:
-            # caro & specs cortos (o barato & specs largos): smart money no ha llegado
-            mult[i] = min(1.5, 1.0 + 0.25 * min(abs(c), 3.0))  # limpia/amplificada
-    return mult
-
-
 # ==================================================== drivers estructurales del oro
 # Fecha del QUIEBRE DE NIVEL en tipos reales (audit 2026-08). Post-liftoff de la Fed
 # (mar-2022) el oro se DESACOPLÓ del rendimiento real: subió a la vez que los reales,
@@ -885,15 +858,8 @@ def build_metal(name, tuesdays, fixed_delta, bridge, log):
     risk_w = 1.0 / np.sqrt(np.maximum(out["trace_P"], 1e-12))
     risk_w = risk_w / np.nanmedian(risk_w[b:])          # normaliza a ~1
 
-    # ---- overlay COT
-    cot = load_cot_mm(name)
-    cot_z = None
-    if cot is not None:
-        cw = asof_weekly(cot.rename("COT"), tuesdays).reindex(panel.index)["COT"].values
-        cot_z = kc.expanding_zscore(cw, b, min_obs=52)
-    cot_mult = cot_activation(z, cot_z)
-
-    signal = z * cot_mult * risk_w                       # señal compuesta final
+    # t645u (12-dic-2026): sin multiplicador COT. El posicionamiento no entra en la señal.
+    signal = z * risk_w                                  # señal compuesta final
 
     # ---- fair value en nivel de precio (reañadiendo DXY si XAU)
     fair_log = out["fair_pred"].copy()
@@ -912,7 +878,6 @@ def build_metal(name, tuesdays, fixed_delta, bridge, log):
         "MDP_Z":  np.round(z, 4),
         "MDP_ADJ":np.round(mdp_adj, 4),
         "RISK_W": np.round(risk_w, 4),
-        "COT_MULT": np.round(cot_mult, 4),
         "SIGNAL": np.round(signal, 4),
     })
     for j, dn in enumerate(driver_names):

@@ -51,10 +51,11 @@ class AuditFixesTest(unittest.TestCase):
             "forward_returns": "8befbd22911e00b29c1d954d8c7e07531b31701fa8362d41b3a90ee29b1d7ea8",
             "evaluate_delta": "2157aae522bd200d83e2242ec3716f0fea0702d701d3000221cbefe897ad47ed",
             "calibrate_delta": "f32662c7168d26e05b9c7b3d4fa8f4a861f0938703fa862856b9359d850892ee",
-            "cot_activation": "54498f07ed1a6fa30e4660d418613230d9623809ac6b7085025c887cf7061055",
             "build_panel_xau": "830932632b9ab6073e69d640cbb97ab77233e5533508ee607671e308c5329de4",
             "build_panel_xag": "e9efa74214b7bb87aebe8710e657bfb840fd7bbd5513e20319d55f767dbc6ef6",
-            "build_metal": "79e8ded371c865421e9ac3ad7973440195bd51e7c9a460e833a3488dac5ed8c4",
+            # t645u (OWNER 12-dic-2026): cot_activation retirada (sin multiplicador COT) y build_metal con
+            # signal = z × risk_w y el gate de cointegración Engle-Granger en QUALITY.
+            "build_metal": "f88c1c52b2031fd7aa5950a35a88f659f7b2e24f7ca53dc46266797fb3025b51",
         }
         metals_src = read("scripts/metals_fairvalue_g8.py")
         metals_tree = ast.parse(metals_src)

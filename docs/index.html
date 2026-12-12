@@ -75,20 +75,9 @@
     font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8b93a7;margin-bottom:8px}
 .mfv-plot{width:100%;height:230px}
 
-/* ── MATRIZ MDP × COT ─────────────────────────────────────────────────────── */
-.mfv-matrix{padding-top:2px}
-.mfv-mtx{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:10px}
-.mfv-mtx th{font-family:'IBM Plex Sans Condensed',sans-serif;font-weight:600;font-size:9px;
-    letter-spacing:.05em;text-transform:uppercase;color:#8b93a7;padding:6px 8px;
-    border-bottom:1px solid #1c2433;text-align:center}
-.mfv-mtx th:first-child{text-align:left;color:#5d6678}
-.mfv-mtx td{padding:9px 8px;text-align:center;border-bottom:1px solid #131a26;
-    font-weight:600;letter-spacing:.03em}
-.mfv-mtx th[scope]{text-align:left}
-.mfv-mtx tbody th{text-align:left;font-weight:600;font-size:9px;color:#8b93a7;white-space:nowrap}
-.mfv-mtx-on{background:#13202e;box-shadow:inset 0 0 0 1px #2a3a4c}
-.mfv-mtx-note{font-family:'IBM Plex Sans Condensed',sans-serif;font-size:9.5px;
-    color:#5d6678;margin-top:10px;line-height:1.5}
+/* ── COT Managed Money: dato descriptivo (t645u: matriz retirada) ───────────── */
+.mfv-cot{padding-top:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#c5ccd6;line-height:1.7}
+.mfv-cot-note{font-family:'IBM Plex Sans Condensed',sans-serif;font-size:9.5px;color:#5d6678;margin-top:8px;line-height:1.5}
 
 /* ── tono distintivo por metal en el borde de sección ─────────────────────── */
 #section-gold .section-title{color:#fdb813}
@@ -603,7 +592,7 @@
             <div class="attr-err" style="color:#5d6678">Loading gold fair value — MFV_G8_state.json + MFV_G8_XAU.csv (repo)…</div>
         </div>
         <div class="section-footer">
-            <span class="footer-note">MDP (Monetary Disorder Premium) = price↔fair-value misalignment under the MMT/Mosler lens: gold as a thermometer of sovereign-liability disorder, not as an opportunity cost. Drivers: breakeven (purchasing power of the liability) · slope 10Y−EFFR (observable term premium, free of any ACM model) · log NFA_total = Treasury DebtToPenny+WRESBAL−WTREGEN (net financial assets of the non-government sector, Mosler metric). DXY enters with a fixed beta outside the TVP. The equilibrium MOVES: betas evolve with the fiscal stance (β_t = β_{t-1} + η_t, the forgetting factor δ constrains the drift). Look-ahead-free signal (predicted state β_{t|t-1}, expanding z-score). Walk-forward OOS validation: Spearman IC, hit-rate, var-ratio≥0.20, Ljung-Box ≠ noise. COT Managed-Money overlay from POS-G8.</span>
+            <span class="footer-note">MDP (Monetary Disorder Premium) = price↔fair-value misalignment under the MMT/Mosler lens: gold as a thermometer of sovereign-liability disorder, not as an opportunity cost. Drivers: breakeven (purchasing power of the liability) · slope 10Y−EFFR (observable term premium, free of any ACM model) · log NFA_total = Treasury DebtToPenny+WRESBAL−WTREGEN (net financial assets of the non-government sector, Mosler metric). DXY enters with a fixed beta outside the TVP. The equilibrium MOVES: betas evolve with the fiscal stance (β_t = β_{t-1} + η_t, the forgetting factor δ constrains the drift). Look-ahead-free signal (predicted state β_{t|t-1}, expanding z-score). Walk-forward OOS validation: Spearman IC, hit-rate, var-ratio≥0.20, Ljung-Box ≠ noise. COT Managed Money (CFTC) is shown only as descriptive weekly speculative positioning (z, percentile, report date); it does not enter the signal (t645u).</span>
         </div>
     </div>
 </section>
@@ -645,7 +634,7 @@
 </section>
 
 <!-- A5 (2026-10-16): §09 COT retirado de la web — dueño único: 0-POS-G8 (TradingView). data/pos_g8_cot.json
-     sigue en el back-end para la matriz MDP×COT de metales (§06/§07) y el libro (§00). -->
+     sigue en el back-end como dato descriptivo de metales (§04/§05) y para el libro (§00). -->
 
 
 <!-- ===== SECTION 10 — FACTOR USD · RESIDUALES · LIBRO (added 17-sep-2026, ACTA_UF1) ===== -->
@@ -3760,7 +3749,7 @@ function paint(metal, ids, st, rows) {
                 'MDP as trend confirmation, not a fade.</div>';
     } else if (b.lbl === 'EXTREME') {
         alert = '<div class="mfv-alert mfv-alert-hot">● EXTREME disorder — MDP beyond ±2σ. ' +
-                'Mean-reversion pressure is maximal; confirm against COT positioning before acting.</div>';
+                'Mean-reversion pressure is maximal.</div>';
     }
     // Half-life ⇄ regime coherence guard: a REVERSION label with a multi-year
     // half-life is not tradeable reversion — flag it so the operator doesn't
@@ -3805,7 +3794,7 @@ function paint(metal, ids, st, rows) {
         '<div class="mfv-chart-cell"><div class="mfv-chart-lbl">PRICE vs FAIR VALUE — ' + sym + '</div><div id="' + ids.cFair + '" class="mfv-plot"></div></div>' +
         '<div class="mfv-chart-cell"><div class="mfv-chart-lbl">MDP-Z · MONETARY DISORDER (σ bands)</div><div id="' + ids.cMdp + '" class="mfv-plot"></div></div>' +
         '<div class="mfv-chart-cell"><div class="mfv-chart-lbl">TVP BETAS · the MMT equilibrium drifts</div><div id="' + ids.cBeta + '" class="mfv-plot"></div></div>' +
-        '<div class="mfv-chart-cell"><div class="mfv-chart-lbl">MDP × COT MATRIX · tactical conviction</div><div id="' + ids.cCot + '" class="mfv-matrix"></div></div>' +
+        '<div class="mfv-chart-cell"><div class="mfv-chart-lbl">COT MANAGED MONEY · descriptive (CFTC)</div><div id="' + ids.cCot + '" class="mfv-cot"></div></div>' +
       '</div>';
 
     // D3: valuation ≠ timing. The MDP is a disorder thermometer, not an entry
@@ -3821,15 +3810,14 @@ function paint(metal, ids, st, rows) {
         drawMdp(ids.cMdp, rows);
         drawBetas(ids.cBeta, rows, metal);
     }
-    drawMatrix(ids.cCot, st, null);
-    /* v2.7.0 (audit 2026-09-24): the COT column never lit up although §09 publishes the metals
-       Managed-Money state. Read the same pos_g8_cot.json (G8NET cache → no extra download). */
+    drawCot(ids.cCot, null);
+    /* t645u: COT Managed Money solo como dato descriptivo (z, percentil, fecha); no entra en la señal. */
     if (window.G8NET && window.G8NET.fetchChain) {
         window.G8NET.fetchChain([RAW + 'pos_g8_cot.json'], { corsOk: true }).then(function (r) {
             if (!r || !r.ok) return;
             var doc = JSON.parse(r.text);
             var m = (doc.metals || []).filter(function (x) { return x.ccy === metal; })[0];
-            if (m) drawMatrix(ids.cCot, st, { row: m, thr: (doc.thresholds || {})[metal] || { ext: 2.25 }, date: doc.report_date });
+            if (m) drawCot(ids.cCot, { row: m, date: m.report_date || doc.report_date });
         }).catch(function () {});
     }
 }
@@ -4024,49 +4012,23 @@ function drawBetas(id, rows, metal) {
     Plotly.newPlot(id, traces, lay, PCFG);
 }
 
-/* 3×3 MDP × COT matrix (lightweight HTML) — active cell highlighted */
-function drawMatrix(id, st, cot) {
+/* t645u (12-dic-2026): COT Managed Money como dato descriptivo de la semana.
+   Sin matriz ni multiplicador: el posicionamiento no entra en la señal del MDP. */
+function drawCot(id, cot) {
     var el = document.getElementById(id);
     if (!el) return;
-    var z = st ? st.mdp_z : null;
-    var rowI = (z === null || isNaN(z)) ? 1 : (z >= 1 ? 0 : (z <= -1 ? 2 : 1));
-    /* COT column: MM state from §09 (CROWD = |z| ≥ calibrated ext threshold) */
-    var colI = -1;
-    if (cot && cot.row) {
-        var mz = cot.row.mm_z, ext = cot.thr.ext, stt = String(cot.row.state || '');
-        colI = (/CROWD LONG/.test(stt) || (isFinite(mz) && mz >= ext)) ? 0 : (/CROWD SHORT/.test(stt) || (isFinite(mz) && mz <= -ext)) ? 2 : 1;
+    if (!cot || !cot.row) {
+        el.innerHTML = '<div class="mfv-cot-note">COT Managed Money pending pos_g8_cot.json (COT CFTC).</div>';
+        return;
     }
-    var rl = ['MDP HIGH · rich', 'MDP NEUTRAL', 'MDP LOW · cheap'];
-    var cl = ['COT long extreme', 'COT neutral', 'COT short extreme'];
-    var cell = [
-        ['CONFLICTED', 'moderate', 'CLEAN ★'],
-        ['noise', 'neutral', 'noise'],
-        ['mixed', 'moderate', 'STRONG ★']
-    ];
-    var ccol = [
-        [C.red, C.mute, C.green],
-        [C.mute, C.mute, C.mute],
-        [C.gold, C.mute, C.green]
-    ];
-    var h = '<table class="mfv-mtx"><thead><tr><th></th>';
-    cl.forEach(function (c) { h += '<th>' + c + '</th>'; });
-    h += '</tr></thead><tbody>';
-    for (var i = 0; i < 3; i++) {
-        h += '<tr><th>' + rl[i] + '</th>';
-        for (var j = 0; j < 3; j++) {
-            var on = (i === rowI && (colI < 0 || j === colI)) ? ' mfv-mtx-on' : '';
-            var hit = (i === rowI && j === colI) ? ';outline:1px solid ' + C.gold + ';font-weight:700' : '';
-            h += '<td class="' + on + '" style="color:' + ccol[i][j] + hit + '">' + cell[i][j] + '</td>';
-        }
-        h += '</tr>';
-    }
-    h += '</tbody></table>' +
-        '<div class="mfv-mtx-note">' + (cot && cot.row
-            ? 'Active cell = MDP row × COT column. COT: Managed Money ' + cot.row.ccy + ' z ' + (cot.row.mm_z >= 0 ? '+' : '') + Number(cot.row.mm_z).toFixed(2) +
-              ' · ' + (cot.row.state || '—') + ' (extreme ≥ ' + cot.thr.ext + 'σ) · report ' + (cot.date || '—') + ' (COT CFTC). '
-            : 'Active row set by current MDP; COT column pending pos_g8_cot.json (COT CFTC). ') +
-        '★ signal = fundamental and positioning aligned in favor of the reversion. Not a trigger while QUALITY = REVIEW.</div>';
-    el.innerHTML = h;
+    var z = Number(cot.row.mm_z), p = Number(cot.row.mm_pctile);
+    el.innerHTML =
+        '<div>Managed Money net · z ' + (isFinite(z) ? (z >= 0 ? '+' : '') + z.toFixed(2) : '—') +
+        ' · percentile ' + (isFinite(p) ? p.toFixed(1) : '—') +
+        ' · window ' + (cot.row.window_weeks || '—') + 'w</div>' +
+        '<div>report ' + (cot.date || '—') + ' (COT CFTC)</div>' +
+        '<div class="mfv-cot-note">Weekly speculative positioning pressure, descriptive only. ' +
+        'It does not enter the MDP signal (signal = z × risk_w).</div>';
 }
 
 /* ── init: expose refresh and run on load ───────────────────────────────── */
