@@ -54,6 +54,10 @@ VALIDACIÓN PRE-PRODUCCIÓN (gates institucionales)
   Sharpe de señal · Ljung-Box(MDP)≠ruido blanco · Var(MDP)/Var(logPX)≥0.20 ·
   half-life OU>1w. Si el MDP no pasa estos gates, la señal está vacía aunque el
   framework sea elegante.
+  t645u (12-dic-2026, pre-registrado): cointegración Engle-Granger en niveles (MCO estático,
+  520 viernes, último dato publicado) sobre la spec publicada; EG p≥0.05 → QUALITY=REVIEW
+  («no cointegration»), régimen conservado con regime_valid=false. Johansen se muestra.
+  Ver scripts/metals_coint.py.
 
 FUENTES (local-first; calca real_yields_g8.py / acm_g8.py)
 ----------------------------------------------------------
@@ -69,7 +73,8 @@ FRECUENCIA: semanal, anclada al martes COT (W-TUE), as-of backward (sin look-ahe
 
 Outputs (data/):
   MFV_G8_<XAU|XAG>.csv  — serie temporal con fair, MDP, betas TVP, señal (signal = z × risk_w)
-  MFV_G8_state.json     — bridge (último MDP + cot_as_of + δ + métricas, para Pine)
+  MFV_G8_state.json     — bridge (último MDP + cot_as_of + δ + métricas + coint_*, para Pine)
+                          contrato MFV_G8_STATE/2 desde t645u (signal_def en cada metal)
   MFV_G8_walkforward_<metal>.csv — métricas OOS por δ (auditoría de calibración)
 
 Usage:
@@ -106,6 +111,7 @@ try:
     import kalman_core as kc
 except ImportError:
     sys.exit("[FALTA] kalman_core.py debe estar junto a este script.")
+import metals_coint as MC  # t645u: gate de cointegración (Engle-Granger + Johansen)
 
 
 # ============================================================== config / rutas
@@ -926,6 +932,15 @@ def build_metal(name, tuesdays, fixed_delta, bridge, log):
         else:
             quality = "PARTIAL_NO_COPPER"
 
+    # ---- t645u: gate de cointegración pre-registrado (EG en niveles, MCO estático, 520 viernes,
+    # último dato publicado; NUNCA sobre el residuo del Kalman TVP). Gana lo más restrictivo.
+    coint = MC.coint_metal(name, daily, driver_names, RATE_BREAK)
+    if not coint["coint_ok"]:
+        issues.append(MC.NO_COINT_REASON + " (EG p=%s, Johansen rank %s%s)" % (
+            coint["coint_eg_p"], coint["coint_johansen_rank"],
+            "; " + coint["coint_error"] if coint.get("coint_error") else ""))
+    quality, regime_valid, coint_reason = MC.apply_gate(quality, coint["coint_ok"])
+
     desc = (f"{name} ~ {'+'.join(driver_names)} | Kalman TVP δ={delta} | "
             f"IC4w={ic4} IC8w={ic8} hit8w={metrics.get('hit_8w')} | "
             f"var_ratio={vr:.3f} HL={hl:.1f}w")
@@ -950,7 +965,10 @@ def build_metal(name, tuesdays, fixed_delta, bridge, log):
         "delta": delta, "quality": quality, "halflife": None if np.isnan(hl) else round(hl, 2),
         "var_ratio": None if vr is None else round(vr, 4),
         "ic_4w": ic4, "ic_8w": ic8, "ic_12w": metrics.get("ic_12w"),
-        "regime": sign_regime,
+        "regime": sign_regime, "regime_valid": regime_valid,
+        "contract": MC.CONTRACT, "signal_def": MC.SIGNAL_DEF,
+        "quality_reasons": list(issues), "coint_reason": coint_reason,
+        **coint,
         "hit_8w": metrics.get("hit_8w"), "ljung_p": metrics["ljung_p"],
         "betas_last": {driver_names[j]: round(float(out["beta_filt"][last, j]), 5)
                        for j in range(len(driver_names))},
@@ -982,6 +1000,9 @@ def build_metal(name, tuesdays, fixed_delta, bridge, log):
     if name == "XAU":
         print(f"           gamma_dxy(fijo)={extra['gamma_dxy']:+.4f}")
     print(f"  quality: {quality} — {desc}")
+    print(f"  coint  : EG stat={coint['coint_eg_stat']} p={coint['coint_eg_p']} · Johansen rank "
+          f"{coint['coint_johansen_rank']} · {'OK' if coint['coint_ok'] else 'NOT COINTEGRATED'} · "
+          f"{coint['coint_window_start']}→{coint['coint_window_end']} · spec {coint['coint_spec']}")
     print(f"  gates  : {'ALL PASS' if not issues else 'ISSUES: ' + '; '.join(issues)}")
     print(f"  wrote  : {out_path} ({len(df)} rows)")
     _write_daily_shadow(name, daily, panel.index, out, ycol, Xrun, z, driver_names, extra, cfg["z_window"], log)

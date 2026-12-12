@@ -3679,11 +3679,15 @@ function paint(metal, ids, st, rows) {
         if (isFinite(st.ic_8w)     && st.ic_8w < 0.10)   breaches.push('IC8w ' + fmt(st.ic_8w, 2) + ' <0.10');
         if (isFinite(st.hit_8w)    && st.hit_8w < 0.52)  breaches.push('hit8w ' + pct(st.hit_8w, 0) + ' <52%');
     }
-    var effGate = dataStale ? 'STALE DATA' : (breaches.length ? 'REVIEW' : (st ? st.quality : '—'));
+    // t645u: gate de cointegración (Engle-Granger pre-registrado). coint_ok=false → REVIEW; manda quality.
+    var noCoint = !!(st && st.coint_ok === false);
+    var gateWhy = breaches.concat(noCoint ? ['no cointegration'] : []);
+    var effGate = dataStale ? 'STALE DATA' : (gateWhy.length ? 'REVIEW' : (st ? st.quality : '—'));
     var effGateCol = dataStale ? C.red
-                   : (breaches.length ? C.amber : (st && /CLEAN/i.test(st.quality) ? C.green : C.amber));
+                   : (gateWhy.length ? C.amber : (st && /CLEAN/i.test(st.quality) ? C.green : C.amber));
     // The tactical regime label is only trustworthy when the gate is clean AND data fresh.
-    var regTradeable = !dataStale && !breaches.length;
+    var regTradeable = !dataStale && !gateWhy.length;
+    var regInvalid = !!(st && st.regime_valid === false);
     var semCol   = dataStale ? C.mute : b.col;
     var semState = b.lbl + (dataStale ? ' · STALE' : '');
     var staleBanner = dataStale
@@ -3735,7 +3739,7 @@ function paint(metal, ids, st, rows) {
           mkStat('DEV.', devpct === null ? '—' : (devpct > 0 ? '+' : '') + pct(devpct, 1),
                  /* v2.7.0: +14.5 % painted green read as "good"; deviation carries no good/bad sign */
                  devpct === null ? C.mute : (Math.abs(devpct) > 0.15 ? C.gold : C.text)) +
-          mkStat('REGIME', (reg || '—') + (reg && !regTradeable ? ' ⚠' : ''),
+          mkStat('REGIME', (reg || '—') + (regInvalid ? ' · no válido (sin cointegración)' : (reg && !regTradeable ? ' ⚠' : '')),
                  !regTradeable ? C.mute : (reg === 'REVERSION' ? C.green : reg === 'MOMENTUM' ? C.amber : C.mute)) +
         '</div>' +
         (badges ? '<div class="mfv-badges">' + badges + '</div>' : '') +
@@ -3784,7 +3788,8 @@ function paint(metal, ids, st, rows) {
           '<div class="mfv-kv"><span class="mfv-kv-lbl">QUALITY</span>' +
             '<span class="mfv-kv-val" style="color:' + effGateCol + '">' + effGate + '</span>' +
             '<span class="mfv-kv-sub">' + (dataStale ? 'stale — see §05'
-                : (breaches.length ? 'gate: ' + breaches.join(' · ') : 'global gate')) + '</span></div>' +
+                : (gateWhy.length ? 'gate: ' + gateWhy.join(' · ') : 'global gate')) + '</span></div>' +
+          cointLine(st) +
         '</div>' +
       '</div>';
 
@@ -3826,6 +3831,28 @@ function paint(metal, ids, st, rows) {
 function mkStat(lbl, val, col) {
     return '<div class="mfv-stat"><span class="mfv-stat-lbl">' + lbl + '</span>' +
            '<span class="mfv-stat-val" style="color:' + col + '">' + val + '</span></div>';
+}
+/* t645u: una línea por metal en el bloque QUALITY con el test de cointegración pre-registrado. */
+function cointLine(st) {
+    if (!st || st.coint_rule === undefined) {
+        return '<div class="mfv-kv" style="grid-column:1/-1"><span class="mfv-kv-lbl">COINTEGRATION</span>' +
+               '<span class="mfv-kv-val">Cointegration (EG): pending first t645u run</span><span class="mfv-kv-sub"></span></div>';
+    }
+    var p = (st.coint_eg_p === null || st.coint_eg_p === undefined) ? NaN : Number(st.coint_eg_p);
+    var pb = (st.coint_eg_p_base === null || st.coint_eg_p_base === undefined) ? NaN : Number(st.coint_eg_p_base);
+    var rk = (st.coint_johansen_rank === null || st.coint_johansen_rank === undefined) ? '—' : st.coint_johansen_rank;
+    var ok = st.coint_ok === true;
+    var line = 'Cointegration (EG): p = ' + (isFinite(p) ? p.toFixed(3) : '—') + ' · Johansen rank ' + rk +
+               ' · ' + (ok ? 'OK' : 'NOT COINTEGRATED');
+    var sub = (st.coint_window_start || '—') + ' → ' + (st.coint_window_end || '—') + ' · ' +
+              (st.coint_window_weeks || 520) + ' Fridays · spec ' + ((st.coint_spec || []).join(', ') || '—') +
+              (isFinite(pb) ? ' · base spec p = ' + pb.toFixed(3) + ' (informative)' : '') +
+              (ok ? '' : ' · QUALITY = REVIEW (no cointegration)') +
+              (st.coint_error ? ' · test not computed: ' + String(st.coint_error).replace(/</g, '&lt;') : '') +
+              ' · rule: ' + st.coint_rule;
+    return '<div class="mfv-kv" style="grid-column:1/-1"><span class="mfv-kv-lbl">COINTEGRATION</span>' +
+           '<span class="mfv-kv-val" style="color:' + (ok ? C.green : C.amber) + '">' + line + '</span>' +
+           '<span class="mfv-kv-sub">' + sub + '</span></div>';
 }
 function kv(lbl, val, sub) {
     return '<div class="mfv-kv"><span class="mfv-kv-lbl">' + lbl + '</span>' +

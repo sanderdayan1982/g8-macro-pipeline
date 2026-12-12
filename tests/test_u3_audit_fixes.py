@@ -55,7 +55,7 @@ class AuditFixesTest(unittest.TestCase):
             "build_panel_xag": "e9efa74214b7bb87aebe8710e657bfb840fd7bbd5513e20319d55f767dbc6ef6",
             # t645u (OWNER 12-dic-2026): cot_activation retirada (sin multiplicador COT) y build_metal con
             # signal = z × risk_w y el gate de cointegración Engle-Granger en QUALITY.
-            "build_metal": "f88c1c52b2031fd7aa5950a35a88f659f7b2e24f7ca53dc46266797fb3025b51",
+            "build_metal": "6182a4f693f76ec2c94223f6240f96556db36c34a0987802978280f9b12c0848",
         }
         metals_src = read("scripts/metals_fairvalue_g8.py")
         metals_tree = ast.parse(metals_src)
