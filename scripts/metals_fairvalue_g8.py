@@ -510,25 +510,6 @@ def load_tp10_challenger():
     return None
 
 
-def load_cot_mm(name):
-    """COT Managed Money net (z-scoreable) de POS-G8. data/POS_G8_COT.csv con
-    columnas DATE, <NAME>_NET_MM. None si no existe (overlay táctico opcional)."""
-    for fn in ["POS_G8_COT.csv", "POS_G8.csv", "COT_G8.csv"]:
-        path = os.path.join(DATA_DIR, fn)
-        if os.path.exists(path):
-            try:
-                df = pd.read_csv(path, comment="#")
-                df.columns = [c.strip().upper() for c in df.columns]
-                col = f"{name}_NET_MM"
-                if "DATE" in df.columns and col in df.columns:
-                    df["DATE"] = pd.to_datetime(df["DATE"].astype(str), format="%Y%m%d", errors="coerce")
-                    s = pd.to_numeric(df.set_index("DATE")[col], errors="coerce").dropna()
-                    print(f"    [COT {name}] {len(s)} obs de {fn}")
-                    return PROVENANCE.record("COT:"+name, s.sort_index(), "data/"+fn, "weekly")
-            except Exception:
-                pass
-    return None
-
 
 # ====================================================== walk-forward / validación OOS
 def forward_returns(logpx, h):
@@ -1125,16 +1106,8 @@ def main():
                 print(f"  shadow : no publicado ({exc})")
 
     MP.manifest(Path(DATA_DIR), PROVENANCE, targets)
-    # t347u: procedencia por salida derivada; no cambia el cálculo ni el manifiesto de metales.
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from g8common.derived_provenance import write_for_data_dir
-    for name, inputs in (("MFV_G8_XAU.csv", ["pos_g8_cot.json"]),
-                         ("MFV_G8_XAG.csv", ["pos_g8_cot.json"])):
-        if os.path.isfile(os.path.join(DATA_DIR, name)) and os.path.isfile(os.path.join(DATA_DIR, "pos_g8_cot.json")):
-            try:
-                write_for_data_dir(DATA_DIR, name, inputs)
-            except (FileNotFoundError, OSError) as exc:
-                print("  [WARN] procedencia %s no escrita: %s" % (name, exc))
+    # t645u/t647u (OWNER 12-dic-2026): pos_g8_cot.json ya no es insumo de MFV_G8_XAU.csv / MFV_G8_XAG.csv
+    # (el COT no entra en la señal); se retira la procedencia derivada que lo declaraba.
     print(f"\nSummary: {ok_count} clean of {len(targets)}")
     return 0
 
