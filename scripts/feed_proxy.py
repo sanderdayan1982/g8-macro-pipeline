@@ -342,6 +342,23 @@ def apply_one(root, sub, cals, as_of, file_text=None, sub_text=None, force_from=
         else:
             kept_proxy.append(p)
 
+    # t655u (OWNER 13-dic-2026): una fila PROXY se recalcula cuando cambia la serie de la que depende
+    # (aquí NZD_OCR): mismo lookup forward-fill que al crearla, con la fecha de origen nueva. Solo filas
+    # PROXY; una fila oficial (B2) nunca se toca y, si llega, la PROXY de ese día se retira (arriba).
+    recalculated = []
+    if sub_rows:
+        refreshed = []
+        for p in kept_proxy:
+            hit = lookup_substitute_value(sub_rows, p["date"])
+            if hit:
+                nv = _fmt_value(hit["value"])
+                if nv != p["value"] or hit["date"] != p["proxy_date"]:
+                    recalculated.append((p["date"], p["value"], nv, hit["date"]))
+                    p = dict(p, value=nv, proxy_date=hit["date"],
+                             source=sub.substitute_feed or sub.substitute_file)
+            refreshed.append(p)
+        kept_proxy = refreshed
+
     should_fill = st.late_bd >= 3 or bool(kept_proxy) or force_from is not None
     new_proxies = list(kept_proxy)
     start = force_from or (last_off + timedelta(days=1) if last_off else None)
@@ -362,7 +379,7 @@ def apply_one(root, sub, cals, as_of, file_text=None, sub_text=None, force_from=
             })
             existing_proxy.add(d)
 
-    if not new_proxies and not recovered:
+    if not new_proxies and not recovered and not recalculated:
         # No reescribir un CSV oficial solo para añadir columnas vacías (el publicador
         # del Mac y sus tests deben seguir en NOOP cuando B2 no trae novedad).
         ev2 = []
@@ -386,6 +403,17 @@ def apply_one(root, sub, cals, as_of, file_text=None, sub_text=None, force_from=
     if { (r["date"], r["value"], r["status"]) for r in parse_rows(new_bytes) } == { (r["date"], r["value"], r["status"]) for r in rows }:
         changed = False
 
+    if recalculated:
+        changed = new_bytes != old_bytes
+        events.append(Event(
+            key="proxy:recalc:%s" % sub.feed_id,
+            kind="proxy_recalc",
+            text="G8 · %s: %s cambió; se recalculan %d filas PROXY (%s). Un dato PROXY no vota."
+                 % (sub.feed_id, sub.substitute_feed,
+                    len(recalculated), ", ".join("%s %s→%s (origen %s)" % (_iso(d), a, b, _iso(o))
+                                                 for d, a, b, o in recalculated[:8])
+                    + ("…" if len(recalculated) > 8 else "")),
+        ))
     new_st, _, _ = inspect_feed(root, sub, cals, as_of, file_text=new_bytes.decode("utf-8"))
     if recovered:
         events.append(Event(
