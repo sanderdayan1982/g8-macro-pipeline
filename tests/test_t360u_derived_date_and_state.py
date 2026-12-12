@@ -141,11 +141,12 @@ class DerivedDateAndState(unittest.TestCase):
             T("2026-11-24T11:00Z"),
             {date(2026, 11, 24)},
             input_max_at=lambda f, _n: date(2026, 11, 17),
-            input_states={"pos_g8_cot.json": "NO_PUBLICATION"},
-            input_obs={"pos_g8_cot.json": {date(2026, 11, 17)}},
-            input_dates={"pos_g8_cot.json": date(2026, 11, 17)},
+            # t645u (OWNER 12-dic-2026): MFV ya no depende del COT; insumo RY_G8_USD.csv
+            input_states={"RY_G8_USD.csv": "CURRENT"},
+            input_obs={"RY_G8_USD.csv": {date(2026, 11, 17)}},
+            input_dates={"RY_G8_USD.csv": date(2026, 11, 17)},
         )
-        self.assertEqual(ev["state"], "NO_PUBLICATION")
+        self.assertEqual(ev["state"], "CURRENT")
         self.assertEqual(ev["have_max"], "2026-11-24")
 
 

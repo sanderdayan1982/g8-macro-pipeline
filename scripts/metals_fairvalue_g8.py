@@ -35,7 +35,8 @@ SEÑAL OPERATIVA, SIN LOOK-AHEAD (consenso 5/5)
   usaría datos futuros → solo se reservaría para auditoría histórica.
 - z-score con ventana EXPANSIVA hasta t-1.
 - MDP ajustado por half-life OU (urgencia de reversión).
-- Matriz de activación con COT Managed Money (overlay táctico, no driver).
+- COT Managed Money: NO entra en la señal (t645u, 12-dic-2026). El multiplicador MDP × COT
+  se retiró entero; el COT queda solo como dato descriptivo (z, percentil y fecha) en el dashboard.
 - Peso de riesgo nativo 1/√trace(P_t) (incertidumbre de régimen del propio filtro).
 
 DRIVERS MMT (consenso ronda 2)
@@ -53,6 +54,10 @@ VALIDACIÓN PRE-PRODUCCIÓN (gates institucionales)
   Sharpe de señal · Ljung-Box(MDP)≠ruido blanco · Var(MDP)/Var(logPX)≥0.20 ·
   half-life OU>1w. Si el MDP no pasa estos gates, la señal está vacía aunque el
   framework sea elegante.
+  t645u (12-dic-2026, pre-registrado): cointegración Engle-Granger en niveles (MCO estático,
+  520 viernes, último dato publicado) sobre la spec publicada; EG p≥0.05 → QUALITY=REVIEW
+  («no cointegration»), régimen conservado con regime_valid=false. Johansen se muestra.
+  Ver scripts/metals_coint.py.
 
 FUENTES (local-first; calca real_yields_g8.py / acm_g8.py)
 ----------------------------------------------------------
@@ -63,13 +68,13 @@ FUENTES (local-first; calca real_yields_g8.py / acm_g8.py)
   DXY (broad)          FRED DTWEXBGS
   TP10 (challenger)    data/ACM_G8.csv (acm_g8) col TP10 → opcional
   Cobre (plata)        CSV TradingView (~/Downloads, hg_price.csv); ausente→degrada
-  COT MM (overlay)     data/POS_G8_COT.csv (POS-G8) col NET_MM → opcional
 
 FRECUENCIA: semanal, anclada al martes COT (W-TUE), as-of backward (sin look-ahead).
 
 Outputs (data/):
-  MFV_G8_<XAU|XAG>.csv  — serie temporal con fair, MDP, betas TVP, señal
-  MFV_G8_state.json     — bridge (último MDP + cot_as_of + δ + métricas, para Pine)
+  MFV_G8_<XAU|XAG>.csv  — serie temporal con fair, MDP, betas TVP, señal (signal = z × risk_w)
+  MFV_G8_state.json     — bridge (último MDP + cot_as_of + δ + métricas + coint_*, para Pine)
+                          contrato MFV_G8_STATE/2 desde t645u (signal_def en cada metal)
   MFV_G8_walkforward_<metal>.csv — métricas OOS por δ (auditoría de calibración)
 
 Usage:
@@ -106,6 +111,7 @@ try:
     import kalman_core as kc
 except ImportError:
     sys.exit("[FALTA] kalman_core.py debe estar junto a este script.")
+import metals_coint as MC  # t645u: gate de cointegración (Engle-Granger + Johansen)
 
 
 # ============================================================== config / rutas
@@ -504,25 +510,6 @@ def load_tp10_challenger():
     return None
 
 
-def load_cot_mm(name):
-    """COT Managed Money net (z-scoreable) de POS-G8. data/POS_G8_COT.csv con
-    columnas DATE, <NAME>_NET_MM. None si no existe (overlay táctico opcional)."""
-    for fn in ["POS_G8_COT.csv", "POS_G8.csv", "COT_G8.csv"]:
-        path = os.path.join(DATA_DIR, fn)
-        if os.path.exists(path):
-            try:
-                df = pd.read_csv(path, comment="#")
-                df.columns = [c.strip().upper() for c in df.columns]
-                col = f"{name}_NET_MM"
-                if "DATE" in df.columns and col in df.columns:
-                    df["DATE"] = pd.to_datetime(df["DATE"].astype(str), format="%Y%m%d", errors="coerce")
-                    s = pd.to_numeric(df.set_index("DATE")[col], errors="coerce").dropna()
-                    print(f"    [COT {name}] {len(s)} obs de {fn}")
-                    return PROVENANCE.record("COT:"+name, s.sort_index(), "data/"+fn, "weekly")
-            except Exception:
-                pass
-    return None
-
 
 # ====================================================== walk-forward / validación OOS
 def forward_returns(logpx, h):
@@ -590,33 +577,6 @@ def calibrate_delta(y, X, z_window, log):
         return DELTA_GRID[0], rows
     best = max(pool, key=lambda r: abs(r["score"]))   # mayor |IC|
     return best["delta"], rows
-
-
-# ============================================================ matriz COT (overlay)
-def cot_activation(mdp_z, cot_z):
-    """Matriz MDP × COT (consenso ronda 1+2). Devuelve un multiplicador de convicción
-    en [0,1.5] por fila. Señal LIMPIA cuando MDP y COT apuntan en sentidos OPUESTOS
-    (caro + specs aún cortos / barato + specs aún largos del lado equivocado);
-    DEGRADADA cuando MDP extremo coincide con COT crowded en la misma dirección.
-    Sin COT → multiplicador neutro 1.0."""
-    n = len(mdp_z)
-    mult = np.ones(n)
-    if cot_z is None:
-        return mult
-    for i in range(n):
-        m, c = mdp_z[i], cot_z[i]
-        if np.isnan(m) or np.isnan(c):
-            mult[i] = np.nan
-            continue
-        if abs(m) < 1.0:
-            mult[i] = 0.5                       # MDP neutro → poca convicción
-        elif np.sign(m) == np.sign(c):
-            # caro & crowded-long (o barato & crowded-short): riesgo de reversión adversa
-            mult[i] = max(0.3, 1.0 - 0.3 * min(abs(c), 3.0))   # degradada
-        else:
-            # caro & specs cortos (o barato & specs largos): smart money no ha llegado
-            mult[i] = min(1.5, 1.0 + 0.25 * min(abs(c), 3.0))  # limpia/amplificada
-    return mult
 
 
 # ==================================================== drivers estructurales del oro
@@ -885,15 +845,8 @@ def build_metal(name, tuesdays, fixed_delta, bridge, log):
     risk_w = 1.0 / np.sqrt(np.maximum(out["trace_P"], 1e-12))
     risk_w = risk_w / np.nanmedian(risk_w[b:])          # normaliza a ~1
 
-    # ---- overlay COT
-    cot = load_cot_mm(name)
-    cot_z = None
-    if cot is not None:
-        cw = asof_weekly(cot.rename("COT"), tuesdays).reindex(panel.index)["COT"].values
-        cot_z = kc.expanding_zscore(cw, b, min_obs=52)
-    cot_mult = cot_activation(z, cot_z)
-
-    signal = z * cot_mult * risk_w                       # señal compuesta final
+    # t645u (12-dic-2026): sin multiplicador COT. El posicionamiento no entra en la señal.
+    signal = z * risk_w                                  # señal compuesta final
 
     # ---- fair value en nivel de precio (reañadiendo DXY si XAU)
     fair_log = out["fair_pred"].copy()
@@ -912,7 +865,6 @@ def build_metal(name, tuesdays, fixed_delta, bridge, log):
         "MDP_Z":  np.round(z, 4),
         "MDP_ADJ":np.round(mdp_adj, 4),
         "RISK_W": np.round(risk_w, 4),
-        "COT_MULT": np.round(cot_mult, 4),
         "SIGNAL": np.round(signal, 4),
     })
     for j, dn in enumerate(driver_names):
@@ -961,6 +913,15 @@ def build_metal(name, tuesdays, fixed_delta, bridge, log):
         else:
             quality = "PARTIAL_NO_COPPER"
 
+    # ---- t645u: gate de cointegración pre-registrado (EG en niveles, MCO estático, 520 viernes,
+    # último dato publicado; NUNCA sobre el residuo del Kalman TVP). Gana lo más restrictivo.
+    coint = MC.coint_metal(name, daily, driver_names, RATE_BREAK)
+    if not coint["coint_ok"]:
+        issues.append(MC.NO_COINT_REASON + " (EG p=%s, Johansen rank %s%s)" % (
+            coint["coint_eg_p"], coint["coint_johansen_rank"],
+            "; " + coint["coint_error"] if coint.get("coint_error") else ""))
+    quality, regime_valid, coint_reason = MC.apply_gate(quality, coint["coint_ok"])
+
     desc = (f"{name} ~ {'+'.join(driver_names)} | Kalman TVP δ={delta} | "
             f"IC4w={ic4} IC8w={ic8} hit8w={metrics.get('hit_8w')} | "
             f"var_ratio={vr:.3f} HL={hl:.1f}w")
@@ -985,7 +946,10 @@ def build_metal(name, tuesdays, fixed_delta, bridge, log):
         "delta": delta, "quality": quality, "halflife": None if np.isnan(hl) else round(hl, 2),
         "var_ratio": None if vr is None else round(vr, 4),
         "ic_4w": ic4, "ic_8w": ic8, "ic_12w": metrics.get("ic_12w"),
-        "regime": sign_regime,
+        "regime": sign_regime, "regime_valid": regime_valid,
+        "contract": MC.CONTRACT, "signal_def": MC.SIGNAL_DEF,
+        "quality_reasons": list(issues), "coint_reason": coint_reason,
+        **coint,
         "hit_8w": metrics.get("hit_8w"), "ljung_p": metrics["ljung_p"],
         "betas_last": {driver_names[j]: round(float(out["beta_filt"][last, j]), 5)
                        for j in range(len(driver_names))},
@@ -1017,6 +981,9 @@ def build_metal(name, tuesdays, fixed_delta, bridge, log):
     if name == "XAU":
         print(f"           gamma_dxy(fijo)={extra['gamma_dxy']:+.4f}")
     print(f"  quality: {quality} — {desc}")
+    print(f"  coint  : EG stat={coint['coint_eg_stat']} p={coint['coint_eg_p']} · Johansen rank "
+          f"{coint['coint_johansen_rank']} · {'OK' if coint['coint_ok'] else 'NOT COINTEGRATED'} · "
+          f"{coint['coint_window_start']}→{coint['coint_window_end']} · spec {coint['coint_spec']}")
     print(f"  gates  : {'ALL PASS' if not issues else 'ISSUES: ' + '; '.join(issues)}")
     print(f"  wrote  : {out_path} ({len(df)} rows)")
     _write_daily_shadow(name, daily, panel.index, out, ycol, Xrun, z, driver_names, extra, cfg["z_window"], log)
@@ -1139,16 +1106,8 @@ def main():
                 print(f"  shadow : no publicado ({exc})")
 
     MP.manifest(Path(DATA_DIR), PROVENANCE, targets)
-    # t347u: procedencia por salida derivada; no cambia el cálculo ni el manifiesto de metales.
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from g8common.derived_provenance import write_for_data_dir
-    for name, inputs in (("MFV_G8_XAU.csv", ["pos_g8_cot.json"]),
-                         ("MFV_G8_XAG.csv", ["pos_g8_cot.json"])):
-        if os.path.isfile(os.path.join(DATA_DIR, name)) and os.path.isfile(os.path.join(DATA_DIR, "pos_g8_cot.json")):
-            try:
-                write_for_data_dir(DATA_DIR, name, inputs)
-            except (FileNotFoundError, OSError) as exc:
-                print("  [WARN] procedencia %s no escrita: %s" % (name, exc))
+    # t645u/t647u (OWNER 12-dic-2026): pos_g8_cot.json ya no es insumo de MFV_G8_XAU.csv / MFV_G8_XAG.csv
+    # (el COT no entra en la señal); se retira la procedencia derivada que lo declaraba.
     print(f"\nSummary: {ok_count} clean of {len(targets)}")
     return 0
 

@@ -29,7 +29,7 @@ Dashboard de **composición macro** del Sistema Institucional G8 de Sander: atri
 
 - Tipos oficiales quedó integrado en **§02**; el impulso de política pertenece a **6-POL-G8** en TradingView.
 - El antiguo Data Quality Monitor independiente se retiró: hay un único monitor de **Salud** en la cabecera.
-- COT ya no tiene una sección propia en la web: su dueño operativo es **0-POS-G8**. `data/pos_g8_cot.json` permanece como insumo del brief y del cruce MDP × COT de metales.
+- COT ya no tiene una sección propia en la web: su dueño operativo es **0-POS-G8**. `data/pos_g8_cot.json` permanece como insumo del brief y como dato descriptivo del COT de metales (z, percentil y fecha); desde t645u no entra en la señal del MDP.
 - FFVA fue retirado del pipeline del dashboard. Su dueño operativo es **9-FFVA** en TradingView.
 - El antiguo XCCY G8 Command Center quedó cancelado. El código legado no define el XCCY operativo de la suite.
 - Algunas actas y comentarios conservan la numeración anterior: metales §06/§07, walls §08 y factor USD §10 corresponden hoy a **§04/§05, §06 y §07**, respectivamente. No son bloques adicionales.

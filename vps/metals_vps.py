@@ -273,6 +273,34 @@ def cleanup(workdir, P, env):
     C.remove_private_copies(workdir)
 
 
+def coint_errors(workdir):
+    """t647u: metales con coint_error no vacío en data/MFV_G8_state.json → [(metal, error)]."""
+    try:
+        with open(os.path.join(workdir, "data", "MFV_G8_state.json"), encoding="utf-8") as fh:
+            metals = (json.load(fh) or {}).get("metals") or {}
+    except (OSError, ValueError):
+        return []
+    return [(m, str(v.get("coint_error"))) for m, v in sorted(metals.items())
+            if isinstance(v, dict) and v.get("coint_error")]
+
+
+def alert_coint(errs, secrets=(), send=None):
+    """t647u (OWNER 12-dic-2026): aviso por Telegram si coint_error no está vacío, por el canal de
+    alertas que ya existe (watch_vps_jobs.telegram, mismo bot y chat). No pone el job en rojo: el gate
+    ya deja el MDP en REVIEW; el aviso es para que el fallo no pase en silencio. → (ok, texto) o None."""
+    if not errs:
+        return None
+    text = "⚠️ MDP metales · coint_error no vacío (gate QUALITY en REVIEW, sin cointegración calculable)\n" + \
+        "\n".join("%s: %s" % (m, C.sanitize(e, secrets)[:300]) for m, e in errs)
+    if send is None:
+        sys.path.insert(0, HERE)
+        import watch_vps_jobs as W  # noqa: WPS433
+        send = W.telegram
+    ok = send(text)
+    ok = ok[0] if isinstance(ok, tuple) else bool(ok)
+    return ok, text
+
+
 def run(job, workdir):
     """Misma semántica que metals_update.yml: los pasos «if: always()» corren aunque falle uno anterior.
 
@@ -313,6 +341,13 @@ def run(job, workdir):
             rc = step([py, "scripts/tools/g8step.py", "--name", "metals_fairvalue", "--cap", "1080", "--",
                        py, "scripts/metals_fairvalue_g8.py"], workdir, env_c, secrets, timeout=1260)
             out["compute_ok"] = rc == 0
+            if out["compute_ok"]:
+                try:
+                    al = alert_coint(coint_errors(workdir), secrets)
+                    if al is not None:
+                        out["notes"] = list(out.get("notes") or []) + ["coint_error: aviso Telegram ok=%s" % str(al[0]).lower()]
+                except Exception as e:  # noqa: BLE001  el aviso nunca tumba el semanal
+                    out["notes"] = list(out.get("notes") or []) + ["coint_error: aviso no enviado (%s)" % type(e).__name__]
         # 3. always(): registro + snapshots. Un fallo aquí pone el job en rojo, como en Actions.
         if not out["compute_ok"]:
             subprocess.run(["git", "restore", "--"] + list(RESTORE_ON_FAIL), cwd=workdir, env=base,
