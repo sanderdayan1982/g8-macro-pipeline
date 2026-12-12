@@ -9,10 +9,12 @@ NEW = ("CHF_SPOT_SNB1A", "DE10Y_PAR", "ES10Y_DAILY", "ES_DE_10Y_SPREAD")
 # SHA-256 de sources/freshness_rules.csv y freshness_params.csv en origin/main
 # (22-nov-2026, tip 8023181c) — las reglas existentes no se tocan.
 # orden Sander 23-nov: huellas actualizadas por la división CAD_CURVE en BILLS/BONDS, PR #125
-MAIN_RULES_SHA256 = "ee3294402ea17ffae13b88a16b11e9f0f9774e36cd231c4a9e3be0821a15954c"
+# t645u (OWNER 12-dic-2026): regla METALS, solo texto pub_basis sin COT
+MAIN_RULES_SHA256 = "2aef01b58d9a476967076363ae605cc66a7181d3b7431093d94539403437fbba"
 # orden Sander 24-nov t373u: exigibilidad de SOFR tras el turno US de las 16:47
 # Huella de freshness_params.csv actualizada: solo cambia la fila SOFR (g_min 60→270, g_basis, notes).
-MAIN_PARAMS_SHA256 = "c505dcc5788403dd626af201cee7c1ad9a35fd8f3cd65d21f125baf274a44591"
+# t645u (OWNER 12-dic-2026): params fila 35, solo texto g_basis sin COT
+MAIN_PARAMS_SHA256 = "1820d13686c5673277ed9d7a7ad68b900f0f6d3407acaee851bbec92784b9567"
 
 
 def _rows(name):
