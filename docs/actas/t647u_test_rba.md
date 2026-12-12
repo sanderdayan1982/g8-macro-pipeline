@@ -2,7 +2,7 @@
 
 ## Comprobación en la fuente primaria
 - URL: https://www.rba.gov.au/schedules-events/board-meeting-schedules.html
-- Fecha de la comprobación: 12-dic-2026, 20:55 WAT (UTC+1).
+- Fecha de la comprobación: 12-dic-2026, 20:50 WAT (UTC+1).
 - Resultado: la RBA publica el calendario 2027 del Monetary Policy Board: 8–9 feb, 22–23 mar, 3–4 may, 21–22 jun, 9–10 ago, 27–28 sep, 1–2 nov y 13–14 dic (también 2028).
 - `data/manual/cb_meetings.csv` ya lleva las 8 decisiones 2027 (2.º día): 2027-02-09, 03-23, 05-04, 06-22, 08-10, 09-28, 11-02 y 12-14 (commit 0ed2c692, t639u). Coinciden con la web.
 
