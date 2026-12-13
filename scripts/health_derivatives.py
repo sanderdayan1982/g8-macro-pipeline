@@ -226,6 +226,10 @@ def boe_short_end_gap(root, now, item, read_json):
     semanas o meses mientras 1Y…10Y siguen saliendo. Mientras la hoja de la BoE traiga TODAS las fechas exigibles
     con el 0.5Y vacío, no hay observación exigible que falte: el estado deja de ser un atraso y pasa a
     SOURCE_RANGE_GAP, que NO es dato nuevo (el último dato oficial se conserva sin tocar y nunca se imputa).
+    t676u (OWNER 13-dic-2026): un dato al que le falta el 0.5Y desde el 04-dic no está al día. El estado es
+    SOURCE_GAP (hueco de fuente = incidencia visible, no CURRENT) y cuenta como incidencia en health.json. Vuelve solo a
+    CURRENT cuando la BoE publica otra vez el 0.5Y y la ingesta lo recoge: el motor de frescura da CURRENT y esta
+    función no interviene (solo actúa sobre LATE).
     Cualquier otro caso (fecha con valor en la hoja que no tenemos, evidencia ausente o vieja) sigue siendo LATE."""
     if item.get('status') != 'LATE':
         return
@@ -242,7 +246,7 @@ def boe_short_end_gap(root, now, item, read_json):
     if item['file'] == 'GBP_BILL_6M.csv':
         if have != last_real or expected > days[-1]:
             return
-        item.update(status='CURRENT', state='SOURCE_RANGE_GAP', flags=flags + ['BOE_0_5Y_NOT_PUBLISHED'],
+        item.update(status='SOURCE_GAP', state='SOURCE_RANGE_GAP', flags=flags + ['BOE_0_5Y_NOT_PUBLISHED'],
                     reason=('La BoE publica su curva hasta %s sin el punto 0.5Y desde %s (%d días hábiles): no falta ninguna observación '
                             'exigible. NO es dato nuevo: último dato oficial %s, sin imputar. Regla oficial: %s'
                             % (days[-1].isoformat(), since, len(days), last_real.isoformat(), ev['doc_url'])))
@@ -255,7 +259,7 @@ def boe_short_end_gap(root, now, item, read_json):
         acm_max = max(_parse_date(d) for d, _ in acm)
         if not after or any('FFILL' not in q for q in after) or acm_max < min(others):
             return      # la salida diaria no cubre lo que sus otras entradas permiten, o no está marcada: sigue LATE
-        item.update(status='CURRENT', state='INPUT_SOURCE_GAP', flags=flags + ['BOE_0_5Y_NOT_PUBLISHED'],
+        item.update(status='SOURCE_GAP', state='INPUT_SOURCE_GAP', flags=flags + ['BOE_0_5Y_NOT_PUBLISHED'],
                     reason=('Hereda el hueco de GBP_BILL_6M (la BoE no publica el 0.5Y desde %s): última salida con las 5 entradas = %s; '
                             'las %d filas posteriores del CSV salen marcadas FFILL. NO es dato nuevo completo. Regla oficial: %s'
                             % (since, last_real.isoformat(), len(after), ev['doc_url'])))
