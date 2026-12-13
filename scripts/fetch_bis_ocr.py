@@ -187,7 +187,10 @@ def alert_unreflected(root, official_rows, decisions, today, cals, now_ts=None):
     """t655u: Telegram si una decisión verificada ya efectiva no aparece en la serie oficial (RBNZ/BIS) tras
     1 día hábil NZ. Una vez por clave y día (AlertBook con daily_guard). → lista de avisos."""
     import time
-    late = _cbd.unreflected_decisions(official_rows, decisions, "NZ", today, cals)
+    # t657u: también la evidencia verificada (policy_evidence.json: comunicado RBNZ + calendario), no solo
+    # policy_decisions.csv, para que el aviso salte aunque nadie haya llenado policy_decisions.csv.
+    verified = _cbd.all_verified_decisions(root, decisions, "NZD_OCR.csv", "NZ")
+    late = _cbd.unreflected_decisions(official_rows, verified, "NZ", today, cals)
     alerts = {"NZ_OCR_UNREFLECTED:%s" % eff: (
         "NZD_OCR: decisión verificada %s %.2f%% ya efectiva y la serie oficial (RBNZ/BIS) no la refleja "
         "tras 1 día hábil NZ (plazo %s). Se publica con policy_decisions como último recurso." % (eff, rate, dl))

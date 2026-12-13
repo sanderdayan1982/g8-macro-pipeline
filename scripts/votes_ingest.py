@@ -935,6 +935,11 @@ def _ffva_valor(kv, ccy):
     return ""
 
 
+def _is_filter_mail(kv):
+    """t656u: VOTE_DIR=0 en el correo (los filtros del 9-dic-2026 traen además ROLE=FILTER)."""
+    return str((kv or {}).get("VOTE_DIR", "")).strip() in ("0", "+0", "-0", "0.0")
+
+
 def _vote(name, ccy, kv, estado, status, bar_stale):
     """→ (voto, stale). NA is never rewritten to 0.
 
@@ -944,6 +949,11 @@ def _vote(name, ccy, kv, estado, status, bar_stale):
     """
     proxy = status == "FRESH_PROXY"
     stale = bool(bar_stale) or (status is not None and status not in ("FRESH", "FRESH_PROXY"))
+    if _is_filter_mail(kv):
+        # t656u (OWNER 13-dic-2026): regla genérica. Un módulo cuyo correo trae VOTE_DIR=0 es un filtro de
+        # tamaño: se trata como ALWAYS_NA (no suma ni resta). Sus tamaños van a data/filters_size.csv.
+        # Append-only: las filas ya publicadas no se reescriben.
+        return "NA", stale
     if name == "CRD_G8":
         # Shadow: el voto es 0 y no se cancela. Orden t235u.
         return "0", stale
@@ -2167,6 +2177,14 @@ def run(argv=None, http=None, sender=None, env=None, sleep=None, now=None, enfor
         rows = kept
     append_rows(votes_path, rows)
     write_weekly(weekly_path, read_votes(votes_path), now)
+    # t656u: tamaños de los módulos filtro, en fichero aparte (no toca votes.csv ni su inputs_hash).
+    try:
+        import filters_size as _fs
+        fs_path = os.path.join(os.path.dirname(os.path.abspath(votes_path)), "filters_size.csv")
+        n_fs = _fs.append_rows(fs_path, _fs.rows_from_messages(messages, session, parse_payload, parse_when, bar_wat_date))
+        print("filters_size: +%d filas" % n_fs)
+    except Exception as exc:  # noqa: BLE001 — el fichero de tamaños nunca bloquea votes.csv
+        print("filters_size: no escrito (%s)" % exc, file=sys.stderr)
     if failure is not None:
         _send_alert(sender or default_sender, session, attempt, failure)
         print(gmail_failure_log(session, attempt, failure), file=sys.stderr)
