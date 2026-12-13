@@ -2,7 +2,7 @@
  "alerts": [],
  "credentials": {
   "cls": "OK",
-  "days_left": 343.12,
+  "days_left": 342.19,
   "detail": "sin X-OAuth-Scopes (token fine-grained): el permiso de escritura se verifica al publicar el latido",
   "excess": [],
   "expires_utc": "2027-11-20T23:00:00Z",
@@ -20,7 +20,7 @@
  "executor": "vps-prod",
  "families": {
   "CH-CURVA": {
-   "download_id": "20261212T200017Z_vps-prod_nzchf-tona_3650:CH-CURVA:d8a2dce9aeb5",
+   "download_id": "20261213T183021Z_vps-prod_nzchf-tona_f0e9:CH-CURVA:d8a2dce9aeb5",
    "download_kind": "FRESH",
    "fetch_rc": "0",
    "files": {
@@ -170,7 +170,7 @@
    "status": "NOOP"
   },
   "CH-DIARIO": {
-   "download_id": "20261212T200017Z_vps-prod_nzchf-tona_3650:CH-DIARIO:da3f2a3026f9",
+   "download_id": "20261213T183021Z_vps-prod_nzchf-tona_f0e9:CH-DIARIO:da3f2a3026f9",
    "download_kind": "FRESH",
    "fetch_rc": "0",
    "files": {
@@ -210,7 +210,7 @@
    "status": "NOOP"
   },
   "NZ-B2": {
-   "download_id": "20261212T200017Z_vps-prod_nzchf-tona_3650:NZ-B2:0b1fd96da14a",
+   "download_id": "20261213T183021Z_vps-prod_nzchf-tona_f0e9:NZ-B2:14449b93343b",
    "download_kind": "FRESH",
    "fetch_rc": "0",
    "files": {
@@ -356,19 +356,101 @@
      "revised": [],
      "src_max": "20261210",
      "status": "NOOP"
+    },
+    "NZD_OCR_RBNZ.csv": {
+     "backfill": 0,
+     "detail": "",
+     "dropped_by_source": 0,
+     "held": [],
+     "new": 6965,
+     "repo_max": null,
+     "revised": [],
+     "src_max": "20261210",
+     "status": "PUBLISH"
+    },
+    "NZD_ODR_RBNZ.csv": {
+     "backfill": 0,
+     "detail": "",
+     "dropped_by_source": 0,
+     "held": [],
+     "new": 2240,
+     "repo_max": null,
+     "revised": [],
+     "src_max": "20261210",
+     "status": "PUBLISH"
+    },
+    "NZD_ORRF_RBNZ.csv": {
+     "backfill": 0,
+     "detail": "",
+     "dropped_by_source": 0,
+     "held": [],
+     "new": 2240,
+     "repo_max": null,
+     "revised": [],
+     "src_max": "20261210",
+     "status": "PUBLISH"
+    },
+    "NZD_SWAP_10Y.csv": {
+     "backfill": 0,
+     "detail": "",
+     "dropped_by_source": 0,
+     "held": [],
+     "new": 3997,
+     "repo_max": null,
+     "revised": [],
+     "src_max": "20261210",
+     "status": "PUBLISH"
+    },
+    "NZD_SWAP_1Y.csv": {
+     "backfill": 0,
+     "detail": "",
+     "dropped_by_source": 0,
+     "held": [],
+     "new": 3997,
+     "repo_max": null,
+     "revised": [],
+     "src_max": "20261210",
+     "status": "PUBLISH"
+    },
+    "NZD_SWAP_2Y.csv": {
+     "backfill": 0,
+     "detail": "",
+     "dropped_by_source": 0,
+     "held": [],
+     "new": 3997,
+     "repo_max": null,
+     "revised": [],
+     "src_max": "20261210",
+     "status": "PUBLISH"
+    },
+    "NZD_SWAP_2_10_BPS.csv": {
+     "backfill": 0,
+     "detail": "",
+     "dropped_by_source": 0,
+     "held": [],
+     "new": 3997,
+     "repo_max": null,
+     "revised": [],
+     "src_max": "20261210",
+     "status": "PUBLISH"
     }
    },
    "held": [],
    "hold_new_from": null,
    "outcome": {
-    "accepted_server_utc": null,
+    "accepted_server_utc": "2026-12-13T18:30:40Z",
     "attempts": 1,
-    "commit": null,
+    "commit": "1c1260c93bdc3468c38becac54ed9b911f66cabf",
     "detail": "",
-    "observed_on_branch_utc": null,
-    "status": "NOOP"
+    "observed_on_branch_utc": "2026-12-13T18:30:40Z",
+    "status": "PUBLISHED"
    },
-   "status": "NOOP"
+   "proxy_events": [
+    "G8 · NZD_CASH_ON: NZD_OCR cambió; se recalculan 11 filas PROXY (2026-11-16 2.75→2.75 (origen 2026-11-16), 2026-11-17 2.75→2.75 (origen 2026-11-17), 2026-11-18 2.75→2.75 (origen 2026-11-18), 2026-11-19 2.75→2.75 (origen 2026-11-19), 2026-11-24 2.75→2.75 (origen 2026-11-24), 2026-11-26 2.75→2.75 (origen 2026-11-26), 2026-12-02 2.75→2.75 (origen 2026-12-02), 2026-12-03 2.75→2.75 (origen 2026-12-03)…). Un dato PROXY no vota.",
+    "G8 · NZD_CASH_ON: PROXY activo = NZD_OCR. Un dato PROXY no vota. Cuando RBNZ B2 INM.DN.NZK (RBNZ vía proxy CF) vuelva, recuperación automática."
+   ],
+   "published": true,
+   "status": "PUBLISHED"
   }
  },
  "fetch_detail": {
@@ -460,7 +542,7 @@
      "status": "WRITTEN"
     }
    },
-   "finished_utc": "2026-12-12T20:00:17Z",
+   "finished_utc": "2026-12-13T18:30:21Z",
    "rc": 0,
    "requests": [
     {
@@ -554,11 +636,58 @@
      "max_date": "20261210",
      "rows": 307,
      "status": "WRITTEN"
+    },
+    "NZD_OCR_RBNZ.csv": {
+     "kept_from_previous": 0,
+     "max_date": "20261210",
+     "rows": 6965,
+     "status": "WRITTEN"
+    },
+    "NZD_ODR_RBNZ.csv": {
+     "kept_from_previous": 0,
+     "max_date": "20261210",
+     "rows": 2240,
+     "status": "WRITTEN"
+    },
+    "NZD_ORRF_RBNZ.csv": {
+     "kept_from_previous": 0,
+     "max_date": "20261210",
+     "rows": 2240,
+     "status": "WRITTEN"
+    },
+    "NZD_SWAP_10Y.csv": {
+     "kept_from_previous": 0,
+     "max_date": "20261210",
+     "rows": 3997,
+     "status": "WRITTEN"
+    },
+    "NZD_SWAP_1Y.csv": {
+     "kept_from_previous": 0,
+     "max_date": "20261210",
+     "rows": 3997,
+     "status": "WRITTEN"
+    },
+    "NZD_SWAP_2Y.csv": {
+     "kept_from_previous": 0,
+     "max_date": "20261210",
+     "rows": 3997,
+     "status": "WRITTEN"
+    },
+    "NZD_SWAP_2_10_BPS.csv": {
+     "kept_from_previous": 0,
+     "max_date": "20261210",
+     "rows": 3997,
+     "status": "WRITTEN"
     }
    },
-   "finished_utc": "2026-12-12T20:00:13Z",
+   "finished_utc": "2026-12-13T18:30:17Z",
    "rc": 0,
    "requests": [
+    {
+     "cls": "OK",
+     "detail": "",
+     "status": 200
+    },
     {
      "cls": "OK",
      "detail": "",
@@ -571,12 +700,12 @@
   "chf": "0",
   "nzd": "0"
  },
- "finished_utc": "2026-12-12T20:00:37Z",
+ "finished_utc": "2026-12-13T18:30:49Z",
  "heartbeat": {
   "status": "NOT_ATTEMPTED"
  },
  "job": "nzchf-tona",
- "run_id": "20261212T200017Z_vps-prod_nzchf-tona_3650",
- "started_utc": "2026-12-12T20:00:17Z",
+ "run_id": "20261213T183021Z_vps-prod_nzchf-tona_f0e9",
+ "started_utc": "2026-12-13T18:30:21Z",
  "version": "push_nzd_to_github v2.2"
 }
