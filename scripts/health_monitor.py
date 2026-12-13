@@ -415,6 +415,40 @@ def mark_unknown_overdue(items, now, rules, passes, cals, outputs=None, params=N
 
 
 
+CHF_METH_BREAK = "CHF_CURVE_METH_BREAK.json"
+
+
+def chf_meth_break_item(root):
+    """t655u (OWNER 13-dic-2026): CHF_CURVE_METH_BREAK.json son metadatos, no una serie con fecha: fuera de la
+    frescura y con control de esquema. Válido = marked es true y last_snb1a_daily_date ≤ última fecha de los
+    CHF_SPOT_*Y_DAILY.csv (SNB1A). Si no, es una incidencia (ERROR)."""
+    root = Path(root)
+    js = read_json(root / "data" / CHF_METH_BREAK)
+    last_spot = ""
+    for f in sorted((root / "data").glob("CHF_SPOT_*Y_DAILY.csv")):
+        try:
+            lines = [l for l in f.read_text(encoding="utf-8").splitlines()[1:] if l.strip()]
+        except OSError:
+            continue
+        if lines:
+            last_spot = max(last_spot, lines[-1].split(",", 1)[0].strip())
+    brk = str(js.get("last_snb1a_daily_date") or "")
+    problems = []
+    if js.get("marked") is not True:
+        problems.append("marked no es true")
+    if not brk:
+        problems.append("falta last_snb1a_daily_date")
+    elif not last_spot:
+        problems.append("sin CHF_SPOT_*Y_DAILY.csv legibles")
+    elif brk > last_spot:
+        problems.append("last_snb1a_daily_date %s > última fecha CHF_SPOT_* %s" % (brk, last_spot))
+    ok = not problems
+    return {"file": CHF_METH_BREAK, "status": "CURRENT" if ok else "ERROR",
+            "state": "METADATA" if ok else "SCHEMA_INVALID", "have_max": brk or None, "expected_obs": last_spot or None,
+            "flags": ["METADATA"], "publication_frequency": "excluded", "slow_fallback": False,
+            "reason": "Metadatos (fuera de frescura): control de esquema " + ("OK" if ok else "; ".join(problems))}
+
+
 def build(root, now, report=None, require_vps_status=False):
     root = Path(root)
     src = F.TreeSource(str(root))
@@ -534,6 +568,7 @@ def build(root, now, report=None, require_vps_status=False):
     # A5 (2026-10-16): el calendario oficial de reuniones (data/manual/cb_meetings.csv) debe tener, para cada uno de
     # los 8 bancos centrales, al menos una decisión futura. Si se agota, es una incidencia (revisión trimestral).
     items.extend(cb_calendar_items(root, now))
+    items.append(chf_meth_break_item(root))
     manual = read_json(root / "data/manual/manual_inputs.json")
     for reg in registry:
         if reg.get("manual") != "Y" or not reg.get("manual_expiry_days"):
