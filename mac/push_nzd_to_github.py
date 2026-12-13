@@ -63,7 +63,8 @@ DOWNLOADS_STATE = "downloads.json"      # en STATE_DIR: identidad de la última 
 
 FAMILIES = [
     # id, patrones locales, ficheros obligatorios, cabecera exigida, clave de fetch
-    ("NZ-B2", ["NZD_BILL_*.csv", "NZD_BOND_*.csv", "NZD_CASH_ON.csv", "NZD_IIB_*.csv"],   # nunca NZD_OCR (Actions)
+    ("NZ-B2", ["NZD_BILL_*.csv", "NZD_BOND_*.csv", "NZD_CASH_ON.csv", "NZD_IIB_*.csv",
+              "NZD_OCR_RBNZ.csv"],   # nunca NZD_OCR (Actions); NZD_OCR_RBNZ = B2 INM.DP1.N (t655u)
      ["NZD_BILL_30D.csv", "NZD_BILL_60D.csv", "NZD_BILL_90D.csv", "NZD_BOND_1Y.csv", "NZD_BOND_2Y.csv",
       "NZD_BOND_5Y.csv", "NZD_BOND_10Y.csv", "NZD_CASH_ON.csv"], ["Date", "Value"], "nzd"),
     ("CH-CURVA", ["CHF_SPOT_%dY.csv" % n for n in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30)],
@@ -75,7 +76,9 @@ FAMILIES = [
 # Plausibilidad: SIEMPRE la del registro (valores ya aprobados). Los ficheros sin fila propia heredan
 # la de su fila hermana (misma tabla, mismo tipo de instrumento).
 SIBLING_ROW = {"NZD_BILL_30D.csv": "NZD_BILL_90D.csv", "NZD_BILL_60D.csv": "NZD_BILL_90D.csv",
-               "NZD_BOND_1Y.csv": "NZD_BOND_5Y.csv", "NZD_BOND_2Y.csv": "NZD_BOND_5Y.csv"}
+               "NZD_BOND_1Y.csv": "NZD_BOND_5Y.csv", "NZD_BOND_2Y.csv": "NZD_BOND_5Y.csv",
+               # t655u: la OCR del B2 usa la plausibilidad de la fila hermana del mismo libro (salto 0,5).
+               "NZD_OCR_RBNZ.csv": "NZD_CASH_ON.csv"}
 SIBLING_PREFIX = {"NZD_IIB_": "NZD_IIB_2035.csv", "CHF_SPOT_": "CHF_SPOT_10Y.csv"}
 # Ventana revisable documentada (obs finales que la fuente reescribe por diseño): fetch_chf_snb.py sustituye
 # filas 'rss' por 'curve' (curva mensual) y SARH 'rss' (2 decimales) por 'zirepo' (6 decimales, semanal).
