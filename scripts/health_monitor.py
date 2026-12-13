@@ -233,7 +233,7 @@ def load_freshness_params(root=None):
     return out
 
 
-def source_clock_rule(rule, rules, params):
+def source_clock_rule(rule, rules, params, force=False):
     """For model=none / VERIFIED_SPARSE, use the source table rule of the same family.
 
     The cash column of RBNZ B2 is sparse; the table itself is daily. The overdue
@@ -241,7 +241,7 @@ def source_clock_rule(rule, rules, params):
     """
     rid = (rule.get("rule_id") or "").strip()
     model = ((params or {}).get(rid) or {}).get("model")
-    if model != "none":
+    if model != "none" and not force:
         return rule
     family = (rule.get("family") or "").strip()
     if not family:
@@ -271,6 +271,10 @@ def uses_source_table_clock(rule, params, item=None):
     if model == "none":
         return True
     if item is not None and item.get("state") == "VERIFIED_SPARSE":
+        return True
+    if item is not None and item.get("status") == "UNKNOWN" and item.get("verified_download_utc"):
+        # t657u (OWNER 13-dic-2026): NZ_CASH ya no es model=none (bd_offset), pero un UNKNOWN que trae el ancla
+        # verified_download_utc de la descarga B2 sigue el reloj de la tabla fuente (t360u), no un reloj diario sobre have_max.
         return True
     return False
 
@@ -368,7 +372,10 @@ def mark_unknown_overdue(items, now, rules, passes, cals, outputs=None, params=N
         clock_rule = rule
         pub_day = None
         if uses_source_table_clock(rule, params, item):
-            clock_rule = source_clock_rule(rule, rules, params)
+            clock_rule = source_clock_rule(
+                rule, rules, params,
+                force=bool(item.get("verified_download_utc")),
+            )
             finished = None
             raw_fin = item.get("verified_download_utc")
             if raw_fin:
@@ -413,6 +420,40 @@ def mark_unknown_overdue(items, now, rules, passes, cals, outputs=None, params=N
             if suffix not in why:
                 item["reason"] = (why + " " + suffix).strip()
 
+
+
+CHF_METH_BREAK = "CHF_CURVE_METH_BREAK.json"
+
+
+def chf_meth_break_item(root):
+    """t655u (OWNER 13-dic-2026): CHF_CURVE_METH_BREAK.json son metadatos, no una serie con fecha: fuera de la
+    frescura y con control de esquema. Válido = marked es true y last_snb1a_daily_date ≤ última fecha de los
+    CHF_SPOT_*Y_DAILY.csv (SNB1A). Si no, es una incidencia (ERROR)."""
+    root = Path(root)
+    js = read_json(root / "data" / CHF_METH_BREAK)
+    last_spot = ""
+    for f in sorted((root / "data").glob("CHF_SPOT_*Y_DAILY.csv")):
+        try:
+            lines = [l for l in f.read_text(encoding="utf-8").splitlines()[1:] if l.strip()]
+        except OSError:
+            continue
+        if lines:
+            last_spot = max(last_spot, lines[-1].split(",", 1)[0].strip())
+    brk = str(js.get("last_snb1a_daily_date") or "")
+    problems = []
+    if js.get("marked") is not True:
+        problems.append("marked no es true")
+    if not brk:
+        problems.append("falta last_snb1a_daily_date")
+    elif not last_spot:
+        problems.append("sin CHF_SPOT_*Y_DAILY.csv legibles")
+    elif brk > last_spot:
+        problems.append("last_snb1a_daily_date %s > última fecha CHF_SPOT_* %s" % (brk, last_spot))
+    ok = not problems
+    return {"file": CHF_METH_BREAK, "status": "CURRENT" if ok else "ERROR",
+            "state": "METADATA" if ok else "SCHEMA_INVALID", "have_max": brk or None, "expected_obs": last_spot or None,
+            "flags": ["METADATA"], "publication_frequency": "excluded", "slow_fallback": False,
+            "reason": "Metadatos (fuera de frescura): control de esquema " + ("OK" if ok else "; ".join(problems))}
 
 
 def build(root, now, report=None, require_vps_status=False):
@@ -534,6 +575,8 @@ def build(root, now, report=None, require_vps_status=False):
     # A5 (2026-10-16): el calendario oficial de reuniones (data/manual/cb_meetings.csv) debe tener, para cada uno de
     # los 8 bancos centrales, al menos una decisión futura. Si se agota, es una incidencia (revisión trimestral).
     items.extend(cb_calendar_items(root, now))
+    items[:] = [i for i in items if i.get("file") != CHF_METH_BREAK]  # la fila EXCLUDED/NOT_MONITORED se sustituye por el control de esquema
+    items.append(chf_meth_break_item(root))
     manual = read_json(root / "data/manual/manual_inputs.json")
     for reg in registry:
         if reg.get("manual") != "Y" or not reg.get("manual_expiry_days"):

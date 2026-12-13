@@ -130,6 +130,8 @@ def valued_obs_dates_from_bytes(data, date_key=""):
     out = set()
     for line in data.decode("utf-8", errors="ignore").splitlines():
         parts = line.split(",")
+        if len(parts) > 2 and parts[2].strip() == "PROXY":
+            continue  # t655u: una fila PROXY (feed_proxy) nunca cuenta como observación fresca
         d = _parse_date(parts[0] if parts else "")
         if d and any(p.strip() for p in parts[1:]):
             out.add(d)
@@ -148,6 +150,8 @@ def complete_obs_dates_from_bytes(data, date_key=""):
         if not line or line.lstrip().startswith("#"):
             continue
         parts = line.split(",")
+        if len(parts) > 2 and parts[2].strip() == "PROXY":
+            continue  # t655u: una fila PROXY nunca cuenta como observación fresca
         d = _parse_date(parts[0] if parts else "")
         vals = parts[1:]
         if d and vals and all(p.strip() for p in vals):

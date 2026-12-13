@@ -29,7 +29,7 @@ ACM_TP,bd_offset,,Hora DESCONOCIDA (misma regla),PROVISIONAL,
 FLOORS,bd_offset,,Serie diaria por salida y jurisdicción; hora DESCONOCIDA (misma regla),PROVISIONAL,Cada salida con su calendario (freshness_outputs.csv)
 BIS_POLICY,event,,Evento sin calendario oficial de reuniones: sin observación exigible documentada → UNKNOWN_SCHEDULE,PROVISIONAL,Se muestran fecha y antigüedad
 GOLD_DEMAND,not_monitored,,RETIRADO: histórico anual con estimaciones; prohibido como feed mensual,APROBADO,Conservado fuera del circuito activo en docs/actas/evidence
-NZ_CASH,none,,Serie dispersa (fechas no diarias en los datos) → cadencia no establecida → UNKNOWN_SCHEDULE,PROVISIONAL,Más permisivo que el motor actual: se señala en la comparación para tu decisión
+NZ_CASH,bd_offset,0,"t655u (OWNER 13-dic-2026): página B2 RBNZ, 1 día hábil de desfase oficial + 1 de gracia (pub_offset_bd 2) a las 20:15 WAT",APROBADO,Antes: model none (serie dispersa por filas PROXY).
 ACM_DERIVED,derived,60,Derivado calculado en la pasada FINAL (21:30Z); 60 min tras la hora programada = propuesta operativa,PROVISIONAL,Exigible = mínimo de las fechas de sus entradas del repo en la última FINAL
 RY_NZD,derived,60,= ACM_DERIVED,PROVISIONAL,
 METALS,derived,,Derivado semanal (sábado) del MDP en el VPS a partir de RY_G8_USD.csv y de las fuentes externas: sin hora exigible documentada → comprobación de entradas sin OVERDUE,PROVISIONAL,
@@ -43,6 +43,7 @@ AUD_NOWCAST,derived,60,Derivado calculado en la pasada FINAL tras sus entradas (
 AUD_NOWCAST_META,not_monitored,,Metadatos de AUD_NOWCAST.csv (acta P-8): solo se muestra su fecha,PROVISIONAL,
 CHF_CPI,prev_month_end,5760,BFS publica el IPC en los primeros días hábiles del mes siguiente (1-oct-2026 para septiembre); 4 días de margen,PROVISIONAL,Mensual: observación esperada = último día del mes anterior
 VOTES,not_monitored,,FAMILIAS-00 votos de la suite fuera de vigilancia. El panel 08 no se construye.,APROBADO,
+CHF_METH_BREAK,not_monitored,,t655u (OWNER 13-dic-2026) metadatos de ruptura CHF fuera de la vigilancia de frescura; su control es de esquema,APROBADO,
 CHF_SPOT_SNB1A,bd_offset,60,"Hora oficial SNB (~08:31 Europe/Zurich, PublishingDate); 60 min = propuesta operativa",PROVISIONAL,t334u
 DE10Y_PAR,bd_offset,60,Hora oficial Bundesbank (~12:29 CET); 60 min = propuesta operativa,PROVISIONAL,t334u
 ES10Y_DAILY,bd_offset,60,Hora BdE ~10:15 Europe/Madrid; 60 min = como DE10Y_PAR (t363u),PROVISIONAL,t334u/t363u: pub_local 10:15, g_min 60

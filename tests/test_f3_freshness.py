@@ -89,7 +89,7 @@ class States(unittest.TestCase):
         self.assertEqual(r["age_days"], 8)                           # el hecho se muestra, no se oculta
         self.assertEqual(ev("S01B.json", T("2026-09-22T12:00Z"), ["2026-09-22"])["state"], "NOT_MONITORED")
         self.assertEqual(ev("SOFR.csv", T("2026-09-22T12:00Z"), None)["state"], "NO_OBS_DATE")
-        self.assertEqual(ev("NZD_CASH_ON.csv", T("2026-09-22T12:00Z"), ["2026-09-11"])["state"], "UNKNOWN_SCHEDULE")
+        self.assertEqual(ev("NZD_CASH_ON.csv", T("2026-09-22T12:00Z"), ["2026-09-11"])["state"], "STALE")  # t655u (OWNER 13-dic-2026): NZ_CASH deja de ser model none
 
     def test_facts_axis_is_kept_whatever_the_state(self):
         facts = {"status": "FAIL", "errors": ["HTTP 503"]}
@@ -1027,7 +1027,7 @@ class History(unittest.TestCase):
 
     def test_t22_leniency_versus_current_engine_is_only_the_documented_set(self):
         feeds = {a["feed_id"] for a in self.t22["ampliaciones"]}
-        self.assertEqual(feeds, {"CHF_ACM", "NZD_CASH_ON"})          # ambos documentados en la entrega (a decidir)
+        self.assertEqual(feeds, {"CHF_ACM"})  # t655u (OWNER 13-dic-2026): NZ_CASH deja de ser model none; ya no es ampliación
 
 
 # ── informe: solo escribe sus salidas y no toca el motor oficial ────────────────────────────────────────────────
