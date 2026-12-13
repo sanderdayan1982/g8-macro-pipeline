@@ -82,6 +82,8 @@ License: Bank of England public statistics. Per BoE FAQ "Can I store the data
 
 import csv
 import io
+import json
+import os
 import re
 import sys
 import time
@@ -310,6 +312,53 @@ def _parse_xlsx_bytes(
     return out
 
 
+# t667u (13-dic-2026): hechos de la fuente que explican un hueco legítimo del punto 0.5Y.
+# La BoE NO publica un punto de la curva cuando no hay instrumentos de mercado fiables en ese plazo
+# (https://www.bankofengland.co.uk/statistics/yield-curves, FAQ «Why are the yields not available for all
+# maturities on some trading days?»). Por eso la celda 0.5Y de la hoja "4. spot curve" queda vacía durante
+# semanas o meses (p. ej. 23-jul-2025 → 19-ene-2026) mientras 1Y…10Y siguen saliendo cada día.
+# Aquí solo se LEE esa evidencia de la propia hoja; ningún dato se inventa ni se rellena.
+GAP_TENOR = 0.5
+GAP_FILE = "GBP_BILL_6M.csv"
+GAP_DOC_URL = "https://www.bankofengland.co.uk/statistics/yield-curves"
+GAP_DIR = ("data", "_ingest", "source_gaps")
+_SHEET_FACTS: Dict[str, object] = {}
+
+
+def _sheet_blank_rows(xlsx_bytes: bytes, tenor: float, date_from: datetime, date_to: datetime):
+    """Filas PUBLICADAS por la BoE (fecha + al menos otro plazo con valor) en las que el plazo `tenor` está vacío.
+    Devuelve (fechas_publicadas, fechas_con_plazo_vacío) como listas ISO ordenadas, o lanza ValueError."""
+    wb = openpyxl.load_workbook(io.BytesIO(xlsx_bytes), read_only=True, data_only=True)
+    try:
+        if SPOT_CURVE_SHEET not in wb.sheetnames:
+            raise ValueError(f"Expected sheet '{SPOT_CURVE_SHEET}' not found. Got: {wb.sheetnames}")
+        rows = list(wb[SPOT_CURVE_SHEET].iter_rows(values_only=True))
+    finally:
+        wb.close()
+    header = next((r for r in rows[:8] if r and r[0] == "years:"), None)
+    if header is None:
+        raise ValueError(f"Could not locate 'years:' header row in '{SPOT_CURVE_SHEET}'")
+    cols = _find_year_column_indices(header, list(TENORS.keys()))
+    if tenor not in cols:
+        raise ValueError(f"Tenor {tenor} not found in header")
+    published, blank = [], []
+    for raw in rows:
+        if not raw or not isinstance(raw[0], datetime):
+            continue
+        if raw[0] < date_from or raw[0] > date_to:
+            continue
+
+        def has(col):
+            return col < len(raw) and isinstance(raw[col], (int, float)) and not isinstance(raw[col], bool)
+        if not any(has(c) for t, c in cols.items() if t != tenor):
+            continue                                       # fila sin curva: no es una publicación
+        iso = raw[0].strftime("%Y-%m-%d")
+        published.append(iso)
+        if not has(cols[tenor]):
+            blank.append(iso)
+    return sorted(set(published)), sorted(set(blank))
+
+
 def _fetch_zip(url: str, label: str, cache_bust: bool) -> bytes:
     """Download a ZIP with anti-cache headers. Returns raw bytes."""
     headers = {
@@ -380,6 +429,12 @@ def fetch_gbp_bills(
         for tenor, dvals in partial.items():
             latest_data[tenor].update(dvals)
         latest_ok = True
+        try:                                                # t667u: evidencia del hueco 0.5Y; nunca impide publicar
+            pub, blank = _sheet_blank_rows(nominal_xlsx, GAP_TENOR, date_from, date_to)
+            _SHEET_FACTS.update(published=pub, blank=blank)
+        except Exception as e:                              # noqa: BLE001  (hoja ilegible: sin evidencia, regla normal)
+            _SHEET_FACTS.clear()
+            print(f"  NOTE: no source-gap evidence from latest sheet: {e}", file=sys.stderr)
         lc = sum(len(v) for v in latest_data.values())
         print(f"    Latest parsed: {lc} (tenor,date) points")
     except (requests.RequestException, ValueError, zipfile.BadZipFile) as e:
@@ -425,6 +480,48 @@ def render_csv(rows) -> bytes:
     return f.getvalue().encode("utf-8")
 
 
+def write_source_gap(ctx, rows_by_file: Dict[str, List[Tuple[str, float]]]) -> Optional[dict]:
+    """t667u: deja en data/_ingest/source_gaps/GBP_BILL_6M.json la evidencia de que la BoE publicó la curva
+    sin el punto 0.5Y. La unión de fechas vacías se conserva entre pasadas (el fichero «latest» de la BoE solo
+    trae el mes en curso). Solo la lee health_monitor; no toca ninguna serie ni ningún modelo."""
+    published = _SHEET_FACTS.get("published")
+    if not published:
+        return None
+    path = os.path.join(ctx.root, *GAP_DIR, GAP_FILE.replace(".csv", ".json"))
+    prev = {}
+    try:
+        with open(path, encoding="utf-8") as fh:
+            prev = json.load(fh)
+    except (OSError, ValueError):
+        prev = {}
+    have = {datetime.strptime(d, "%Y%m%d").strftime("%Y-%m-%d") for d, _ in rows_by_file.get(GAP_FILE, [])}
+    first_pub = min(published)
+    horizon = (datetime.now(timezone.utc) - timedelta(days=400)).strftime("%Y-%m-%d")
+    keep = [d for d in prev.get("blank_dates", []) if horizon <= d < first_pub]
+    blank = sorted((set(keep) | set(_SHEET_FACTS.get("blank", []))) - have)
+    doc = {
+        "schema": "G8_SOURCE_GAP/1",
+        "file": GAP_FILE,
+        "tenor_years": GAP_TENOR,
+        "source": "Bank of England, UK Government Liability Curve (nominal), hoja '%s' de %s" % (SPOT_CURVE_SHEET, BOE_LATEST_URL),
+        "doc_url": GAP_DOC_URL,
+        "doc_rule": ("«The start and end points of our estimated curves depend on the shortest and longest market "
+                     "instruments for which reliable prices are available. Therefore, the range of maturities for which "
+                     "yields are available may vary according to the instruments available.»"),
+        "verified_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "sheet_first_date": first_pub,
+        "sheet_last_date": max(published),
+        "blank_dates": blank,
+    }
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, ensure_ascii=False, indent=1, sort_keys=True)
+        fh.write(chr(10))
+    os.replace(tmp, path)
+    return doc
+
+
 def main() -> int:
     global requests, _ctx
     _ctx = _ingest.Ingest('fetch_gbp_bills')
@@ -468,6 +565,15 @@ def main() -> int:
         print(f"        Latest:   {rows[-1][0]} = {rows[-1][1]:.4f}%")
         print(f"        Earliest: {rows[0][0]} = {rows[0][1]:.4f}%")
         successes += 1
+
+    try:
+        gap = write_source_gap(_ctx, {GAP_FILE: results.get(GAP_TENOR, [])})
+    except Exception as exc:                                # noqa: BLE001  la evidencia nunca impide publicar
+        gap = None
+        print(f"NOTE: source-gap evidence not written: {exc}", file=sys.stderr)
+    if gap and gap["blank_dates"]:
+        print(f"[6M] La BoE publicó la curva hasta {gap['sheet_last_date']} SIN el punto 0.5Y en {len(gap['blank_dates'])} "
+              f"fecha(s) (última {gap['blank_dates'][-1]}); no se inventa el valor. Ver {GAP_DOC_URL}")
 
     print()
     print(f"Summary: {successes} OK, {failures} failed (of {len(TENORS)} total)")
