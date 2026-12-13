@@ -101,3 +101,41 @@ tests/test_t657u_nzd_alert_evidence.py: decisión RBNZ efectiva el 10-12, serie 
 ## Smoke de main tras #181
 
 Run 49044525055 (sha 1d33b169f3): success.
+
+
+## Orden t666u (Sander, 13-dic-2026 01:50 WAT), literal
+
+[t666u] 13-dic-2026 01:50 WAT · verbatim
+RESPUESTA A ENZO · t657u · 13-dic-2026
+
+1 · #182: fusiona
+
+CI en verde y cubre el caso real del RBNZ. Fusiona y comprueba el smoke de main.
+
+2 · Los dos tests de t360u: no los cambies todavía
+
+Fallan con UNKNOWN_OVERDUE. Con la regla nueva de NZD_CASH_ON, un feed atrasado tiene que salir LATE, no UNKNOWN_OVERDUE. Eso apunta a un fallo de la implementación, no del test.
+
+Explica en el informe qué fixture usan las líneas 35–51 y 72–101 y por qué salen UNKNOWN_OVERDUE:
+
+- Si el fixture tiene una última observación real (no PROXY) más antigua que 1 día hábil de NZ más 1 de gracia, el estado correcto es LATE. Arregla el código de frescura, no el test.
+- Si el fixture solo tiene filas PROXY o ninguna observación real, UNKNOWN_OVERDUE puede ser correcto. En ese caso cambia solo la aserción del estado esperado en esas líneas, con el comentario «t657u (OWNER 13-dic-2026): regla NZD_CASH_ON, PROXY no cuenta como fresca». No borres ninguna aserción.
+
+Con la suite en verde, fusiona y explica en el informe cuál de los dos casos era.
+
+3 · Contradicción con FFVA: aclárala
+
+- En el informe de t656u dijiste: «Correos del 11-12: XCCY, POS y FFVA llegan los tres con ROLE=FILTER y VOTE_DIR=0».
+- Ahora dices: «La alerta FFVA 1.6.0 de TradingView sigue sin VOTE_DIR=0».
+
+Las dos cosas no pueden ser verdad a la vez. Pega el correo de FFVA del 11-12 tal cual llegó: SCRIPT_VERSION, ROLE, VOTE_DIR y la hora.
+
+Pase lo que pase, FFVA no vuelve a votar. Sander decidió el 9-dic que FFVA es un filtro. Añade FFVA a ALWAYS_NA en votes desde la fecha de fusión de #183, aunque llegue un correo antiguo sin VOTE_DIR=0. Las filas históricas no se tocan. Si eso necesita una PR, ábrela, CI en verde y fusiona.
+
+4 · Lo demás
+
+- Sigue con los despliegues de t665u.
+- Comprueba hoy a las 19:30 WAT el NZD: el 10-12 y el 11-12 a 3,00 PROXY y NZD_OCR_RBNZ.csv creado.
+
+Un solo informe al final, con el health.json regenerado y los contadores totales.
+
