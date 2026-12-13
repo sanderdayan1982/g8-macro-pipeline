@@ -45,6 +45,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from g8common import ingest as _ingest  # noqa: E402  (lote 3: HTTP con reintentos + publicación segura)
 from g8common import policy_decisions as _pd  # noqa: E402  (Acta P-1)
 from g8common import bis_bulk as _bulk  # noqa: E402  (respaldo oficial WS_CBPOL bulk zip)
+from g8common import cb_direct as _cbd  # noqa: E402  (t655u: RBNZ B2 INM.DP1.N por delante del BIS)
+from g8common import notify as _notify  # noqa: E402
+from g8common import schedule as _sc  # noqa: E402
 
 requests = None   # lo asigna main(): sustituto de requests.get basado en g8http
 
@@ -157,6 +160,56 @@ def render_csv(rows) -> bytes:
     return f.getvalue().encode("utf-8")
 
 
+def merge_rbnz(root, rows, today, cals, check_rows=True):
+    """t655u: RBNZ (data/NZD_OCR_RBNZ.csv, publicado por el VPS) > BIS. Controles t628u; si fallan, aviso
+    explícito y se sigue con el BIS (y luego policy_decisions como último recurso). → (rows, estado)."""
+    path = os.path.join(root, "data", _cbd.NZ_RBNZ_FILE)
+    if not os.path.exists(path):
+        print("AVISO: RBNZ %s aún no publicado: sigue BIS + decisiones" % _cbd.NZ_RBNZ_FILE, file=sys.stderr)
+        return rows, "absent"
+    try:
+        rb, state, warns = _cbd.read_rbnz_ocr(open(path, encoding="utf-8").read(), today, cals,
+                                             bis_rows=rows if check_rows else None)
+    except _cbd.DirectError as exc:
+        print("AVISO: %s → no se usa el RBNZ; sigue BIS + decisiones" % exc, file=sys.stderr)
+        return rows, "rejected"
+    for w in warns:
+        print("AVISO: " + w, file=sys.stderr)
+    merged, ahead, fixed, mw = _cbd.merge(rows or [], rb, "NZ")
+    for w in mw:
+        print("AVISO: " + w, file=sys.stderr)
+    print("RBNZ B2 INM.DP1.N (%s): %d obs, último %s; +%d por delante del BIS, %d corregidas"
+          % (state, len(rb), rb[-1][0], ahead, fixed))
+    return merged, state
+
+
+def alert_unreflected(root, official_rows, decisions, today, cals, now_ts=None):
+    """t655u: Telegram si una decisión verificada ya efectiva no aparece en la serie oficial (RBNZ/BIS) tras
+    1 día hábil NZ. Una vez por clave y día (AlertBook con daily_guard). → lista de avisos."""
+    import time
+    late = _cbd.unreflected_decisions(official_rows, decisions, "NZ", today, cals)
+    alerts = {"NZ_OCR_UNREFLECTED:%s" % eff: (
+        "NZD_OCR: decisión verificada %s %.2f%% ya efectiva y la serie oficial (RBNZ/BIS) no la refleja "
+        "tras 1 día hábil NZ (plazo %s). Se publica con policy_decisions como último recurso." % (eff, rate, dl))
+        for eff, rate, dl in late}
+    book = _notify.AlertBook(os.path.join(root, "data", "_ingest", "nzd_ocr_reflect_alert_state.json"), daily_guard=True)
+    now_ts = time.time() if now_ts is None else now_ts
+    plan = book.plan(alerts, now_ts)
+    sent, pending = set(), []
+    for kind, key, text in plan:
+        msg = "<b>G8 · NZD OCR</b>\n" + kind + ": " + text
+        res = _notify.send(msg)
+        if res == "SENT":
+            sent.add(key)
+        elif res != "DRY":
+            pending.append(msg)
+    if os.environ.get("G8_NO_SEND") != "1":
+        book.commit(alerts, sent, now_ts, pending)
+    for t in alerts.values():
+        print("AVISO: " + t, file=sys.stderr)
+    return list(alerts.values())
+
+
 def main() -> int:
     global requests
     _ctx = _ingest.Ingest('fetch_bis_ocr')
@@ -202,6 +255,21 @@ def main() -> int:
         except Exception as exc:
             if rows is None:
                 _ctx.fail('BIS bulk fallback unavailable: %s' % exc)
+
+    cals = _sc.load_calendars(_ctx.root)
+    if rows is None:
+        # t655u: RBNZ también con el BIS caído (sobre el último CSV publicado).
+        base = _pd.read_published(os.path.join(_ctx.root, "data", OUTPUT_PATH.name))
+        # El CSV publicado ya lleva filas de policy_decisions: no sirve de referencia de regresión del RBNZ.
+        merged, rb_state = merge_rbnz(_ctx.root, base, today.date(), cals, check_rows=False)
+        if rb_state in ("fresh", "stale") and merged != base:
+            rows = merged
+    else:
+        rows, rb_state = merge_rbnz(_ctx.root, rows, today.date(), cals)
+        try:
+            alert_unreflected(_ctx.root, rows, decisions, today.date(), cals)
+        except Exception as exc:  # noqa: BLE001 — el aviso nunca tumba la descarga
+            print(f"AVISO: alerta de decisión no reflejada no evaluada: {exc}", file=sys.stderr)
 
     if rows is None:
         # Acta P-1: BIS caído → último CSV publicado + decisiones verificadas. El fallo sigue en rc=1.

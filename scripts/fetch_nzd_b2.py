@@ -124,6 +124,9 @@ SERIES_MAP = {
 # Label discovery disabled: "overnight" also matches the Overnight Deposit Rate (INM.DD1.N),
 # which is the RBNZ floor, not the traded cash rate. Pin by Series Id only.
 OPTIONAL_BY_LABEL = {}
+# t655u (OWNER 13-dic-2026): col 1 del mismo libro B2, «Official Cash Rate (OCR)», fijada por Series Id.
+# Sin descargas nuevas. Opcional: si el RBNZ la quitara, WARN visible y el resto del B2 sigue igual.
+OPTIONAL_BY_ID = {"INM.DP1.N": "NZD_OCR_RBNZ.csv"}
 
 # v1.4: inflation-indexed bonds — discovered by header text (joined rows 1-5 of the column):
 # must mention inflation/indexed AND a 4-digit maturity year (e.g. "Inflation indexed bonds |
@@ -256,6 +259,16 @@ def locate_series_columns(ws) -> dict:
             SERIES_MAP[sid] = fname
             found[sid] = hit
             print(f"[fetch_nzd_b2] optional /{pattern}/ → column {hit} ({' | '.join(headers[hit])[:80]}) → {fname}")
+    for row in ws.iter_rows(min_row=SERIES_ID_ROW, max_row=SERIES_ID_ROW, values_only=False):
+        for cell in row:
+            v = cell.value.strip() if isinstance(cell.value, str) else None
+            if v in OPTIONAL_BY_ID and v not in found:
+                SERIES_MAP[v] = OPTIONAL_BY_ID[v]
+                found[v] = cell.column
+                print(f"[fetch_nzd_b2] t655u: {v} → column {cell.column} → {OPTIONAL_BY_ID[v]}")
+    for sid, fname in OPTIONAL_BY_ID.items():
+        if sid not in found:
+            print(f"[fetch_nzd_b2] WARN optional Series Id {sid} not found — {fname} not written")
     # v1.4: inflation-indexed bonds by header text (one file per maturity year)
     n_iib = 0
     for col, labels in sorted(headers.items()):

@@ -117,6 +117,9 @@ jobs:
         run: python scripts/tools/g8step.py --name bis_ocr --cap 240 -- python scripts/fetch_bis_ocr.py
         continue-on-error: true
         id: ocr
+        env:  # t655u: aviso Telegram si una decisión verificada no se refleja en la serie oficial
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
       - name: Fetch BoE Bank Rate via BIS (GBP policy)
         timeout-minutes: 6
