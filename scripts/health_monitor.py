@@ -571,7 +571,10 @@ def build(root, now, report=None, require_vps_status=False):
             "status": "DEGRADED" if issues else "UNVERIFIED" if unknown else "CURRENT",
             "slow_fallbacks": [x["file"] for x in items if x.get("slow_fallback")],
             "source_priority": "daily > weekly > monthly as last resort; quarterly and slower prohibited",
-            "needs_repair": bool(issues), "issues": issues, "unknown_count": len(unknown), "feeds": items,
+            "needs_repair": bool(issues), "issues": issues, "unknown_count": len(unknown),
+            "source_gaps": [{k: x.get(k) for k in ("file", "state", "have_max", "gap_since", "evidence_source", "reason")}
+                            for x in items if x.get("state") in ("SOURCE_RANGE_GAP", "INPUT_SOURCE_GAP")],
+            "feeds": items,
             "note": "Fechas de observación y calendario de cada fuente. UNKNOWN no significa fresco. EST no es dato oficial."}
 
 
