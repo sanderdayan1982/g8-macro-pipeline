@@ -195,6 +195,10 @@ ALWAYS_NA = {
     "RISK_G8", "XCCY_G8", "XCCY_OIS_SHADOW", "CURVA_G8", "RTF10_G8",
     "TOT_G8", "EQF_G8", "POS_G8", "PSI_G8",
 }
+# t666u (OWNER 13-dic-2026): FFVA es un filtro (Sander, 9-dic). Desde la fecha de fusión de #183 (13-dic-2026)
+# su voto es siempre NA, aunque llegue un correo antiguo sin ROLE=FILTER / VOTE_DIR=0. Se decide por la sesión
+# (fecha de cierre) de la fila: las filas de sesiones anteriores no cambian (append-only, nunca se reescriben).
+FFVA_FILTER_FROM = date(2026, 12, 13)
 HAS_STATUS = {
     "XCCY_G8", "PSI_G8", "CURVA_G8", "RTF10_G8", "POL_G8",
     "IYDT_2Y", "IYDT_10Y", "FFVA_G8", "TOT_G8", "EQF_G8", "POS_G8",
@@ -940,7 +944,20 @@ def _is_filter_mail(kv):
     return str((kv or {}).get("VOTE_DIR", "")).strip() in ("0", "+0", "-0", "0.0")
 
 
-def _vote(name, ccy, kv, estado, status, bar_stale):
+def _ffva_is_filter_session(session):
+    if session is None:
+        return False
+    if isinstance(session, str):
+        try:
+            session = date.fromisoformat(session[:10])
+        except ValueError:
+            return False
+    if isinstance(session, datetime):
+        session = session.date()
+    return session >= FFVA_FILTER_FROM
+
+
+def _vote(name, ccy, kv, estado, status, bar_stale, session=None):
     """→ (voto, stale). NA is never rewritten to 0.
 
     FRESH_PROXY is fresh for the stale flag only. IYDT_2Y, IYDT_10Y, FFVA_G8
@@ -953,6 +970,9 @@ def _vote(name, ccy, kv, estado, status, bar_stale):
         # t656u (OWNER 13-dic-2026): regla genérica. Un módulo cuyo correo trae VOTE_DIR=0 es un filtro de
         # tamaño: se trata como ALWAYS_NA (no suma ni resta). Sus tamaños van a data/filters_size.csv.
         # Append-only: las filas ya publicadas no se reescriben.
+        return "NA", stale
+    if name == "FFVA_G8" and _ffva_is_filter_session(session):
+        # t666u (OWNER 13-dic-2026): FFVA es filtro. ALWAYS_NA desde 13-dic-2026 aunque el correo no traiga VOTE_DIR=0.
         return "NA", stale
     if name == "CRD_G8":
         # Shadow: el voto es 0 y no se cancela. Orden t235u.
@@ -1394,7 +1414,7 @@ def rows_from_messages(messages, session, write_missing, first_rtf10_v4_session=
                     status = ""
             else:
                 status = None
-            voto, stale = _vote(name, ccy, merged, estado, status, bar_stale)
+            voto, stale = _vote(name, ccy, merged, estado, status, bar_stale, session)
             # t358u: classify CONFIG_KEY. FIXED only for v1.6.0/a3 + vol~63/1/4
             # without [PROV], in all 8 currencies. Result is not stored on the
             # row (schema unchanged). VPART is not read and does not vote.

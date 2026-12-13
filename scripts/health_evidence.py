@@ -101,6 +101,8 @@ def refine(root, now, item, policy):
         item.update(status='EXCLUDED', state='DIAGNOSTIC', publication_frequency='diagnostic',
                     reason='Diagnóstico de calibración; no es una serie de mercado ni prueba de frescura. No se le atribuye una fecha de observación.')
         return
+    if name in ('GBP_BILL_6M.csv', 'ACM_G8_GBP.csv'):
+        HD.boe_short_end_gap(root, now, item, read_json)
     if name == 'NZD_CASH_ON.csv':
         HD.cash(root, now, item, read_json)
         return

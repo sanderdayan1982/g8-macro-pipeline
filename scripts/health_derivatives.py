@@ -179,3 +179,88 @@ def metals(root, now, item, read_json):
                     reason='Salida semanal ligada por huellas a sus entradas originales verificadas; fechas previas al arrastre. Frescura operativa, no validación de señal o rentabilidad.'+(' Driver mensual activo: último recurso.' if slow else ''))
     except (KeyError,ValueError,TypeError,OSError) as exc:
         item.update(status='ERROR',reason='Evidencia de metales inválida: '+str(exc))
+
+
+# ── t667u · hueco legítimo del punto 0.5Y de la curva nominal de la BoE ─────────────────────────────────────────
+BOE_GAP_EVIDENCE = 'data/_ingest/source_gaps/GBP_BILL_6M.json'
+BOE_GAP_MAX_AGE = timedelta(days=5)     # la evidencia la renueva cada pasada de fetch_gbp_bills (diaria)
+
+
+def _boe_gap(root, now, read_json):
+    """Evidencia (escrita por fetch_gbp_bills desde la propia hoja de la BoE) de que la BoE publicó la curva SIN el
+    punto 0.5Y. Devuelve (last_real, días_hábiles_sin_punto, evidencia) o None si no hay evidencia válida y reciente
+    o si la BoE publicó algún día con valor que no tenemos (eso es un fallo de ingesta y sigue siendo LATE)."""
+    ev = read_json(root / BOE_GAP_EVIDENCE)
+    try:
+        if ev.get('schema') != 'G8_SOURCE_GAP/1' or ev.get('file') != 'GBP_BILL_6M.csv':
+            return None
+        if not str(ev.get('doc_url', '')).startswith('https://'):
+            return None
+        verified = timestamp(ev['verified_utc'])
+        if verified > now or now - verified > BOE_GAP_MAX_AGE:
+            return None
+        sheet_last = _parse_date(ev['sheet_last_date'])
+        blank = {_parse_date(x) for x in ev['blank_dates']}
+        dates = obs_dates_from_bytes((root / 'data/GBP_BILL_6M.csv').read_bytes())
+        if not sheet_last or None in blank or not dates:
+            return None
+        last_real = max(dates)
+        cals = SC.load_calendars(str(root))
+        days, d = [], last_real
+        while True:
+            d += timedelta(days=1)
+            if d > sheet_last:
+                break
+            if SC.is_bd(cals, 'GB', d):
+                days.append(d)
+        if not days or any(x not in blank for x in days):
+            return None
+        return last_real, days, ev
+    except (KeyError, ValueError, TypeError, AttributeError, OSError):
+        return None
+
+
+def boe_short_end_gap(root, now, item, read_json):
+    """GBP_BILL_6M y su derivada ACM_G8_GBP. La BoE no publica un punto cuando no hay instrumentos fiables en ese
+    plazo (FAQ oficial de https://www.bankofengland.co.uk/statistics/yield-curves), y el 0.5Y queda vacío durante
+    semanas o meses mientras 1Y…10Y siguen saliendo. Mientras la hoja de la BoE traiga TODAS las fechas exigibles
+    con el 0.5Y vacío, no hay observación exigible que falte: el estado deja de ser un atraso y pasa a
+    SOURCE_RANGE_GAP, que NO es dato nuevo (el último dato oficial se conserva sin tocar y nunca se imputa).
+    Cualquier otro caso (fecha con valor en la hoja que no tenemos, evidencia ausente o vieja) sigue siendo LATE."""
+    if item.get('status') != 'LATE':
+        return
+    gap = _boe_gap(root, now, read_json)
+    if gap is None:
+        return
+    last_real, days, ev = gap
+    have = _parse_date(str(item.get('have_max') or ''))
+    expected = _parse_date(str(item.get('expected_obs') or ''))
+    if have is None or expected is None:
+        return
+    flags = [f for f in (item.get('flags') or []) if f != 'CAUSA_CONSULTADA_SIN_NOVEDAD']
+    since = days[0].isoformat()
+    if item['file'] == 'GBP_BILL_6M.csv':
+        if have != last_real or expected > days[-1]:
+            return
+        item.update(status='CURRENT', state='SOURCE_RANGE_GAP', flags=flags + ['BOE_0_5Y_NOT_PUBLISHED'],
+                    reason=('La BoE publica su curva hasta %s sin el punto 0.5Y desde %s (%d días hábiles): no falta ninguna observación '
+                            'exigible. NO es dato nuevo: último dato oficial %s, sin imputar. Regla oficial: %s'
+                            % (days[-1].isoformat(), since, len(days), last_real.isoformat(), ev['doc_url'])))
+    elif item['file'] == 'ACM_G8_GBP.csv':
+        if have != last_real or expected != last_real:
+            return
+        acm = [(l.split(',')[0], l.rstrip().split(',')[-1]) for l in (root / 'data/ACM_G8_GBP.csv').read_text().splitlines()[1:] if l.strip()]
+        after = [q for d, q in acm if _parse_date(d) and _parse_date(d) > last_real]
+        others = [max(obs_dates_from_bytes((root / ('data/GBP_BILL_%s.csv' % t)).read_bytes()) or {last_real}) for t in ('1Y', '2Y', '5Y', '10Y')]
+        acm_max = max(_parse_date(d) for d, _ in acm)
+        if not after or any('FFILL' not in q for q in after) or acm_max < min(others):
+            return      # la salida diaria no cubre lo que sus otras entradas permiten, o no está marcada: sigue LATE
+        item.update(status='CURRENT', state='INPUT_SOURCE_GAP', flags=flags + ['BOE_0_5Y_NOT_PUBLISHED'],
+                    reason=('Hereda el hueco de GBP_BILL_6M (la BoE no publica el 0.5Y desde %s): última salida con las 5 entradas = %s; '
+                            'las %d filas posteriores del CSV salen marcadas FFILL. NO es dato nuevo completo. Regla oficial: %s'
+                            % (since, last_real.isoformat(), len(after), ev['doc_url'])))
+    else:
+        return
+    item.update(evidence_source=ev['doc_url'], gap_since=since, last_official_obs=last_real.isoformat(),
+                evidence_verified_utc=ev['verified_utc'])
+
