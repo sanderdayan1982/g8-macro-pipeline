@@ -25,9 +25,12 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 35  # t669u: History (replay de git) corre ahora en CI
     steps:
       - uses: actions/checkout@v4
+        with:
+          # t669u (OWNER 13-dic-2026): historial completo para que test_f3_freshness.History (ref ed9ed64) corra siempre en CI
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:

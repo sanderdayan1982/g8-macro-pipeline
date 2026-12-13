@@ -283,3 +283,40 @@ Llegó una FFVA 1.6.0 en 6A1!, así que hay gráficos con alertas viejas. Dale a
 ### Ejecución punto 1 (t667u)
 
 - tests/test_f3_freshness.py:92: estado esperado "UNKNOWN_SCHEDULE" → "STALE", comentario «t655u (OWNER 13-dic-2026): NZ_CASH deja de ser model none». Ningún otro test tocado.
+
+
+## Orden t669u (literal)
+
+[t669u] 13-dic-2026 11:28 WAT · verbatim
+
+RESPUESTA A ENZO · t667u · 13-dic-2026
+
+1 · test_f3_freshness.py:1030: sí
+
+Es la misma consecuencia que ya aprobé en la línea 92.
+
+- Cambia solo esa aserción a {"CHF_ACM"}, con el comentario «t655u (OWNER 13-dic-2026): NZ_CASH deja de ser model none; ya no es ampliación».
+- Pasa la suite completa en local, con el historial completo, porque en CI ese test se salta. Después push, CI, merge de #185 y regenera el health.json.
+- Arregla también lo de CI: un test que solo corre en local no protege nada. Haz que el checkout de CI tenga el historial que ese test necesita (fetch-depth: 0 o el mínimo necesario), para que se ejecute siempre.
+
+2 · GBP_BILL_6M y ACM_G8_GBP: «CURRENT por hueco de la fuente» no vale así
+
+Una serie cuyo último dato es del 4-dic no está fresca. Marcarla CURRENT esconde el problema, y la regla de Sander es que no haya feeds atrasados.
+
+En el informe necesito:
+
+- El enlace a la página oficial del BoE que demuestre el hueco. Por ejemplo, una página que diga que no publica el 0.5Y desde el 7-dic o que la serie está suspendida.
+- Si el BoE ha dejado de publicar ese plazo: una fuente sustituta, diaria o semanal y gratuita, del rendimiento a 6 meses del Reino Unido (letras del Tesoro, DMO, SONIA a plazo o la más cercana). Propón cuál y cómo entra.
+- Mientras tanto, estado honesto: que salga como SOURCE_GAP (o equivalente), visible en el dashboard y en el health.json, no como CURRENT. Los bots tienen que ver que ese dato es del 4-dic.
+
+3 · Cosas que faltan en el informe
+
+- La lista de alertas de FFVA y POS que dices que está hecha. Pégala. Sander ya lo comprobó en sus correos: hay una FFVA v1.6.0 en 6A1! que se va a borrar.
+- Qué significa UNVERIFIED en el health.json de las 09:34:26, y por qué no está en CURRENT o DEGRADED.
+
+Informe final único con #185 fusionada y los contadores totales.
+
+### Ejecución t669u punto 1
+
+- tests/test_f3_freshness.py:1030: {"CHF_ACM", "NZD_CASH_ON"} → {"CHF_ACM"}, comentario «t655u (OWNER 13-dic-2026): NZ_CASH deja de ser model none; ya no es ampliación». Ningún otro test tocado.
+- .github/workflows/validate.yml: checkout con fetch-depth: 0 (History necesita ed9ed64) y timeout del job 18 → 35 min.

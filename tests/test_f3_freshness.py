@@ -1027,7 +1027,7 @@ class History(unittest.TestCase):
 
     def test_t22_leniency_versus_current_engine_is_only_the_documented_set(self):
         feeds = {a["feed_id"] for a in self.t22["ampliaciones"]}
-        self.assertEqual(feeds, {"CHF_ACM", "NZD_CASH_ON"})          # ambos documentados en la entrega (a decidir)
+        self.assertEqual(feeds, {"CHF_ACM"})  # t655u (OWNER 13-dic-2026): NZ_CASH deja de ser model none; ya no es ampliación
 
 
 # ── informe: solo escribe sus salidas y no toca el motor oficial ────────────────────────────────────────────────
