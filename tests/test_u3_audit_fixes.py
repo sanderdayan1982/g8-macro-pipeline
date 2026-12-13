@@ -46,13 +46,14 @@ class AuditFixesTest(unittest.TestCase):
             "sources/nowcast_aud.json",
         ]
         expected_metals_ast = {
-            "asof_weekly": "710c0541c78e4157480bebdcd5bdb2ffbaff899c30d7cd12d91dbf2ce5f7ee0e",
+            # t647u (OWNER 13-dic-2026): asof_weekly con publication_cutoff (también build_panel_xau / build_panel_xag, solo sus llamadas)
+            "asof_weekly": "cc5c48a0980857d0789a995b241eb544c6ca8e75e3468fc9078f39fc8b038035",
             "load_slope": "684844895cc4be3ae286437e888d6a1f8d1b01e5644aafb3ddf2d1dd5482b1d6",
             "forward_returns": "8befbd22911e00b29c1d954d8c7e07531b31701fa8362d41b3a90ee29b1d7ea8",
             "evaluate_delta": "2157aae522bd200d83e2242ec3716f0fea0702d701d3000221cbefe897ad47ed",
             "calibrate_delta": "f32662c7168d26e05b9c7b3d4fa8f4a861f0938703fa862856b9359d850892ee",
-            "build_panel_xau": "830932632b9ab6073e69d640cbb97ab77233e5533508ee607671e308c5329de4",
-            "build_panel_xag": "e9efa74214b7bb87aebe8710e657bfb840fd7bbd5513e20319d55f767dbc6ef6",
+            "build_panel_xau": "0bc2bb87c2e133ac42d3f29a052137992d959fde8b44e741bb2291f67c77d776",
+            "build_panel_xag": "960d6310ac548043cef4ec49405bf501d309e8658e71a7567624fe270fb54224",
             # t645u (OWNER 12-dic-2026): cot_activation retirada (sin multiplicador COT) y build_metal con
             # signal = z × risk_w y el gate de cointegración Engle-Granger en QUALITY.
             "build_metal": "6182a4f693f76ec2c94223f6240f96556db36c34a0987802978280f9b12c0848",

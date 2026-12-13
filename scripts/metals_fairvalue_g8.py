@@ -345,10 +345,13 @@ def cot_tuesdays(start, end):
     return pd.date_range(start=start, end=end, freq="W-TUE")
 
 
-def asof_weekly(daily, tuesdays):
+def asof_weekly(daily, tuesdays, pub=None):
     """Remuestrea una serie/df diario a los martes COT vía merge_asof backward:
     para cada martes toma la ÚLTIMA observación disponible <= ese martes. Evita
     look-ahead (nunca usa datos futuros) y maneja festivos (usa el dato previo).
+    t647u: con pub=<clave de metals_coint.PUBLICATION> el corte de cada martes es
+    metals_coint.publication_cutoff (último dato ya PUBLICADO ese martes), la misma regla
+    que el gate de cointegración. El índice del resultado sigue siendo el martes.
     """
     if daily is None:
         return None
@@ -362,6 +365,12 @@ def asof_weekly(daily, tuesdays):
         valcols = [c for c in right.columns if c != "DATE"]
     left["DATE"] = pd.to_datetime(left["DATE"]).astype("datetime64[ns]")
     right["DATE"] = pd.to_datetime(right["DATE"]).astype("datetime64[ns]")
+    if pub is not None:  # t647u: corte por fecha de publicación (metals_coint)
+        tues = left["DATE"].copy()
+        left["DATE"] = pd.DatetimeIndex([MC.publication_cutoff(t, MC.PUBLICATION[pub]) for t in tues]).astype("datetime64[ns]")
+        merged = pd.merge_asof(left, right.sort_values("DATE"), on="DATE", direction="backward")
+        merged["DATE"] = tues.to_numpy()
+        return merged.set_index("DATE")[valcols]
     merged = pd.merge_asof(left, right.sort_values("DATE"), on="DATE", direction="backward")
     return merged.set_index("DATE")[valcols]
 
@@ -632,12 +641,12 @@ def build_panel_xau(tuesdays, log):
     real  = load_real10()               # driver estructural: real10 + quiebre
     official = load_official_demand()   # driver estructural: demanda oficial (opcional)
 
-    P  = asof_weekly(price.rename("PX"), tuesdays)
-    BE = asof_weekly(be.rename("BE"), tuesdays)
-    SL = asof_weekly(slope.rename("SL"), tuesdays)
-    NF = asof_weekly(nfa.rename("NFA"), tuesdays)
-    DX = asof_weekly(dxy.rename("DXY"), tuesdays)
-    RL = asof_weekly(real.rename("REAL"), tuesdays)
+    P  = asof_weekly(price.rename("PX"), tuesdays, pub="LOGPX")
+    BE = asof_weekly(be.rename("BE"), tuesdays, pub="BE")
+    SL = asof_weekly(slope.rename("SL"), tuesdays, pub="SL")
+    NF = asof_weekly(nfa.rename("NFA"), tuesdays, pub="LOGNFA")
+    DX = asof_weekly(dxy.rename("DXY"), tuesdays, pub="DXY")
+    RL = asof_weekly(real.rename("REAL"), tuesdays, pub="REAL")
     # baseline requiere PX/BE/SL/NFA/DXY/REAL; official es opcional (se une después)
     panel = pd.concat([P, BE, SL, NF, DX, RL], axis=1, sort=True).dropna(
         subset=["PX", "BE", "SL", "NFA", "DXY", "REAL"])
@@ -681,14 +690,14 @@ def build_panel_xag(tuesdays, log):
     real = load_real10()                 # plata también responde a tipos reales
     dxy  = fetch_fred(FRED_DXY)           # y al dólar
 
-    P  = asof_weekly(price.rename("PX"), tuesdays)
-    AU = asof_weekly(xau.rename("XAU"), tuesdays)
-    RL = asof_weekly(real.rename("REAL"), tuesdays)
-    DX = asof_weekly(dxy.rename("DXY"), tuesdays)
+    P  = asof_weekly(price.rename("PX"), tuesdays, pub="LOGPX")
+    AU = asof_weekly(xau.rename("XAU"), tuesdays, pub="LOGXAU")
+    RL = asof_weekly(real.rename("REAL"), tuesdays, pub="REAL")
+    DX = asof_weekly(dxy.rename("DXY"), tuesdays, pub="DXY")
     cols = [P, AU, RL, DX]
     has_copper = copper is not None
     if has_copper:
-        HG = asof_weekly(copper.rename("HG"), tuesdays)
+        HG = asof_weekly(copper.rename("HG"), tuesdays, pub="HG_ORTH")
         cols.append(HG)
         log.append(f"cobre LOCAL: {os.path.basename(csrc)} → canal industrial activo")
     else:
