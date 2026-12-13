@@ -15,3 +15,11 @@ Fresco 628 de 659 feeds; rojo 31 (30 ❌ y 1 🙋). Contadores: 4, todos dentro 
 
 ## Límites
 Solo documentación: no cambia cálculos, señales, votos, umbrales ni datos. Sin secretos, IP, host ni rutas del VPS.
+
+## t687u (13-dic-2026 13:36 WAT) · aplicado
+- Texto literal añadido como anexo a las instrucciones de mantenimiento (prevalece sobre lo anterior).
+- Reporte: nunca preguntas técnicas; el texto del Telegram se genera sin signos de pregunta (autotest).
+- Escalera de decisión: fuente oficial (URL en el acta) → opción prudente («sin dato» visible con fecha, ningún blanco o «-» a 0, sin tocar señales, votos, umbrales ni fórmulas) → hecho, en acta y en 🔧 como «decidido por defecto: …».
+- Metodología: nunca en 🙋; una línea por propuesta en la lista «Propuestas de metodología», que solo sale en el resumen del viernes 13:00.
+- 🙋 solo para la contraseña o el código del móvil de Sander, su clave de administrador del VPS o un pago, en una línea para un trader. Único 🙋 vigente: ejecutar el procedimiento del VPS con su clave g8_admin. Token, LGFA NZD, «Loans» del BoJ y GBP 6M ya no van en 🙋 (t684u–t686u). Seguridad que no se pueda arreglar va en ❌ con su respaldo.
+- pasada_g8.py rechaza por código cualquier 🙋 de otro tipo (13/13 PASS en el autotest con fixture fija).
