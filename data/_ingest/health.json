@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-13T08:34:26.143638Z",
+ "generated_utc": "2026-12-13T11:01:41.762304Z",
  "status": "UNVERIFIED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -21,7 +21,7 @@
  "source_priority": "daily > weekly > monthly as last resort; quarterly and slower prohibited",
  "needs_repair": false,
  "issues": [],
- "unknown_count": 2,
+ "unknown_count": 1,
  "source_gaps": [
   {
    "file": "GBP_BILL_6M.csv",
@@ -790,7 +790,7 @@
   },
   {
    "file": "NZD_BILL_30D.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
    "calendar": "NZ",
@@ -804,7 +804,7 @@
   },
   {
    "file": "NZD_BILL_60D.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
    "calendar": "NZ",
@@ -818,7 +818,7 @@
   },
   {
    "file": "NZD_BILL_90D.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
    "calendar": "NZ",
@@ -833,7 +833,7 @@
   },
   {
    "file": "NZD_BOND_1Y.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
    "calendar": "NZ",
@@ -847,7 +847,7 @@
   },
   {
    "file": "NZD_BOND_2Y.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
    "calendar": "NZ",
@@ -861,7 +861,7 @@
   },
   {
    "file": "NZD_BOND_5Y.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
    "calendar": "NZ",
@@ -876,7 +876,7 @@
   },
   {
    "file": "NZD_BOND_10Y.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
    "calendar": "NZ",
@@ -891,7 +891,7 @@
   },
   {
    "file": "NZD_IIB_2030.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
    "calendar": "NZ",
@@ -905,7 +905,7 @@
   },
   {
    "file": "NZD_IIB_2035.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
    "calendar": "NZ",
@@ -920,7 +920,7 @@
   },
   {
    "file": "NZD_IIB_2040.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
    "calendar": "NZ",
@@ -934,7 +934,7 @@
   },
   {
    "file": "NZD_IIB_2050.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
    "calendar": "NZ",
@@ -948,9 +948,9 @@
   },
   {
    "file": "NZD_CASH_ON.csv",
-   "state": "UNKNOWN_SCHEDULE",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-11",
-   "expected_obs": null,
+   "expected_obs": "2026-12-09",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
    "reason": "Falta comprobar la última publicación B2 o su recepción íntegra. Una observación cash dispersa no se rellena.",
@@ -1289,7 +1289,7 @@
   },
   {
    "file": "ACM_G8_NZD.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "",
@@ -1324,7 +1324,7 @@
   },
   {
    "file": "RY_G8_NZD.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-09",
    "calendar": "NZ",
@@ -1750,17 +1750,18 @@
   {
    "file": "OPTIONS_SURFACE.json",
    "state": "NOT_MONITORED",
-   "have_max": null,
+   "have_max": "2026-12-10",
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
-   "reason": "Sin observación legible para un feed del registro",
+   "reason": "Dentro del presupuesto; calendario exacto de publicación sin validar",
    "cause": null,
    "flags": [],
    "status": "EXCLUDED",
+   "age_business_days": 1,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Inconsistencia en opciones: 'latest_session'"
+   "note": "Inconsistencia en opciones: Incomplete canonical session"
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -2313,20 +2314,6 @@
    "slow_fallback": true
   },
   {
-   "file": "CHF_CURVE_METH_BREAK.json",
-   "state": "NO_OBS_DATE",
-   "have_max": null,
-   "expected_obs": null,
-   "calendar": "CH",
-   "basis": "PROVISIONAL",
-   "reason": "sin fecha de observación legible",
-   "cause": null,
-   "flags": [],
-   "status": "UNKNOWN",
-   "publication_frequency": "daily",
-   "slow_fallback": false
-  },
-  {
    "file": "DE_10Y_PAR_DAILY.csv",
    "state": "NO_PUBLICATION",
    "have_max": "2026-12-11",
@@ -2395,7 +2382,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-13T08:21:04Z",
+   "have_max": "2026-12-13T11:01:40Z",
    "flags": []
   },
   {
@@ -2484,6 +2471,19 @@
    "expected_obs": "2027-02-10",
    "publication_frequency": "event",
    "reason": "Próxima decisión oficial 2027-02-10; última fecha publicada 2028-02-09"
+  },
+  {
+   "file": "CHF_CURVE_METH_BREAK.json",
+   "status": "CURRENT",
+   "state": "METADATA",
+   "have_max": "2026-12-10",
+   "expected_obs": "2026-12-10",
+   "flags": [
+    "METADATA"
+   ],
+   "publication_frequency": "excluded",
+   "slow_fallback": false,
+   "reason": "Metadatos (fuera de frescura): control de esquema OK"
   },
   {
    "file": "manual/CHF_BE_MANUAL",
