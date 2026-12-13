@@ -126,7 +126,12 @@ SERIES_MAP = {
 OPTIONAL_BY_LABEL = {}
 # t655u (OWNER 13-dic-2026): col 1 del mismo libro B2, «Official Cash Rate (OCR)», fijada por Series Id.
 # Sin descargas nuevas. Opcional: si el RBNZ la quitara, WARN visible y el resto del B2 sigue igual.
-OPTIONAL_BY_ID = {"INM.DP1.N": "NZD_OCR_RBNZ.csv"}
+OPTIONAL_BY_ID = {"INM.DP1.N": "NZD_OCR_RBNZ.csv",
+                  # t694u (13-dic-2026): mismo libro B2, fijadas por Series Id, sin descargas nuevas. mesa-macro-fx las leía del B2
+                  # directo (403 desde el runner): corredor de la OCR (ODR = suelo, ORRF = techo) y swaps 1/2/10 años y 2-10 (pb).
+                  "INM.DD1.N": "NZD_ODR_RBNZ.csv", "INM.DD2.N": "NZD_ORRF_RBNZ.csv",
+                  "INM.DS01.NZZC": "NZD_SWAP_1Y.csv", "INM.DS02.NZZC": "NZD_SWAP_2Y.csv", "INM.DS10.NZZC": "NZD_SWAP_10Y.csv",
+                  "INM.DS61.NZZC": "NZD_SWAP_2_10_BPS.csv"}
 
 # v1.4: inflation-indexed bonds — discovered by header text (joined rows 1-5 of the column):
 # must mention inflation/indexed AND a 4-digit maturity year (e.g. "Inflation indexed bonds |
