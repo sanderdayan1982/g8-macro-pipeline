@@ -71,7 +71,7 @@ class Base(unittest.TestCase):
 class SixMonthGap(Base):
     def test_gap_published_by_boe_is_not_late(self):
         it = self.run_refine(self.item6())
-        self.assertEqual((it["status"], it["state"]), ("CURRENT", "SOURCE_RANGE_GAP"))
+        self.assertEqual((it["status"], it["state"]), ("SOURCE_GAP", "SOURCE_RANGE_GAP"))  # t676u (OWNER 13-dic-2026): hueco de fuente BoE = incidencia visible, no CURRENT
         self.assertIn("BOE_0_5Y_NOT_PUBLISHED", it["flags"])
         self.assertEqual(it["have_max"], "2026-12-04")           # el último dato oficial no se toca
         self.assertEqual(it["last_official_obs"], "2026-12-04")
@@ -111,7 +111,7 @@ class SixMonthGap(Base):
 class AcmInheritsTheGap(Base):
     def test_acm_with_ffill_tail_inherits(self):
         it = self.run_refine(self.itemacm())
-        self.assertEqual((it["status"], it["state"]), ("CURRENT", "INPUT_SOURCE_GAP"))
+        self.assertEqual((it["status"], it["state"]), ("SOURCE_GAP", "INPUT_SOURCE_GAP"))  # t676u (OWNER 13-dic-2026): hueco de fuente BoE = incidencia visible, no CURRENT
         self.assertEqual(it["have_max"], "2026-12-04")
         self.assertIn("FFILL", it["reason"])
 

@@ -208,7 +208,7 @@ def is_counted_issue(item):
         item.get("publication_frequency") == "excluded" and item.get("state") == "NOT_MONITORED"
     ):
         return False
-    return status in ("LATE", "ERROR", "MISSING")
+    return status in ("LATE", "ERROR", "MISSING", "SOURCE_GAP")   # t676u: hueco de fuente = incidencia visible
 
 
 def load_freshness_outputs(root):
@@ -621,6 +621,23 @@ def build(root, now, report=None, require_vps_status=False):
             "note": "Fechas de observación y calendario de cada fuente. UNKNOWN no significa fresco. EST no es dato oficial."}
 
 
+def alert_texts(issues):
+    """Textos de aviso por incidencia → (alerts, no_remind). t676u: el hueco de fuente (SOURCE_GAP) se avisa UNA vez al
+    abrirse (NEW) y UNA vez al cerrarse (RESOLVED, cuando la clave desaparece de issues). Su texto solo lleva datos que
+    no cambian mientras dure el hueco (último dato y desde cuándo), nunca el «esperado», que avanza cada día y
+    reabriría el aviso; y va en no_remind, así que tampoco hay recordatorio diario. Estado «ya avisado»:
+    data/_ingest/health_alert_state.json (AlertBook), que publica el vigilante del VPS tras cada pasada."""
+    alerts, no_remind = {}, set()
+    for x in issues:
+        if x.get("status") == "SOURCE_GAP":
+            alerts[x["file"]] = "%s: SOURCE_GAP · último dato oficial %s · la fuente no publica el punto desde %s" % (
+                x["file"], x.get("have_max"), x.get("gap_since"))
+            no_remind.add(x["file"])
+        else:
+            alerts[x["file"]] = "%s: %s · dato %s · esperado %s" % (x["file"], x["status"], x.get("have_max"), x.get("expected_obs"))
+    return alerts, no_remind
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="data/_ingest/health.json")
@@ -635,8 +652,8 @@ def main(argv=None):
     series.write_atomic(str(ROOT / args.out), (json.dumps(report, ensure_ascii=False, indent=1) + "\n").encode())
     if args.notify:
         book = notify.AlertBook(str(ROOT / "data/_ingest/health_alert_state.json"))
-        alerts = {x["file"]: "%s: %s · dato %s · esperado %s" % (x["file"], x["status"], x.get("have_max"), x.get("expected_obs")) for x in report["issues"]}
-        plan = book.plan(alerts, now.timestamp())
+        alerts, no_remind = alert_texts(report["issues"])
+        plan = book.plan(alerts, now.timestamp(), no_remind=no_remind)
         # Si queda registrada una alerta anterior del control, la espera no es una recuperación.
         if any(x["file"] == CHF_CONTROL and x["status"] == "PENDING" for x in report["feeds"]):
             plan = [entry for entry in plan if entry[1] != CHF_CONTROL]
