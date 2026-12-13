@@ -1,7 +1,7 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-13T01:08:08.181131Z",
- "status": "DEGRADED",
+ "generated_utc": "2026-12-13T08:21:04.549625Z",
+ "status": "UNVERIFIED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
   "CHF_SPOT_2Y.csv",
@@ -19,44 +19,27 @@
   "CHF_CURVE_MONTH_END_CONTROL.csv"
  ],
  "source_priority": "daily > weekly > monthly as last resort; quarterly and slower prohibited",
- "needs_repair": true,
- "issues": [
+ "needs_repair": false,
+ "issues": [],
+ "unknown_count": 2,
+ "source_gaps": [
   {
    "file": "GBP_BILL_6M.csv",
-   "state": "STALE",
+   "state": "SOURCE_RANGE_GAP",
    "have_max": "2026-12-04",
-   "expected_obs": "2026-12-10",
-   "calendar": "GB",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": "CONSULTADA_SIN_NOVEDAD",
-   "flags": [
-    "CAUSA_CONSULTADA_SIN_NOVEDAD",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "LATE",
-   "publication_frequency": "daily",
-   "slow_fallback": false
+   "gap_since": "2026-12-07",
+   "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
+   "reason": "La BoE publica su curva hasta 2026-12-10 sin el punto 0.5Y desde 2026-12-07 (4 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves"
   },
   {
    "file": "ACM_G8_GBP.csv",
-   "state": "STALE",
+   "state": "INPUT_SOURCE_GAP",
    "have_max": "2026-12-04",
-   "expected_obs": "2026-12-04",
-   "calendar": "",
-   "basis": "PROVISIONAL",
-   "reason": "Fuera del presupuesto del registro (4.0 días hábiles GB)",
-   "cause": "CONSULTADA_SIN_NOVEDAD",
-   "flags": [
-    "INPUT_VERSION_UNKNOWN"
-   ],
-   "status": "LATE",
-   "age_business_days": 5,
-   "publication_frequency": "derived",
-   "slow_fallback": false
+   "gap_since": "2026-12-07",
+   "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
+   "reason": "Hereda el hueco de GBP_BILL_6M (la BoE no publica el 0.5Y desde 2026-12-07): última salida con las 5 entradas = 2026-12-04; las 4 filas posteriores del CSV salen marcadas FFILL. NO es dato nuevo completo. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves"
   }
  ],
- "unknown_count": 2,
  "feeds": [
   {
    "file": "SOFR.csv",
@@ -167,7 +150,7 @@
   {
    "file": "FLOOR_EUR.csv",
    "state": "NO_PUBLICATION",
-   "have_max": "2026-12-12",
+   "have_max": "2026-12-13",
    "expected_obs": "2026-12-10",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
@@ -427,27 +410,31 @@
   },
   {
    "file": "GBP_BILL_6M.csv",
-   "state": "STALE",
+   "state": "SOURCE_RANGE_GAP",
    "have_max": "2026-12-04",
    "expected_obs": "2026-12-10",
-   "calendar": "GB",
+   "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
-   "reason": null,
+   "reason": "La BoE publica su curva hasta 2026-12-10 sin el punto 0.5Y desde 2026-12-07 (4 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves",
    "cause": "CONSULTADA_SIN_NOVEDAD",
    "flags": [
-    "CAUSA_CONSULTADA_SIN_NOVEDAD",
-    "RULE_PROVISIONAL"
+    "RULE_PROVISIONAL",
+    "BOE_0_5Y_NOT_PUBLISHED"
    ],
-   "status": "LATE",
+   "status": "CURRENT",
    "publication_frequency": "daily",
-   "slow_fallback": false
+   "slow_fallback": false,
+   "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
+   "gap_since": "2026-12-07",
+   "last_official_obs": "2026-12-04",
+   "evidence_verified_utc": "2026-12-13T08:17:46Z"
   },
   {
    "file": "GBP_BILL_1Y.csv",
    "state": "NO_PUBLICATION",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
-   "calendar": "GB",
+   "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
@@ -461,7 +448,7 @@
    "state": "NO_PUBLICATION",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
-   "calendar": "GB",
+   "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
@@ -475,7 +462,7 @@
    "state": "NO_PUBLICATION",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
-   "calendar": "GB",
+   "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
@@ -489,7 +476,7 @@
    "state": "NO_PUBLICATION",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
-   "calendar": "GB",
+   "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
@@ -731,7 +718,7 @@
    "state": "NO_PUBLICATION",
    "have_max": "2026-12-10",
    "expected_obs": "2026-12-10",
-   "calendar": "GB",
+   "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
@@ -1244,20 +1231,25 @@
   },
   {
    "file": "ACM_G8_GBP.csv",
-   "state": "STALE",
+   "state": "INPUT_SOURCE_GAP",
    "have_max": "2026-12-04",
    "expected_obs": "2026-12-04",
    "calendar": "",
    "basis": "PROVISIONAL",
-   "reason": "Fuera del presupuesto del registro (4.0 días hábiles GB)",
+   "reason": "Hereda el hueco de GBP_BILL_6M (la BoE no publica el 0.5Y desde 2026-12-07): última salida con las 5 entradas = 2026-12-04; las 4 filas posteriores del CSV salen marcadas FFILL. NO es dato nuevo completo. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves",
    "cause": "CONSULTADA_SIN_NOVEDAD",
    "flags": [
-    "INPUT_VERSION_UNKNOWN"
+    "INPUT_VERSION_UNKNOWN",
+    "BOE_0_5Y_NOT_PUBLISHED"
    ],
-   "status": "LATE",
+   "status": "CURRENT",
    "age_business_days": 5,
    "publication_frequency": "derived",
-   "slow_fallback": false
+   "slow_fallback": false,
+   "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
+   "gap_since": "2026-12-07",
+   "last_official_obs": "2026-12-04",
+   "evidence_verified_utc": "2026-12-13T08:17:46Z"
   },
   {
    "file": "ACM_G8_CAD.csv",
@@ -2403,7 +2395,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-13T01:00:27Z",
+   "have_max": "2026-12-13T08:21:04Z",
    "flags": []
   },
   {
