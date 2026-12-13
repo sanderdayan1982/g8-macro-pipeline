@@ -83,6 +83,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/votes.csv data/votes_weekly.json
+          if [ -f data/filters_size.csv ]; then
+            git add data/filters_size.csv  # t656u: tamaños de los módulos filtro
+          fi
           if [ -f data/_ingest/votes_rejected.jsonl ]; then
             git add data/_ingest/votes_rejected.jsonl
           fi
