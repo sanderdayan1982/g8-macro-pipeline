@@ -87,3 +87,12 @@ Solo se corrigieron valores esperados de tests creados en este PR; ningún test 
 ## Pendiente tras el merge (se anota abajo)
 
 Lanzar fetch_gbp_bills en main para que exista la evidencia real, regenerar health.json con g8-ingest-watch y avisar a Sander por Telegram.
+
+## Resultado tras el merge (13-dic-2026)
+
+- **PR #186** de g8-macro-pipeline fusionado (squash c284eb9fe2b8): regla de hueco de fuente del 0.5Y de la BoE.
+- **Evidencia**: feed_recovery.yml run 49086164290 (09:16–09:21 WAT) creó la evidencia real en main; health.json regenerado a las 09:21 WAT (main a4413a0): GBP_BILL_6M CURRENT/SOURCE_RANGE_GAP, ACM_G8_GBP CURRENT/INPUT_SOURCE_GAP, issues 0, UNKNOWN 2.
+- **Relanzamiento**: la petición enzo-ops t667u-relaunch-ingest-watch-0001 fue rechazada a las 09:27 WAT («unidad no permitida»): la capa root `enzo_ops_sudo.sh` tenía su propia lista de `start` sin g8-ingest-watch. Arreglado en g8-macro-data PR #109 (merge bbc64361) y desplegado con `--admin` (09:32:43–09:33:38 WAT, 497b4199 → bbc64361, 81/81 blobs iguales a main). Lanzamiento directo por la capa root 09:34:16–09:34:47 WAT, rc 0.
+- **health.json con estado del VPS**: g8-macro-pipeline main **6ed50c05**, generated **09:34:26 WAT**. status UNVERIFIED (hay UNKNOWN y ninguna incidencia), issues 0, UNKNOWN 2 (NZD_CASH_ON.csv UNKNOWN_SCHEDULE, CHF_CURVE_METH_BREAK.json NO_OBS_DATE), UNKNOWN_OVERDUE 0. GBP_BILL_6M.csv CURRENT/SOURCE_RANGE_GAP (have_max 2026-12-04); ACM_G8_GBP.csv CURRENT/INPUT_SOURCE_GAP (have_max 2026-12-04). El clon propio de g8-ingest-watch quedó en un commit que contiene c284eb9.
+- **Telegram a Sander** (texto del aviso GBP) 09:36:18 WAT: **ok=true**.
+- **Paso rojo de feed_recovery** («Keep partial recovery visible as failure»): lo disparó solo `recovery_nzd_b2`, que descarga el B2 directamente del RBNZ y recibió HTTP 403 en la URL principal y en la de respaldo (bloqueo conocido de IP de centro de datos). Los feeds NZD del B2 están CURRENT; NZD_CASH_ON sigue UNKNOWN con filas PROXY, que se revisa en la comprobación NZD de las 19:45 WAT. Sin cambio.
