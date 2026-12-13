@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-12T22:54:52.496647Z",
+ "generated_utc": "2026-12-13T00:57:30.964001Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -21,24 +21,6 @@
  "source_priority": "daily > weekly > monthly as last resort; quarterly and slower prohibited",
  "needs_repair": true,
  "issues": [
-  {
-   "file": "NZD_OCR.csv",
-   "state": "EVIDENCE_EXPIRED",
-   "have_max": "2026-12-11",
-   "expected_obs": null,
-   "calendar": "",
-   "basis": "PROVISIONAL",
-   "reason": "Verificación oficial caducada (2026-12-09T00:00:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
-   "cause": null,
-   "flags": [],
-   "status": "LATE",
-   "age_business_days": 0,
-   "publication_frequency": "event",
-   "slow_fallback": false,
-   "evidence_source": "https://www.rbnz.govt.nz/news-and-events/news/2026/10/ocr-held-at-2-75-percent",
-   "evidence_expires_utc": "2026-12-09T00:00:00+00:00",
-   "next_decision": "2027-02-10"
-  },
   {
    "file": "GBP_BILL_6M.csv",
    "state": "STALE",
@@ -74,24 +56,34 @@
    "slow_fallback": false
   },
   {
-   "file": "vps/code_lag:enzo_ops.py",
-   "status": "ERROR",
-   "state": "CODE_LAG",
-   "flags": [
-    "VPS_UNITS"
-   ],
-   "have_max": "2026-12-10T21:07:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=178196)"
-  },
-  {
    "file": "vps/code_lag:enzo_ops_clean_clone.py",
    "status": "ERROR",
    "state": "CODE_LAG",
    "flags": [
     "VPS_UNITS"
    ],
-   "have_max": "2026-12-10T21:07:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=178196)"
+   "have_max": "2026-12-12T23:52:04Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=3601)"
+  },
+  {
+   "file": "vps/code_lag:metals_vps.py",
+   "status": "ERROR",
+   "state": "CODE_LAG",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "have_max": "2026-12-12T23:22:06Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (metals_vps.py, age_sec=5399)"
+  },
+  {
+   "file": "vps/code_lag:watch_vps_jobs.py",
+   "status": "ERROR",
+   "state": "CODE_LAG",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "have_max": "2026-12-12T23:22:06Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (watch_vps_jobs.py, age_sec=5399)"
   }
  ],
  "unknown_count": 2,
@@ -189,7 +181,7 @@
   {
    "file": "FLOOR_USD.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-12",
+   "have_max": "2026-12-13",
    "expected_obs": "2026-12-10",
    "calendar": "US",
    "basis": "PROVISIONAL",
@@ -306,20 +298,20 @@
   },
   {
    "file": "NZD_OCR.csv",
-   "state": "EVIDENCE_EXPIRED",
+   "state": "VERIFIED_POLICY",
    "have_max": "2026-12-11",
    "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
-   "reason": "Verificación oficial caducada (2026-12-09T00:00:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
+   "reason": "Tipo vigente contrastado con decisión oficial; verificación limitada a siete días y a la próxima reunión. No es una nueva observación diaria.",
    "cause": null,
    "flags": [],
-   "status": "LATE",
+   "status": "CURRENT",
    "age_business_days": 0,
    "publication_frequency": "event",
    "slow_fallback": false,
-   "evidence_source": "https://www.rbnz.govt.nz/news-and-events/news/2026/10/ocr-held-at-2-75-percent",
-   "evidence_expires_utc": "2026-12-09T00:00:00+00:00",
+   "evidence_source": "https://www.rbnz.govt.nz/en/news-and-events/news/2026/12/ocr-increased-by-25-basis-points-to-3-percent",
+   "evidence_expires_utc": "2026-12-19T21:02:00+00:00",
    "next_decision": "2027-02-10"
   },
   {
@@ -1434,7 +1426,7 @@
    "file": "MFV_G8_state.json",
    "state": "VERIFIED_INPUTS",
    "have_max": "2026-12-08",
-   "expected_obs": "2026-12-01",
+   "expected_obs": "2026-12-08",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": "Salida semanal ligada por huellas a sus entradas originales verificadas; fechas previas al arrastre. Frescura operativa, no validación de señal o rentabilidad.",
@@ -1539,7 +1531,7 @@
    "file": "MFV_G8_XAU.csv",
    "state": "VERIFIED_INPUTS",
    "have_max": "2026-12-08",
-   "expected_obs": "2026-12-01",
+   "expected_obs": "2026-12-08",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": "Salida semanal ligada por huellas a sus entradas originales verificadas; fechas previas al arrastre. Frescura operativa, no validación de señal o rentabilidad.",
@@ -1647,7 +1639,7 @@
    "file": "MFV_G8_XAG.csv",
    "state": "VERIFIED_INPUTS",
    "have_max": "2026-12-08",
-   "expected_obs": "2026-12-01",
+   "expected_obs": "2026-12-08",
    "calendar": "",
    "basis": "PROVISIONAL",
    "reason": "Salida semanal ligada por huellas a sus entradas originales verificadas; fechas previas al arrastre. Frescura operativa, no validación de señal o rentabilidad.",
@@ -1796,18 +1788,17 @@
   {
    "file": "OPTIONS_SURFACE.json",
    "state": "NOT_MONITORED",
-   "have_max": "2026-12-10",
+   "have_max": null,
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
-   "reason": "Dentro del presupuesto; calendario exacto de publicación sin validar",
+   "reason": "Sin observación legible para un feed del registro",
    "cause": null,
    "flags": [],
    "status": "EXCLUDED",
-   "age_business_days": 1,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta."
+   "note": "Inconsistencia en opciones: 'latest_session'"
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -2442,7 +2433,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-12T17:00:49Z",
+   "have_max": "2026-12-12T22:54:55Z",
    "flags": []
   },
   {
@@ -2559,24 +2550,34 @@
    "reason": "NO DISPONIBLE: fuente trimestral excluida; máximo mensual"
   },
   {
-   "file": "vps/code_lag:enzo_ops.py",
-   "status": "ERROR",
-   "state": "CODE_LAG",
-   "flags": [
-    "VPS_UNITS"
-   ],
-   "have_max": "2026-12-10T21:07:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops.py, age_sec=178196)"
-  },
-  {
    "file": "vps/code_lag:enzo_ops_clean_clone.py",
    "status": "ERROR",
    "state": "CODE_LAG",
    "flags": [
     "VPS_UNITS"
    ],
-   "have_max": "2026-12-10T21:07:15Z",
-   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=178196)"
+   "have_max": "2026-12-12T23:52:04Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (enzo_ops_clean_clone.py, age_sec=3601)"
+  },
+  {
+   "file": "vps/code_lag:metals_vps.py",
+   "status": "ERROR",
+   "state": "CODE_LAG",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "have_max": "2026-12-12T23:22:06Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (metals_vps.py, age_sec=5399)"
+  },
+  {
+   "file": "vps/code_lag:watch_vps_jobs.py",
+   "status": "ERROR",
+   "state": "CODE_LAG",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "have_max": "2026-12-12T23:22:06Z",
+   "reason": "código en ejecución distinta de origin/main más de 1 h (watch_vps_jobs.py, age_sec=5399)"
   }
  ],
  "note": "Fechas de observación y calendario de cada fuente. UNKNOWN no significa fresco. EST no es dato oficial."
