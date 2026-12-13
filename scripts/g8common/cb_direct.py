@@ -219,3 +219,32 @@ def unreflected_decisions(official_rows, decisions, country, today, cals, is_bd=
         if not any(k >= k0 and abs(v - rate) < 1e-9 for k, v in (official_rows or [])):
             out.append((k0, rate, deadline.strftime("%Y%m%d")))
     return out
+
+
+def evidence_decisions(root, output="NZD_OCR.csv", country="NZ"):
+    """t657u (OWNER 13-dic-2026): decisiones verificadas de sources/policy_evidence.json (comunicado del banco central
+    + calendario oficial), independientes de la serie oficial y de policy_decisions.csv. Una entrada por fichero:
+    rate + effective_on_or_before. → list[dict(country, effective, rate, source)] (vacía si no hay evidencia)."""
+    import json
+    import os
+    try:
+        with open(os.path.join(root, "sources", "policy_evidence.json"), encoding="utf-8") as fh:
+            ev = (json.load(fh).get("policies") or {}).get(output) or {}
+        eff = datetime.strptime(str(ev.get("effective_on_or_before", "")), "%Y-%m-%d").date()
+        rate = float(ev["rate"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    return [{"country": country, "effective": eff, "rate": rate,
+             "source": "policy_evidence.json: %s" % (ev.get("source") or "")}]
+
+
+def all_verified_decisions(root, decisions, output="NZD_OCR.csv", country="NZ"):
+    """policy_decisions.csv + policy_evidence.json, sin duplicados (misma fecha efectiva y mismo tipo)."""
+    out, seen = [], set()
+    for d in list(decisions or []) + evidence_decisions(root, output, country):
+        eff = d.get("effective") or d.get("effective_date")
+        key = (d.get("country"), str(eff), round(float(d.get("rate")), 6))
+        if key not in seen:
+            seen.add(key)
+            out.append(d)
+    return out
