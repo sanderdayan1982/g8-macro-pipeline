@@ -16,7 +16,7 @@ MAIN_RULES_SHA256 = "febe414ca38fd9e58e5b8e9fd6da481ec786bd02f9f02a23b91ad042854
 # Huella de freshness_params.csv actualizada: solo cambia la fila SOFR (g_min 60→270, g_basis, notes).
 # t645u (OWNER 12-dic-2026): params fila 35, solo texto g_basis sin COT
 # t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK: solo cambia la fila NZ_CASH y se añade la fila CHF_METH_BREAK (not_monitored)
-MAIN_PARAMS_SHA256 = "3214ce8590fd6f9ea2d01459a71423b6e532448382c57ea7ce596d51720e9ba8"
+MAIN_PARAMS_SHA256 = "f13a650faab3f99272316e3293459351996c3bf5d3a6fd9d8d55880a30db016b"
 
 
 def _rows(name):

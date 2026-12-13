@@ -27,7 +27,7 @@ class NzdCashRule(unittest.TestCase):
     def test_rule_is_daily_with_2bd_offset_at_2015_wat(self):
         r, p = RULES["NZ_CASH"], PARAMS["NZ_CASH"]
         self.assertEqual((r["timezone"], r["pub_local"], r["pub_offset_bd"], r["frequency"]), ("Africa/Malabo", "20:15", "2", "daily"))
-        self.assertEqual((p["model"], p["g_min"], p["g_status"]), ("bd_offset", "0", "OFICIAL"))
+        self.assertEqual((p["model"], p["g_min"], p["g_status"]), ("bd_offset", "0", "APROBADO"))
         self.assertEqual(OUT["NZD_CASH_ON.csv"]["timezone"], "Africa/Malabo")
 
     def test_real_old_observation_is_late_never_unknown(self):

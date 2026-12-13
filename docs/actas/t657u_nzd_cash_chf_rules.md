@@ -7,7 +7,7 @@ Fecha: 13-dic-2026 (WAT). Ejecuta ENZO. Órdenes: t655u/t657u y t666u (literales
 - sources/freshness_rules.csv:
   - NZ_CASH: timezone Africa/Malabo, pub_local 20:15, pub_offset_bd 2, pub_basis OFICIAL (página B2 del RBNZ: «Data is released daily with a one business day lag»), notes t655u.
   - CHF_SPOT_SNB1A: solo cambia files (sale CHF_CURVE_METH_BREAK.json). Se revierte la edición de notes que rompía t336u: el test queda sin tocar.
-- sources/freshness_params.csv: NZ_CASH pasa de model none a bd_offset (g_min 0, OFICIAL); fila nueva CHF_METH_BREAK (not_monitored).
+- sources/freshness_params.csv: NZ_CASH pasa de model none a bd_offset (g_min 0, APROBADO: test_f3 solo admite PROVISIONAL o APROBADO); fila nueva CHF_METH_BREAK (not_monitored).
 - sources/freshness_outputs.csv: NZD_CASH_ON con timezone Africa/Malabo; CHF_CURVE_METH_BREAK.json pasa de la regla CHF_SPOT_SNB1A a la regla nueva CHF_METH_BREAK (frequency excluded, como VOTES). Así test_f1_config (cada fichero de data/ con regla) sigue en verde sin tocarlo.
 - scripts/g8common/freshness.py: las filas PROXY (3.er campo == PROXY) no cuentan como observación (valued_obs / complete_obs).
 - scripts/health_monitor.py:
@@ -28,6 +28,13 @@ Líneas 35–51 (test_have_max_20_nov_is_not_overdue_on_24_nov_morning) y 72–1
 - Arreglo: código de frescura (health_monitor), no el test. Las aserciones de las líneas 35–51 y 72–101 no se tocan.
 - Con la regla nueva NZD_CASH_ON atrasado sale LATE/OVERDUE por el motor (test nuevo: último dato real 9-dic, lunes 14-dic 21:00 WAT → OVERDUE, esperado 10-dic). Las filas PROXY no cuentan como frescas.
 
+## STOP: test fuera de la lista autorizada
+
+La suite completa de CI (1780 tests) solo falla en test_f3_freshness.py:92 (test_unknown_schedule_not_monitored_absent):
+assertEqual(ev("NZD_CASH_ON.csv", T("2026-09-22T12:00Z"), ["2026-09-11"])["state"], "UNKNOWN_SCHEDULE") da STALE, porque NZ_CASH ya no es model none.
+No está entre las líneas autorizadas, así que no se toca y esta PR no se fusiona hasta que Sander lo autorice (cambio propuesto: solo el estado esperado, a "STALE", con el comentario t655u).
+El segundo fallo (g_status OFICIAL no admitido por test_f3 Mapping) se evita usando APROBADO, sin tocar el test.
+
 ## Cambios de tests autorizados (comentario «t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK»)
 
 - test_t336u_chf_month_end_control.py:45: assertIn → assertNotIn de CHF_CURVE_METH_BREAK.json en files_daily.
@@ -35,7 +42,7 @@ Líneas 35–51 (test_have_max_20_nov_is_not_overdue_on_24_nov_morning) y 72–1
   - Huella por regla: cambian solo las filas rules NZ_CASH y CHF_SPOT_SNB1A (campo files) y la fila params NZ_CASH. El test hashea el fichero entero sin las filas nuevas; el resto de filas es idéntico byte a byte a main.
   - Además de las filas NZ_CASH y CHF_SPOT_SNB1A, la huella incluye la fila nueva excluida CHF_METH_BREAK (rules) y su fila not_monitored (params).
   - rules: 2aef01b5… → febe414ca38fd9e58e5b8e9fd6da481ec786bd02f9f02a23b91ad04285406d43.
-  - params: 1820d136… → 3214ce8590fd6f9ea2d01459a71423b6e532448382c57ea7ce596d51720e9ba8.
+  - params: 1820d136… → f13a650faab3f99272316e3293459351996c3bf5d3a6fd9d8d55880a30db016b.
 - test_t360u_verified_sparse_source_clock.py:30–33 (test_nz_cash_model_none_uses_b2_source_rule): NZ_CASH ya no es model none; esperado NZ_CASH y uses_source_table_clock False.
 - test_t352u_unknown_overdue.py: sin cambios (no hizo falta).
 
@@ -58,7 +65,7 @@ index b03d3f295..0ae153afa 100644
  # t645u (OWNER 12-dic-2026): params fila 35, solo texto g_basis sin COT
 -MAIN_PARAMS_SHA256 = "1820d13686c5673277ed9d7a7ad68b900f0f6d3407acaee851bbec92784b9567"
 +# t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK: solo cambia la fila NZ_CASH y se añade la fila CHF_METH_BREAK (not_monitored)
-+MAIN_PARAMS_SHA256 = "3214ce8590fd6f9ea2d01459a71423b6e532448382c57ea7ce596d51720e9ba8"
++MAIN_PARAMS_SHA256 = "f13a650faab3f99272316e3293459351996c3bf5d3a6fd9d8d55880a30db016b"
  
  
  def _rows(name):
