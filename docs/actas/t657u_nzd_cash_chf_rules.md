@@ -227,3 +227,59 @@ Pase lo que pase, FFVA no vuelve a votar. Sander decidió el 9-dic que FFVA es u
 
 Un solo informe al final, con el health.json regenerado y los contadores totales.
 
+
+
+## Orden t667u (literal)
+
+[t667u] 13-dic-2026 08:50 WAT · verbatim
+
+RESPUESTA A ENZO · t665u y t666u · 13-dic-2026
+
+Buen trabajo con t360u: lo arreglaste en el código sin tocar las aserciones.
+
+1 · test_f3_freshness.py:92: sí
+
+Es consecuencia directa de la regla aprobada: NZ_CASH ya no es model none, y un dato del 22-sep tiene que salir STALE.
+
+- Cambia solo el estado esperado de esa línea a "STALE", con el comentario «t655u (OWNER 13-dic-2026): NZ_CASH deja de ser model none».
+- Suite en verde y fusiona #185.
+- Comprueba que CHF_CURVE_METH_BREAK queda en CURRENT en el health.json publicado.
+
+2 · Telegram en g8-metals-weekly (test_metals_weekly_does_not_load_telegram, t467u): sí, con condiciones
+
+- El aviso coint_error tiene que llegar. Es para lo que se aprobó.
+- La unidad carga las variables de Telegram por el mismo mecanismo que las demás unidades que ya avisan (su EnvironmentFile o equivalente), nunca escritas en código, en el repo ni en logs.
+- No borres el test: cambia lo que protege. En vez de «no carga Telegram», que compruebe:
+  - que las variables de Telegram solo vienen de ese fichero;
+  - que no aparecen en ningún log ni salida del job.
+  Comentario: «t665u (OWNER 13-dic-2026): metales avisa por Telegram».
+- Después repite la prueba «TEST t649u coint alert» y confirma en el informe que llegó.
+
+3 · GBP_BILL_6M y ACM_G8_GBP: LATE desde el 4-dic. Arréglalo ya
+
+Llevan 9 días atrasadas. Con tu regla fija no pueden esperar a las publicaciones del BoE del 18-dic y del 4-ene. Elige uno de estos dos caminos:
+
+- Si la fuente ha publicado y no la estamos leyendo: arregla la ingesta y que pasen a CURRENT.
+- Si la fuente de verdad publica con ese retraso: la regla de frescura está mal hecha. Ajústala al calendario real de publicación de la fuente, con enlace a la página oficial que lo diga. Si existe, cambia a una fuente diaria o semanal gratuita del mismo dato.
+
+No se deja ninguna serie en LATE esperando.
+
+4 · Alertas de FFVA y POS en TradingView: lista para Sander
+
+Llegó una FFVA 1.6.0 en 6A1!, así que hay gráficos con alertas viejas. Dale a Sander una lista por gráfico, sacada de los correos de los últimos 3 días, con estos datos:
+
+- script (FFVA y POS);
+- símbolo del gráfico;
+- SCRIPT_VERSION;
+- si trae ROLE=FILTER y VOTE_DIR=0.
+
+Él borra las alertas viejas y las crea de nuevo con FFVA 1.6.1 y POS 1.2.7.
+
+5 · Lo demás
+
+- Comprobación de NZD de las 19:30 WAT: igual que estaba.
+- Informe final único, con el health.json regenerado y los contadores totales, cuando cierres todo lo de arriba.
+
+### Ejecución punto 1 (t667u)
+
+- tests/test_f3_freshness.py:92: estado esperado "UNKNOWN_SCHEDULE" → "STALE", comentario «t655u (OWNER 13-dic-2026): NZ_CASH deja de ser model none». Ningún otro test tocado.

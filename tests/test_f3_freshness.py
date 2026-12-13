@@ -89,7 +89,7 @@ class States(unittest.TestCase):
         self.assertEqual(r["age_days"], 8)                           # el hecho se muestra, no se oculta
         self.assertEqual(ev("S01B.json", T("2026-09-22T12:00Z"), ["2026-09-22"])["state"], "NOT_MONITORED")
         self.assertEqual(ev("SOFR.csv", T("2026-09-22T12:00Z"), None)["state"], "NO_OBS_DATE")
-        self.assertEqual(ev("NZD_CASH_ON.csv", T("2026-09-22T12:00Z"), ["2026-09-11"])["state"], "UNKNOWN_SCHEDULE")
+        self.assertEqual(ev("NZD_CASH_ON.csv", T("2026-09-22T12:00Z"), ["2026-09-11"])["state"], "STALE")  # t655u (OWNER 13-dic-2026): NZ_CASH deja de ser model none
 
     def test_facts_axis_is_kept_whatever_the_state(self):
         facts = {"status": "FAIL", "errors": ["HTTP 503"]}
