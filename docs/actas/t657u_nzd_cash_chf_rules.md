@@ -7,12 +7,13 @@ Fecha: 13-dic-2026 (WAT). Ejecuta ENZO. Órdenes: t655u/t657u y t666u (literales
 - sources/freshness_rules.csv:
   - NZ_CASH: timezone Africa/Malabo, pub_local 20:15, pub_offset_bd 2, pub_basis OFICIAL (página B2 del RBNZ: «Data is released daily with a one business day lag»), notes t655u.
   - CHF_SPOT_SNB1A: solo cambia files (sale CHF_CURVE_METH_BREAK.json). Se revierte la edición de notes que rompía t336u: el test queda sin tocar.
-- sources/freshness_params.csv: NZ_CASH pasa de model none a bd_offset (g_min 0, OFICIAL).
-- sources/freshness_outputs.csv: NZD_CASH_ON con timezone Africa/Malabo; fila CHF_CURVE_METH_BREAK.json eliminada.
+- sources/freshness_params.csv: NZ_CASH pasa de model none a bd_offset (g_min 0, OFICIAL); fila nueva CHF_METH_BREAK (not_monitored).
+- sources/freshness_outputs.csv: NZD_CASH_ON con timezone Africa/Malabo; CHF_CURVE_METH_BREAK.json pasa de la regla CHF_SPOT_SNB1A a la regla nueva CHF_METH_BREAK (frequency excluded, como VOTES). Así test_f1_config (cada fichero de data/ con regla) sigue en verde sin tocarlo.
 - scripts/g8common/freshness.py: las filas PROXY (3.er campo == PROXY) no cuentan como observación (valued_obs / complete_obs).
 - scripts/health_monitor.py:
+  - la fila EXCLUDED de CHF_CURVE_METH_BREAK.json se sustituye por el control de esquema (una sola fila);
   - chf_meth_break_item(): control de esquema del JSON de metadatos (marked == true; last_snb1a_daily_date <= última fecha de CHF_SPOT_*Y_DAILY).
-  - mark_unknown_overdue / uses_source_table_clock / source_clock_rule(force): un UNKNOWN_SCHEDULE que trae verified_download_utc (ancla de la descarga B2) sigue el reloj de la tabla fuente NZ_B2 (t360u), aunque NZ_CASH ya no sea model none. Ver «Caso de los tests t360u».
+  - mark_unknown_overdue / uses_source_table_clock / source_clock_rule(force): un UNKNOWN que trae verified_download_utc (ancla de la descarga B2) sigue el reloj de la tabla fuente NZ_B2 (t360u), aunque NZ_CASH ya no sea model none. Ver «Caso de los tests t360u».
 - tests/test_t657u_nzd_cash_chf_rules.py: 6 tests nuevos con fixtures en memoria.
 
 ## Caso de los tests t360u (t666u, punto 2)
@@ -32,16 +33,17 @@ Líneas 35–51 (test_have_max_20_nov_is_not_overdue_on_24_nov_morning) y 72–1
 - test_t336u_chf_month_end_control.py:45: assertIn → assertNotIn de CHF_CURVE_METH_BREAK.json en files_daily.
 - test_t334u_freshness_new_rows.py:13 y :17: huellas SHA-256 de freshness_rules.csv y freshness_params.csv.
   - Huella por regla: cambian solo las filas rules NZ_CASH y CHF_SPOT_SNB1A (campo files) y la fila params NZ_CASH. El test hashea el fichero entero sin las filas nuevas; el resto de filas es idéntico byte a byte a main.
-  - rules: 2aef01b5… → 2cce7b9a3c0cb535629fca22d3e4b570c35d9b47cb914cc7a162d918bb5b3a02.
-  - params: 1820d136… → acc39c263c3c7e99166bc7e24b4637c606763cf301c6bea6a67bda07a3af73a7.
+  - Además de las filas NZ_CASH y CHF_SPOT_SNB1A, la huella incluye la fila nueva excluida CHF_METH_BREAK (rules) y su fila not_monitored (params).
+  - rules: 2aef01b5… → febe414ca38fd9e58e5b8e9fd6da481ec786bd02f9f02a23b91ad04285406d43.
+  - params: 1820d136… → 3214ce8590fd6f9ea2d01459a71423b6e532448382c57ea7ce596d51720e9ba8.
 - test_t360u_verified_sparse_source_clock.py:30–33 (test_nz_cash_model_none_uses_b2_source_rule): NZ_CASH ya no es model none; esperado NZ_CASH y uses_source_table_clock False.
 - test_t352u_unknown_overdue.py: sin cambios (no hizo falta).
 
-### Diff antes/después
+### Diff antes/después (vs main)
 
 ```diff
 diff --git a/tests/test_t334u_freshness_new_rows.py b/tests/test_t334u_freshness_new_rows.py
-index b03d3f295..9da6e6722 100644
+index b03d3f295..0ae153afa 100644
 --- a/tests/test_t334u_freshness_new_rows.py
 +++ b/tests/test_t334u_freshness_new_rows.py
 @@ -10,11 +10,13 @@ NEW = ("CHF_SPOT_SNB1A", "DE10Y_PAR", "ES10Y_DAILY", "ES_DE_10Y_SPREAD")
@@ -49,14 +51,14 @@ index b03d3f295..9da6e6722 100644
  # orden Sander 23-nov: huellas actualizadas por la división CAD_CURVE en BILLS/BONDS, PR #125
  # t645u (OWNER 12-dic-2026): regla METALS, solo texto pub_basis sin COT
 -MAIN_RULES_SHA256 = "2aef01b58d9a476967076363ae605cc66a7181d3b7431093d94539403437fbba"
-+# t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK: solo cambian las filas NZ_CASH y CHF_SPOT_SNB1A
-+MAIN_RULES_SHA256 = "2cce7b9a3c0cb535629fca22d3e4b570c35d9b47cb914cc7a162d918bb5b3a02"
++# t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK: solo cambian las filas NZ_CASH y CHF_SPOT_SNB1A y se añade la fila excluida CHF_METH_BREAK
++MAIN_RULES_SHA256 = "febe414ca38fd9e58e5b8e9fd6da481ec786bd02f9f02a23b91ad04285406d43"
  # orden Sander 24-nov t373u: exigibilidad de SOFR tras el turno US de las 16:47
  # Huella de freshness_params.csv actualizada: solo cambia la fila SOFR (g_min 60→270, g_basis, notes).
  # t645u (OWNER 12-dic-2026): params fila 35, solo texto g_basis sin COT
 -MAIN_PARAMS_SHA256 = "1820d13686c5673277ed9d7a7ad68b900f0f6d3407acaee851bbec92784b9567"
-+# t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK: solo cambia la fila NZ_CASH
-+MAIN_PARAMS_SHA256 = "acc39c263c3c7e99166bc7e24b4637c606763cf301c6bea6a67bda07a3af73a7"
++# t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK: solo cambia la fila NZ_CASH y se añade la fila CHF_METH_BREAK (not_monitored)
++MAIN_PARAMS_SHA256 = "3214ce8590fd6f9ea2d01459a71423b6e532448382c57ea7ce596d51720e9ba8"
  
  
  def _rows(name):

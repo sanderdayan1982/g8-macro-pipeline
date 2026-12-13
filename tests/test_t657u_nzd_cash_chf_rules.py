@@ -53,7 +53,9 @@ class NzdCashRule(unittest.TestCase):
         item = {"file": "NZD_CASH_ON.csv", "status": "UNKNOWN", "state": "UNKNOWN_SCHEDULE", "verified_download_utc": "2026-11-23T20:02:55Z"}
         self.assertTrue(HM.uses_source_table_clock(RULES["NZ_CASH"], PARAMS, item))
         self.assertEqual(HM.source_clock_rule(RULES["NZ_CASH"], list(RULES.values()), PARAMS, force=True)["rule_id"], "NZ_B2")
-        self.assertFalse(HM.uses_source_table_clock(RULES["NZ_CASH"], PARAMS, {"state": "UNKNOWN_SCHEDULE"}))
+        self.assertFalse(HM.uses_source_table_clock(RULES["NZ_CASH"], PARAMS, {"status": "UNKNOWN", "state": "UNKNOWN_SCHEDULE"}))
+        # el motor de frescura puede dar otro estado (p. ej. NO_PUBLICATION) y health_derivatives.cash() dejar status UNKNOWN con el ancla
+        self.assertTrue(HM.uses_source_table_clock(RULES["NZ_CASH"], PARAMS, dict(item, state="NO_PUBLICATION")))
 
 
 class ChfMethBreak(unittest.TestCase):
@@ -69,7 +71,8 @@ class ChfMethBreak(unittest.TestCase):
     def test_valid_metadata_is_current_not_a_freshness_row(self):
         it = HM.chf_meth_break_item(self._root("2026-12-10", True, "2026-12-10"))
         self.assertEqual((it["status"], it["state"]), ("CURRENT", "METADATA"))
-        self.assertNotIn("CHF_CURVE_METH_BREAK.json", OUT)
+        self.assertEqual(RULES["CHF_METH_BREAK"]["frequency"], "excluded")  # sin reloj de frescura
+        self.assertNotIn("CHF_CURVE_METH_BREAK.json", RULES["CHF_SPOT_SNB1A"]["files"])
 
     def test_invalid_metadata_is_an_error(self):
         self.assertEqual(HM.chf_meth_break_item(self._root("2026-12-10", False, "2026-12-10"))["status"], "ERROR")

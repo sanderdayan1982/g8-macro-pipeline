@@ -272,9 +272,9 @@ def uses_source_table_clock(rule, params, item=None):
         return True
     if item is not None and item.get("state") == "VERIFIED_SPARSE":
         return True
-    if item is not None and item.get("state") == "UNKNOWN_SCHEDULE" and item.get("verified_download_utc"):
-        # t657u (OWNER 13-dic-2026): NZ_CASH ya no es model=none (bd_offset), pero un UNKNOWN_SCHEDULE que trae
-        # el ancla verified_download_utc de la B2 sigue su reloj de tabla (t360u), no un reloj diario sobre have_max.
+    if item is not None and item.get("status") == "UNKNOWN" and item.get("verified_download_utc"):
+        # t657u (OWNER 13-dic-2026): NZ_CASH ya no es model=none (bd_offset), pero un UNKNOWN que trae el ancla
+        # verified_download_utc de la descarga B2 sigue el reloj de la tabla fuente (t360u), no un reloj diario sobre have_max.
         return True
     return False
 
@@ -374,7 +374,7 @@ def mark_unknown_overdue(items, now, rules, passes, cals, outputs=None, params=N
         if uses_source_table_clock(rule, params, item):
             clock_rule = source_clock_rule(
                 rule, rules, params,
-                force=item.get("state") == "UNKNOWN_SCHEDULE" and bool(item.get("verified_download_utc")),
+                force=bool(item.get("verified_download_utc")),
             )
             finished = None
             raw_fin = item.get("verified_download_utc")
@@ -575,6 +575,7 @@ def build(root, now, report=None, require_vps_status=False):
     # A5 (2026-10-16): el calendario oficial de reuniones (data/manual/cb_meetings.csv) debe tener, para cada uno de
     # los 8 bancos centrales, al menos una decisión futura. Si se agota, es una incidencia (revisión trimestral).
     items.extend(cb_calendar_items(root, now))
+    items[:] = [i for i in items if i.get("file") != CHF_METH_BREAK]  # la fila EXCLUDED/NOT_MONITORED se sustituye por el control de esquema
     items.append(chf_meth_break_item(root))
     manual = read_json(root / "data/manual/manual_inputs.json")
     for reg in registry:
