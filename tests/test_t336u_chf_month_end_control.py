@@ -42,7 +42,8 @@ class MonthEndControlRule(unittest.TestCase):
         self.assertEqual(p["model"], "prev_month_end")
         files_daily = (RULES["CHF_SPOT_SNB1A"].get("files") or "").split(";")
         self.assertNotIn("CHF_CURVE_MONTH_END_CONTROL.csv", files_daily)
-        self.assertIn("CHF_CURVE_METH_BREAK.json", files_daily)
+        # t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK
+        self.assertNotIn("CHF_CURVE_METH_BREAK.json", files_daily)
         self.assertIn("CHF_SPOT_1Y_DAILY.csv", files_daily)
         self.assertEqual(OUT["CHF_CURVE_MONTH_END_CONTROL.csv"]["rule_id"], "CHF_CURVE_MONTH_END")
         self.assertEqual(r["files"], "CHF_CURVE_MONTH_END_CONTROL.csv")

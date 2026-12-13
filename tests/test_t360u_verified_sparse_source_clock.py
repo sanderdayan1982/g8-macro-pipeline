@@ -28,9 +28,11 @@ class SparseOverdueUsesSourceClock(unittest.TestCase):
         self.params = HM.load_freshness_params(ROOT)
 
     def test_nz_cash_model_none_uses_b2_source_rule(self):
+        # t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK
+        # (NZ_CASH pasa de model=none a bd_offset: reloj propio; la tabla B2 solo ancla un UNKNOWN con verified_download_utc)
         src = HM.source_clock_rule(self.rules["NZ_CASH"], self.rule_list, self.params)
-        self.assertEqual(src["rule_id"], "NZ_B2")
-        self.assertTrue(HM.uses_source_table_clock(self.rules["NZ_CASH"], self.params))
+        self.assertEqual(src["rule_id"], "NZ_CASH")
+        self.assertFalse(HM.uses_source_table_clock(self.rules["NZ_CASH"], self.params))
 
     def test_have_max_20_nov_is_not_overdue_on_24_nov_morning(self):
         # Same snapshot as health.json 24-nov 06:58Z: last official cash 20-nov,

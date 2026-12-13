@@ -1,0 +1,220 @@
+# t657u · reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK (acta)
+
+Fecha: 13-dic-2026 (WAT). Ejecuta ENZO. Órdenes: t655u/t657u y t666u (literales al final).
+
+## Cambios
+
+- sources/freshness_rules.csv:
+  - NZ_CASH: timezone Africa/Malabo, pub_local 20:15, pub_offset_bd 2, pub_basis OFICIAL (página B2 del RBNZ: «Data is released daily with a one business day lag»), notes t655u.
+  - CHF_SPOT_SNB1A: solo cambia files (sale CHF_CURVE_METH_BREAK.json). Se revierte la edición de notes que rompía t336u: el test queda sin tocar.
+- sources/freshness_params.csv: NZ_CASH pasa de model none a bd_offset (g_min 0, OFICIAL).
+- sources/freshness_outputs.csv: NZD_CASH_ON con timezone Africa/Malabo; fila CHF_CURVE_METH_BREAK.json eliminada.
+- scripts/g8common/freshness.py: las filas PROXY (3.er campo == PROXY) no cuentan como observación (valued_obs / complete_obs).
+- scripts/health_monitor.py:
+  - chf_meth_break_item(): control de esquema del JSON de metadatos (marked == true; last_snb1a_daily_date <= última fecha de CHF_SPOT_*Y_DAILY).
+  - mark_unknown_overdue / uses_source_table_clock / source_clock_rule(force): un UNKNOWN_SCHEDULE que trae verified_download_utc (ancla de la descarga B2) sigue el reloj de la tabla fuente NZ_B2 (t360u), aunque NZ_CASH ya no sea model none. Ver «Caso de los tests t360u».
+- tests/test_t657u_nzd_cash_chf_rules.py: 6 tests nuevos con fixtures en memoria.
+
+## Caso de los tests t360u (t666u, punto 2)
+
+Líneas 35–51 (test_have_max_20_nov_is_not_overdue_on_24_nov_morning) y 72–101 (test_unknown_overdue_follows_source_query_plus_24h) usan items sintéticos, sin filas de datos: status UNKNOWN, state UNKNOWN_SCHEDULE, have_max 2026-11-20 (último cash oficial real, no PROXY), verified_download_utc 2026-11-23T20:02:55Z.
+
+- Por qué salían UNKNOWN_OVERDUE: mark_unknown_overdue elegía el reloj de la tabla B2 solo si NZ_CASH era model none. Al pasar a bd_offset, caía a la rama have_max: pub_day = 20-nov, resolución = 20-nov, +24 h ya pasadas → UNKNOWN_OVERDUE.
+- Caso A o B: ninguno de los dos exactos.
+  - No es B: el fixture sí tiene una observación real (20-nov), no PROXY ni vacío.
+  - No es A: esa observación no está atrasada con la regla nueva. El viernes 20-nov es exactamente el dato vigente (martes 24-nov menos 2 días hábiles) en los dos instantes de los tests (24-nov 06:58Z y 25-nov ~18:30Z, antes de las 20:15 WAT del 25-nov), así que LATE tampoco sería correcto: saldría CURRENT.
+  - El fallo era de implementación (se perdió el reloj de tabla para un UNKNOWN con ancla B2), no del test y no de la regla.
+- Arreglo: código de frescura (health_monitor), no el test. Las aserciones de las líneas 35–51 y 72–101 no se tocan.
+- Con la regla nueva NZD_CASH_ON atrasado sale LATE/OVERDUE por el motor (test nuevo: último dato real 9-dic, lunes 14-dic 21:00 WAT → OVERDUE, esperado 10-dic). Las filas PROXY no cuentan como frescas.
+
+## Cambios de tests autorizados (comentario «t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK»)
+
+- test_t336u_chf_month_end_control.py:45: assertIn → assertNotIn de CHF_CURVE_METH_BREAK.json en files_daily.
+- test_t334u_freshness_new_rows.py:13 y :17: huellas SHA-256 de freshness_rules.csv y freshness_params.csv.
+  - Huella por regla: cambian solo las filas rules NZ_CASH y CHF_SPOT_SNB1A (campo files) y la fila params NZ_CASH. El test hashea el fichero entero sin las filas nuevas; el resto de filas es idéntico byte a byte a main.
+  - rules: 2aef01b5… → 2cce7b9a3c0cb535629fca22d3e4b570c35d9b47cb914cc7a162d918bb5b3a02.
+  - params: 1820d136… → acc39c263c3c7e99166bc7e24b4637c606763cf301c6bea6a67bda07a3af73a7.
+- test_t360u_verified_sparse_source_clock.py:30–33 (test_nz_cash_model_none_uses_b2_source_rule): NZ_CASH ya no es model none; esperado NZ_CASH y uses_source_table_clock False.
+- test_t352u_unknown_overdue.py: sin cambios (no hizo falta).
+
+### Diff antes/después
+
+```diff
+diff --git a/tests/test_t334u_freshness_new_rows.py b/tests/test_t334u_freshness_new_rows.py
+index b03d3f295..9da6e6722 100644
+--- a/tests/test_t334u_freshness_new_rows.py
++++ b/tests/test_t334u_freshness_new_rows.py
+@@ -10,11 +10,13 @@ NEW = ("CHF_SPOT_SNB1A", "DE10Y_PAR", "ES10Y_DAILY", "ES_DE_10Y_SPREAD")
+ # (22-nov-2026, tip 8023181c) — las reglas existentes no se tocan.
+ # orden Sander 23-nov: huellas actualizadas por la división CAD_CURVE en BILLS/BONDS, PR #125
+ # t645u (OWNER 12-dic-2026): regla METALS, solo texto pub_basis sin COT
+-MAIN_RULES_SHA256 = "2aef01b58d9a476967076363ae605cc66a7181d3b7431093d94539403437fbba"
++# t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK: solo cambian las filas NZ_CASH y CHF_SPOT_SNB1A
++MAIN_RULES_SHA256 = "2cce7b9a3c0cb535629fca22d3e4b570c35d9b47cb914cc7a162d918bb5b3a02"
+ # orden Sander 24-nov t373u: exigibilidad de SOFR tras el turno US de las 16:47
+ # Huella de freshness_params.csv actualizada: solo cambia la fila SOFR (g_min 60→270, g_basis, notes).
+ # t645u (OWNER 12-dic-2026): params fila 35, solo texto g_basis sin COT
+-MAIN_PARAMS_SHA256 = "1820d13686c5673277ed9d7a7ad68b900f0f6d3407acaee851bbec92784b9567"
++# t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK: solo cambia la fila NZ_CASH
++MAIN_PARAMS_SHA256 = "acc39c263c3c7e99166bc7e24b4637c606763cf301c6bea6a67bda07a3af73a7"
+ 
+ 
+ def _rows(name):
+diff --git a/tests/test_t336u_chf_month_end_control.py b/tests/test_t336u_chf_month_end_control.py
+index b28f2473d..918f081ba 100644
+--- a/tests/test_t336u_chf_month_end_control.py
++++ b/tests/test_t336u_chf_month_end_control.py
+@@ -42,7 +42,8 @@ class MonthEndControlRule(unittest.TestCase):
+         self.assertEqual(p["model"], "prev_month_end")
+         files_daily = (RULES["CHF_SPOT_SNB1A"].get("files") or "").split(";")
+         self.assertNotIn("CHF_CURVE_MONTH_END_CONTROL.csv", files_daily)
+-        self.assertIn("CHF_CURVE_METH_BREAK.json", files_daily)
++        # t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK
++        self.assertNotIn("CHF_CURVE_METH_BREAK.json", files_daily)
+         self.assertIn("CHF_SPOT_1Y_DAILY.csv", files_daily)
+         self.assertEqual(OUT["CHF_CURVE_MONTH_END_CONTROL.csv"]["rule_id"], "CHF_CURVE_MONTH_END")
+         self.assertEqual(r["files"], "CHF_CURVE_MONTH_END_CONTROL.csv")
+diff --git a/tests/test_t360u_verified_sparse_source_clock.py b/tests/test_t360u_verified_sparse_source_clock.py
+index 3bbb4d926..2962b6fd3 100644
+--- a/tests/test_t360u_verified_sparse_source_clock.py
++++ b/tests/test_t360u_verified_sparse_source_clock.py
+@@ -28,9 +28,11 @@ class SparseOverdueUsesSourceClock(unittest.TestCase):
+         self.params = HM.load_freshness_params(ROOT)
+ 
+     def test_nz_cash_model_none_uses_b2_source_rule(self):
++        # t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK
++        # (NZ_CASH pasa de model=none a bd_offset: reloj propio; la tabla B2 solo ancla un UNKNOWN con verified_download_utc)
+         src = HM.source_clock_rule(self.rules["NZ_CASH"], self.rule_list, self.params)
+-        self.assertEqual(src["rule_id"], "NZ_B2")
+-        self.assertTrue(HM.uses_source_table_clock(self.rules["NZ_CASH"], self.params))
++        self.assertEqual(src["rule_id"], "NZ_CASH")
++        self.assertFalse(HM.uses_source_table_clock(self.rules["NZ_CASH"], self.params))
+ 
+     def test_have_max_20_nov_is_not_overdue_on_24_nov_morning(self):
+         # Same snapshot as health.json 24-nov 06:58Z: last official cash 20-nov,
+```
+
+## Orden t657u (literal)
+
+RESPUESTA A ENZO · t655u y t656u · 13-dic-2026
+
+Gracias por parar donde había que parar. Va primero lo que falta de t655u y después t656u. Un solo informe al final con los dos.
+
+t655u · lo que falta
+
+1 · Tests de las reglas NZD_CASH_ON y CHF: OK, con condiciones.
+
+- Solo puedes cambiar los tests que listaste: test_t336u_chf_month_end_control.py:45, test_t334u_freshness_new_rows.py:13 y :17, test_t360u_verified_sparse_source_clock.py:30–33 y, si de verdad hace falta, test_t352u_unknown_overdue.py:38–45 y 82–90.
+- Cada cambio lleva el comentario «t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK».
+- Lo que cambia en esos tests tiene que ser solo lo que codifica la regla vieja: el modelo none de NZ_CASH, CHF_CURVE_METH_BREAK como serie con fecha y sus hashes. Los hashes de t334u solo pueden moverse por las funciones de frescura de estas dos series. Compruébalo con los hashes por función, como en #179.
+- Si aparece cualquier otro test roto, para y dímelo.
+- En el informe: el diff de cada test, antes y después. Con la suite completa en verde, fusiona.
+
+2 · Procedimiento de g8-admin: no necesitas alias, IP ni la ruta de la clave.
+
+- Escríbelo empezando así: «Paso 0: entra al VPS como siempre, con el usuario sadmin y tu clave g8_admin con passphrase».
+- A partir de ahí, los comandos dentro del VPS, en orden, para copiar y pegar, sin nada por rellenar. Al final, los comandos de comprobación:
+  - blobs iguales a main;
+  - systemctl list-timers con g8-ingest-watch diario;
+  - el vigilante activo;
+  - y que el próximo enzo-ops deploy normal no vuelva a bloquearse por Check B.
+- Incluye en ese mismo despliegue lo de #103.
+- Añade también un lanzamiento de g8-ingest-watch, para que el health.json se regenere sin esperar al lunes.
+- Al lado de cada comando, una línea que diga qué hace.
+
+3 · #181: la desviación no vale.
+
+- El aviso tenía que saltar justo en el caso de esta semana: una decisión verificada que ya es efectiva y la serie oficial que no la refleja.
+- Si policy_decisions.csv solo se llena a partir de la serie oficial, el aviso nunca saltaría en ese caso.
+- Haz una PR pequeña para que el aviso compare también con policy_evidence.json o con el calendario verificado.
+- Incluye un test que reproduzca el caso real: decisión del RBNZ efectiva el 10-12 y la serie a 2,75 durante 3 días. El test tiene que dar aviso.
+- Comprueba también el smoke de main después de #181, que no lo comprobaste.
+
+4 · NZD de esta tarde (19:30 WAT).
+
+- En el informe dime si el 10-12 y el 11-12 quedaron a 3,00 PROXY y si apareció NZD_OCR_RBNZ.csv.
+- Si el B2 dio 403: ¿corrió el recálculo de las PROXY igualmente? Si no corre sin el B2, eso es un fallo de #180. Ábrelo como PR con su test, porque el 403 es lo normal ahora mismo.
+
+t656u · votes.csv · cambio de plan
+
+Lo que encontraste cambia la tarea: XCCY y POS ya están en ALWAYS_NA y solo vota FFVA. Así que:
+
+1 · Votes: FFVA deja de votar, sin tocar el esquema.
+
+- Regla genérica en _vote: si el último correo del módulo trae VOTE_DIR=0, el módulo se trata como ALWAYS_NA. No lo dejes como una excepción a mano solo para FFVA.
+- Se aplica desde la fecha de fusión en adelante. Las 2465 filas ya publicadas no se reescriben: quedan como histórico.
+- COLUMNS, inputs_hash y el validador no cambian.
+- Tests:
+  - uno nuevo con un correo VOTE_DIR=0 que no mueve el recuento;
+  - otro que compruebe que las filas históricas de FFVA no cambian.
+- Si algún test existente fija que FFVA vota +1/−1 en fechas futuras, puedes cambiar solo esa aserción, con el comentario «t656u (OWNER 13-dic-2026): FFVA pasa a filtro, VOTE_DIR=0». Cualquier otro test que rompa: para y dímelo.
+
+2 · Tamaños: fichero aparte, no en votes.csv.
+
+- Fichero nuevo filters_size.csv, con su propio validador y sus tests. No entra en inputs_hash de votes.csv.
+- Una fila por fecha, módulo y divisa (o par). Columnas:
+  - date, module, script_version, ccy_or_pair;
+  - size_buy y size_sell (POS y FFVA, de SIZE_BY_CCY y PAIR_SIZE_*);
+  - gate_state (XCCY: OK / REDUCE / CUT);
+  - blind (el «?» de NA/STALE);
+  - mail_received_at.
+- Lo lee el mismo ingest de los correos. No cambia nada de votes.csv.
+
+3 · Consumidores.
+
+- Lista quién lee votes.csv (dashboards, JSON de los bots, otros scripts) y si alguno depende del voto de FFVA.
+- No los cambies: solo la lista.
+
+Abre la PR. Con la suite completa en verde, fusiona. En el informe:
+
+- el diff de _vote;
+- las primeras filas de filters_size.csv con los correos del 11-12;
+- el votes.csv del último día con main y con la PR.
+
+Orden
+
+1. #181: el arreglo del aviso y el smoke.
+2. Los tests de NZD_CASH_ON y CHF, y su merge.
+3. t656u.
+4. Procedimiento de g8-admin para Sander.
+5. Lo de NZD de las 19:30.
+
+Un solo informe al final, con los contadores totales.
+
+
+## Orden t666u (literal)
+
+[t666u] 13-dic-2026 01:50 WAT · verbatim
+RESPUESTA A ENZO · t657u · 13-dic-2026
+
+1 · #182: fusiona
+
+CI en verde y cubre el caso real del RBNZ. Fusiona y comprueba el smoke de main.
+
+2 · Los dos tests de t360u: no los cambies todavía
+
+Fallan con UNKNOWN_OVERDUE. Con la regla nueva de NZD_CASH_ON, un feed atrasado tiene que salir LATE, no UNKNOWN_OVERDUE. Eso apunta a un fallo de la implementación, no del test.
+
+Explica en el informe qué fixture usan las líneas 35–51 y 72–101 y por qué salen UNKNOWN_OVERDUE:
+
+- Si el fixture tiene una última observación real (no PROXY) más antigua que 1 día hábil de NZ más 1 de gracia, el estado correcto es LATE. Arregla el código de frescura, no el test.
+- Si el fixture solo tiene filas PROXY o ninguna observación real, UNKNOWN_OVERDUE puede ser correcto. En ese caso cambia solo la aserción del estado esperado en esas líneas, con el comentario «t657u (OWNER 13-dic-2026): regla NZD_CASH_ON, PROXY no cuenta como fresca». No borres ninguna aserción.
+
+Con la suite en verde, fusiona y explica en el informe cuál de los dos casos era.
+
+3 · Contradicción con FFVA: aclárala
+
+- En el informe de t656u dijiste: «Correos del 11-12: XCCY, POS y FFVA llegan los tres con ROLE=FILTER y VOTE_DIR=0».
+- Ahora dices: «La alerta FFVA 1.6.0 de TradingView sigue sin VOTE_DIR=0».
+
+Las dos cosas no pueden ser verdad a la vez. Pega el correo de FFVA del 11-12 tal cual llegó: SCRIPT_VERSION, ROLE, VOTE_DIR y la hora.
+
+Pase lo que pase, FFVA no vuelve a votar. Sander decidió el 9-dic que FFVA es un filtro. Añade FFVA a ALWAYS_NA en votes desde la fecha de fusión de #183, aunque llegue un correo antiguo sin VOTE_DIR=0. Las filas históricas no se tocan. Si eso necesita una PR, ábrela, CI en verde y fusiona.
+
+4 · Lo demás
+
+- Sigue con los despliegues de t665u.
+- Comprueba hoy a las 19:30 WAT el NZD: el 10-12 y el 11-12 a 3,00 PROXY y NZD_OCR_RBNZ.csv creado.
+
+Un solo informe al final, con el health.json regenerado y los contadores totales.
+

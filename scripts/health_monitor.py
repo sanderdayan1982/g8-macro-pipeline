@@ -233,7 +233,7 @@ def load_freshness_params(root=None):
     return out
 
 
-def source_clock_rule(rule, rules, params):
+def source_clock_rule(rule, rules, params, force=False):
     """For model=none / VERIFIED_SPARSE, use the source table rule of the same family.
 
     The cash column of RBNZ B2 is sparse; the table itself is daily. The overdue
@@ -241,7 +241,7 @@ def source_clock_rule(rule, rules, params):
     """
     rid = (rule.get("rule_id") or "").strip()
     model = ((params or {}).get(rid) or {}).get("model")
-    if model != "none":
+    if model != "none" and not force:
         return rule
     family = (rule.get("family") or "").strip()
     if not family:
@@ -271,6 +271,10 @@ def uses_source_table_clock(rule, params, item=None):
     if model == "none":
         return True
     if item is not None and item.get("state") == "VERIFIED_SPARSE":
+        return True
+    if item is not None and item.get("state") == "UNKNOWN_SCHEDULE" and item.get("verified_download_utc"):
+        # t657u (OWNER 13-dic-2026): NZ_CASH ya no es model=none (bd_offset), pero un UNKNOWN_SCHEDULE que trae
+        # el ancla verified_download_utc de la B2 sigue su reloj de tabla (t360u), no un reloj diario sobre have_max.
         return True
     return False
 
@@ -368,7 +372,10 @@ def mark_unknown_overdue(items, now, rules, passes, cals, outputs=None, params=N
         clock_rule = rule
         pub_day = None
         if uses_source_table_clock(rule, params, item):
-            clock_rule = source_clock_rule(rule, rules, params)
+            clock_rule = source_clock_rule(
+                rule, rules, params,
+                force=item.get("state") == "UNKNOWN_SCHEDULE" and bool(item.get("verified_download_utc")),
+            )
             finished = None
             raw_fin = item.get("verified_download_utc")
             if raw_fin:

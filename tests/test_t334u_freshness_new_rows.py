@@ -10,11 +10,13 @@ NEW = ("CHF_SPOT_SNB1A", "DE10Y_PAR", "ES10Y_DAILY", "ES_DE_10Y_SPREAD")
 # (22-nov-2026, tip 8023181c) — las reglas existentes no se tocan.
 # orden Sander 23-nov: huellas actualizadas por la división CAD_CURVE en BILLS/BONDS, PR #125
 # t645u (OWNER 12-dic-2026): regla METALS, solo texto pub_basis sin COT
-MAIN_RULES_SHA256 = "2aef01b58d9a476967076363ae605cc66a7181d3b7431093d94539403437fbba"
+# t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK: solo cambian las filas NZ_CASH y CHF_SPOT_SNB1A
+MAIN_RULES_SHA256 = "2cce7b9a3c0cb535629fca22d3e4b570c35d9b47cb914cc7a162d918bb5b3a02"
 # orden Sander 24-nov t373u: exigibilidad de SOFR tras el turno US de las 16:47
 # Huella de freshness_params.csv actualizada: solo cambia la fila SOFR (g_min 60→270, g_basis, notes).
 # t645u (OWNER 12-dic-2026): params fila 35, solo texto g_basis sin COT
-MAIN_PARAMS_SHA256 = "1820d13686c5673277ed9d7a7ad68b900f0f6d3407acaee851bbec92784b9567"
+# t655u (OWNER 13-dic-2026): reglas NZD_CASH_ON y CHF_CURVE_METH_BREAK: solo cambia la fila NZ_CASH
+MAIN_PARAMS_SHA256 = "acc39c263c3c7e99166bc7e24b4637c606763cf301c6bea6a67bda07a3af73a7"
 
 
 def _rows(name):
