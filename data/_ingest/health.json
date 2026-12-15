@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-15T22:45:48.471957Z",
+ "generated_utc": "2026-12-15T23:03:13.111715Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -163,7 +163,7 @@
   {
    "file": "AONIA.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-14",
+   "have_max": "2026-12-15",
    "expected_obs": "2026-12-14",
    "calendar": "AU",
    "basis": "PROVISIONAL",
@@ -171,7 +171,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 0,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -195,7 +195,7 @@
    "file": "FLOOR_EUR.csv",
    "state": "CURRENT",
    "have_max": "2026-12-15",
-   "expected_obs": "2026-12-11",
+   "expected_obs": "2026-12-14",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -673,7 +673,7 @@
   {
    "file": "AUD_BILL_1M.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-14",
+   "have_max": "2026-12-15",
    "expected_obs": "2026-12-14",
    "calendar": "AU",
    "basis": "PROVISIONAL",
@@ -687,7 +687,7 @@
   {
    "file": "AUD_BILL_3M.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-14",
+   "have_max": "2026-12-15",
    "expected_obs": "2026-12-14",
    "calendar": "AU",
    "basis": "PROVISIONAL",
@@ -701,7 +701,7 @@
   {
    "file": "AUD_BILL_6M.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-14",
+   "have_max": "2026-12-15",
    "expected_obs": "2026-12-14",
    "calendar": "AU",
    "basis": "PROVISIONAL",
@@ -789,15 +789,15 @@
   },
   {
    "file": "RY_G8_EUR.csv",
-   "state": "CURRENT",
+   "state": "PENDING_TIME_UNKNOWN",
    "have_max": "2026-12-15",
-   "expected_obs": "2026-12-14",
+   "expected_obs": "2026-12-15",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "age_business_days": 0,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -1794,18 +1794,17 @@
   {
    "file": "OPTIONS_SURFACE.json",
    "state": "NOT_MONITORED",
-   "have_max": "2026-12-14",
+   "have_max": null,
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
-   "reason": "Dentro del presupuesto; calendario exacto de publicación sin validar",
+   "reason": "Sin observación legible para un feed del registro",
    "cause": null,
    "flags": [],
    "status": "EXCLUDED",
-   "age_business_days": 1,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta."
+   "note": "Inconsistencia en opciones: 'latest_session'"
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -2426,7 +2425,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-15T22:45:47Z",
+   "have_max": "2026-12-15T23:03:11Z",
    "flags": []
   },
   {
