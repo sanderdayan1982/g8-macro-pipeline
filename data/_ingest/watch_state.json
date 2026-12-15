@@ -2,15 +2,15 @@
  "active": {
   "actions:daily_update:duplicate_turn": {
    "sent_ts": 1797349303.9352863,
-   "text": "mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1, turno 2026-12-14T21:30Z–2026-12-15T21:30Z, commits a6e7ff60, 583bddab)."
+   "text": "mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1, turno 2026-12-14T21:30Z–2026-12-15T21:30Z, commits a6e7ff60, 583bddab). — su registro ya no existe: sin evidencia de recuperación"
   },
   "actions:fetch_bis_ocr:degraded": {
    "sent_ts": 1797349303.9352863,
    "text": "Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallback verified on 20 observations. Se publicó lo disponible; la parte afectada puede no estar al día."
   },
-  "actions:fetch_bis_policy_JP:degraded": {
-   "sent_ts": 1797349303.9352863,
-   "text": "Actions fetch_bis_policy_JP: ejecución DEGRADADA — API BIS por detrás del bulk (API 20251201, bulk 20261210); respaldo WS_CBPOL bulk verificado en 20 observaciones. Se publicó lo disponible; la parte afectada puede no estar al día."
+  "actions:held:FLOOR_CAD.csv": {
+   "sent_ts": 1797370496.41318,
+   "text": "Actions FLOOR_CAD.csv: 1 valor(es) retenido(s) en confirmación, se conserva el último válido: 20261214=2.75 (antes 2.5; corrección histórica (fuera de la ventana revisable); id 9036e1d95d83). Se aceptan si otra descarga correcta los confirma, o por decisión en data/_ingest/decisions/FLOOR_CAD.csv/"
   },
   "actions:job:recovery_steps:step:recovery_nzd_b2": {
    "sent_ts": 1797349303.9352863,
@@ -25,7 +25,7 @@
    "text": "mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, turno 2026-11-23T15:30Z–2026-11-24T15:30Z, commits 0a61a111, 3ae83f91, 8a5117ff, 6bca6297). — su registro ya no existe: sin evidencia de recuperación"
   },
   "proxy:active:NZD_CASH_ON": {
-   "sent_ts": 1797269437.1144137,
+   "sent_ts": 1797370496.41318,
    "text": "G8 · NZD_CASH_ON: PROXY activo = NZD_OCR. Un dato PROXY no vota. Cuando RBNZ B2 INM.DN.NZK (RBNZ vía proxy CF) vuelva, recuperación automática."
   }
  },
@@ -44,7 +44,11 @@
   },
   "actions:fetch_bis_policy_JP:degraded": {
    "day": "2026-12-15",
-   "ts": 1797349303.9352863
+   "ts": 1797370496.41318
+  },
+  "actions:held:FLOOR_CAD.csv": {
+   "day": "2026-12-15",
+   "ts": 1797370496.41318
   },
   "actions:job:recovery_steps:step:recovery_nzd_b2": {
    "day": "2026-12-15",
@@ -57,6 +61,10 @@
   "actions:usd_factor:duplicate_turn": {
    "day": "2026-12-15",
    "ts": 1797348648.7701585
+  },
+  "proxy:active:NZD_CASH_ON": {
+   "day": "2026-12-15",
+   "ts": 1797370496.41318
   }
  },
  "pending": []
