@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-18T20:16:40.346995Z",
+ "generated_utc": "2026-12-18T20:21:09.567264Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -111,22 +111,6 @@
    "status": "LATE",
    "age_business_days": 10,
    "publication_frequency": "derived",
-   "slow_fallback": false
-  },
-  {
-   "file": "SWPT.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-09",
-   "expected_obs": "2026-12-16",
-   "calendar": "US",
-   "basis": "OFICIAL_GENERAL",
-   "reason": null,
-   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
-   "flags": [
-    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA"
-   ],
-   "status": "LATE",
-   "publication_frequency": "weekly:THU",
    "slow_fallback": false
   }
  ],
@@ -1849,18 +1833,17 @@
   {
    "file": "OPTIONS_SURFACE.json",
    "state": "NOT_MONITORED",
-   "have_max": "2026-12-17",
+   "have_max": null,
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
-   "reason": "Dentro del presupuesto; calendario exacto de publicación sin validar",
+   "reason": "Sin observación legible para un feed del registro",
    "cause": null,
    "flags": [],
    "status": "EXCLUDED",
-   "age_business_days": 1,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta."
+   "note": "Inconsistencia en opciones: 'latest_session'"
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -2456,17 +2439,15 @@
   },
   {
    "file": "SWPT.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-09",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-16",
    "expected_obs": "2026-12-16",
    "calendar": "US",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
-   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
-   "flags": [
-    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA"
-   ],
-   "status": "LATE",
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "weekly:THU",
    "slow_fallback": false
   },
@@ -2483,7 +2464,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-18T17:31:03Z",
+   "have_max": "2026-12-18T20:16:43Z",
    "flags": []
   },
   {
