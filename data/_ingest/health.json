@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-17T23:23:03.269153Z",
+ "generated_utc": "2026-12-18T00:25:50.431471Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -32,7 +32,7 @@
    "cause": null,
    "flags": [],
    "status": "LATE",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate",
@@ -40,10 +40,28 @@
    "next_decision": "2027-02-04"
   },
   {
+   "file": "JP_POLICY.csv",
+   "state": "EVIDENCE_EXPIRED",
+   "have_max": "2026-12-15",
+   "expected_obs": null,
+   "calendar": "",
+   "basis": "PROVISIONAL",
+   "reason": "Verificación oficial caducada (2026-12-18T00:00:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
+   "cause": null,
+   "flags": [],
+   "status": "LATE",
+   "age_business_days": 3,
+   "publication_frequency": "event",
+   "slow_fallback": false,
+   "evidence_source": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261030a.pdf",
+   "evidence_expires_utc": "2026-12-18T00:00:00+00:00",
+   "next_decision": "2027-01-22"
+  },
+  {
    "file": "GBP_BILL_6M.csv",
    "state": "SOURCE_RANGE_GAP",
    "have_max": "2026-12-04",
-   "expected_obs": "2026-12-15",
+   "expected_obs": "2026-12-16",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": "La BoE publica su curva hasta 2026-12-16 sin el punto 0.5Y desde 2026-12-07 (8 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves",
@@ -74,7 +92,7 @@
     "BOE_0_5Y_NOT_PUBLISHED"
    ],
    "status": "SOURCE_GAP",
-   "age_business_days": 9,
+   "age_business_days": 10,
    "publication_frequency": "derived",
    "slow_fallback": false,
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
@@ -130,7 +148,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -145,7 +163,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -160,7 +178,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 3,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -175,7 +193,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -190,21 +208,21 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "AONIA.csv",
-   "state": "DUE",
-   "have_max": "2026-12-16",
-   "expected_obs": "2026-12-16",
+   "state": "CURRENT",
+   "have_max": "2026-12-17",
+   "expected_obs": "2026-12-17",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -212,7 +230,7 @@
   {
    "file": "FLOOR_USD.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-17",
+   "have_max": "2026-12-18",
    "expected_obs": "2026-12-15",
    "calendar": "US",
    "basis": "PROVISIONAL",
@@ -236,7 +254,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 0,
+   "age_business_days": 1,
    "publication_frequency": "event+daily",
    "slow_fallback": false
   },
@@ -251,7 +269,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "event+daily",
    "slow_fallback": false
   },
@@ -266,7 +284,7 @@
    "cause": null,
    "flags": [],
    "status": "LATE",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate",
@@ -275,21 +293,21 @@
   },
   {
    "file": "JP_POLICY.csv",
-   "state": "VERIFIED_POLICY",
+   "state": "EVIDENCE_EXPIRED",
    "have_max": "2026-12-15",
    "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
-   "reason": "Tipo vigente contrastado con decisión oficial; verificación limitada a siete días y a la próxima reunión. No es una nueva observación diaria.",
+   "reason": "Verificación oficial caducada (2026-12-18T00:00:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
-   "age_business_days": 2,
+   "status": "LATE",
+   "age_business_days": 3,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261030a.pdf",
    "evidence_expires_utc": "2026-12-18T00:00:00+00:00",
-   "next_decision": "2026-12-18"
+   "next_decision": "2027-01-22"
   },
   {
    "file": "CH_POLICY.csv",
@@ -302,7 +320,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 3,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.snb.ch/en/publications/communication/press-releases-restricted/pre_20261210",
@@ -320,7 +338,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.rba.gov.au/media-releases/2026/mr-26-33.html",
@@ -338,7 +356,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.rbnz.govt.nz/en/news-and-events/news/2026/12/ocr-increased-by-25-basis-points-to-3-percent",
@@ -482,7 +500,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -490,7 +508,7 @@
    "file": "GBP_BILL_6M.csv",
    "state": "SOURCE_RANGE_GAP",
    "have_max": "2026-12-04",
-   "expected_obs": "2026-12-15",
+   "expected_obs": "2026-12-16",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": "La BoE publica su curva hasta 2026-12-16 sin el punto 0.5Y desde 2026-12-07 (8 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves",
@@ -509,57 +527,57 @@
   },
   {
    "file": "GBP_BILL_1Y.csv",
-   "state": "CURRENT",
+   "state": "PENDING_TIME_UNKNOWN",
    "have_max": "2026-12-16",
-   "expected_obs": "2026-12-15",
+   "expected_obs": "2026-12-16",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "GBP_BILL_2Y.csv",
-   "state": "CURRENT",
+   "state": "PENDING_TIME_UNKNOWN",
    "have_max": "2026-12-16",
-   "expected_obs": "2026-12-15",
+   "expected_obs": "2026-12-16",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "GBP_BILL_5Y.csv",
-   "state": "CURRENT",
+   "state": "PENDING_TIME_UNKNOWN",
    "have_max": "2026-12-16",
-   "expected_obs": "2026-12-15",
+   "expected_obs": "2026-12-16",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "GBP_BILL_10Y.csv",
-   "state": "CURRENT",
+   "state": "PENDING_TIME_UNKNOWN",
    "have_max": "2026-12-16",
-   "expected_obs": "2026-12-15",
+   "expected_obs": "2026-12-16",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -700,49 +718,49 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "AUD_BILL_1M.csv",
-   "state": "DUE",
-   "have_max": "2026-12-16",
-   "expected_obs": "2026-12-16",
+   "state": "CURRENT",
+   "have_max": "2026-12-17",
+   "expected_obs": "2026-12-17",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "AUD_BILL_3M.csv",
-   "state": "DUE",
-   "have_max": "2026-12-16",
-   "expected_obs": "2026-12-16",
+   "state": "CURRENT",
+   "have_max": "2026-12-17",
+   "expected_obs": "2026-12-17",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "AUD_BILL_6M.csv",
-   "state": "DUE",
-   "have_max": "2026-12-16",
-   "expected_obs": "2026-12-16",
+   "state": "CURRENT",
+   "have_max": "2026-12-17",
+   "expected_obs": "2026-12-17",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -757,7 +775,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 6,
+   "age_business_days": 7,
    "publication_frequency": "weekly:FRI",
    "slow_fallback": false
   },
@@ -772,7 +790,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 6,
+   "age_business_days": 7,
    "publication_frequency": "weekly:FRI",
    "slow_fallback": false
   },
@@ -787,22 +805,22 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "RY_G8_GBP.csv",
-   "state": "CURRENT",
+   "state": "PENDING_TIME_UNKNOWN",
    "have_max": "2026-12-16",
-   "expected_obs": "2026-12-15",
+   "expected_obs": "2026-12-16",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
-   "age_business_days": 1,
+   "status": "PENDING",
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -817,7 +835,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -832,7 +850,7 @@
    "cause": null,
    "flags": [],
    "status": "PENDING",
-   "age_business_days": 0,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -847,7 +865,7 @@
    "cause": null,
    "flags": [],
    "status": "PENDING",
-   "age_business_days": 0,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -862,7 +880,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -905,7 +923,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -948,7 +966,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -963,7 +981,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -992,7 +1010,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1035,7 +1053,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false,
    "verified_download_utc": "2026-12-17T20:00:14Z"
@@ -1065,7 +1083,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 0,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1080,7 +1098,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1221,7 +1239,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 13,
+   "age_business_days": 14,
    "publication_frequency": "monthly:BD1",
    "slow_fallback": true
   },
@@ -1267,7 +1285,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1284,7 +1302,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1302,7 +1320,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "PENDING",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1320,7 +1338,7 @@
     "BOE_0_5Y_NOT_PUBLISHED"
    ],
    "status": "SOURCE_GAP",
-   "age_business_days": 9,
+   "age_business_days": 10,
    "publication_frequency": "derived",
    "slow_fallback": false,
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
@@ -1342,13 +1360,13 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
   {
    "file": "ACM_G8_AUD.csv",
-   "state": "DUE",
+   "state": "CURRENT",
    "have_max": "2026-12-16",
    "expected_obs": "2026-12-16",
    "calendar": "",
@@ -1359,8 +1377,8 @@
     "EXTERNAL_INPUTS_UNVERSIONED",
     "INPUT_VERSION_UNKNOWN"
    ],
-   "status": "PENDING",
-   "age_business_days": 1,
+   "status": "CURRENT",
+   "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1377,7 +1395,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1394,7 +1412,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 0,
+   "age_business_days": 1,
    "publication_frequency": "derived",
    "slow_fallback": false,
    "frequency_note": "Salida diaria estimada; curva oficial mensual + nominal 10Y diario (NOWCAST)"
@@ -1412,7 +1430,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1427,7 +1445,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 0,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1442,7 +1460,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 0,
+   "age_business_days": 1,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1457,7 +1475,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 7,
+   "age_business_days": 8,
    "publication_frequency": "weekly:FRI",
    "slow_fallback": false
   },
@@ -1472,7 +1490,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 3,
    "publication_frequency": "weekly",
    "slow_fallback": false,
    "input_evidence": {
@@ -1580,7 +1598,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 3,
    "publication_frequency": "weekly",
    "slow_fallback": false,
    "input_evidence": {
@@ -1688,7 +1706,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 3,
    "publication_frequency": "weekly",
    "slow_fallback": false,
    "input_evidence": {
@@ -1894,7 +1912,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1923,7 +1941,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 13,
+   "age_business_days": 14,
    "publication_frequency": "monthly:BD1",
    "slow_fallback": true
   },
@@ -2460,7 +2478,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-17T23:23:02Z",
+   "have_max": "2026-12-18T00:25:49Z",
    "flags": []
   },
   {
@@ -2486,9 +2504,9 @@
    "state": "CALENDAR_OK",
    "flags": [],
    "have_max": "2027-12-16",
-   "expected_obs": "2026-12-17",
+   "expected_obs": "2027-02-04",
    "publication_frequency": "event",
-   "reason": "Próxima decisión oficial 2026-12-17; última fecha publicada 2027-12-16"
+   "reason": "Próxima decisión oficial 2027-02-04; última fecha publicada 2027-12-16"
   },
   {
    "file": "manual/cb_meetings.csv:GB",
@@ -2496,9 +2514,9 @@
    "state": "CALENDAR_OK",
    "flags": [],
    "have_max": "2027-12-16",
-   "expected_obs": "2026-12-17",
+   "expected_obs": "2027-02-04",
    "publication_frequency": "event",
-   "reason": "Próxima decisión oficial 2026-12-17; última fecha publicada 2027-12-16"
+   "reason": "Próxima decisión oficial 2027-02-04; última fecha publicada 2027-12-16"
   },
   {
    "file": "manual/cb_meetings.csv:JP",
