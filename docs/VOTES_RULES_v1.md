@@ -11,7 +11,7 @@ Aprobado por Sander (FAMILIAS-00, 14-nov-2026 00:18 WAT; fallo de Gmail, 14-nov-
 
 ## Qué se escribe
 
-`data/votes.csv` solo crece. Una fila ya escrita no se reordena ni se reescribe. Una corrección, si llega a hacerla una persona, es una fila nueva; el ingestor no la genera solo: si `(fecha_cierre, script, ccy)` ya existe, no añade otra.
+`data/votes.csv` solo crece. Una fila ya escrita no se reordena. Una fila `FRESH`, y cualquier fila que ya tenga `id_correo`, no se reescribe. Una corrección, si llega a hacerla una persona, es una fila nueva. El ingestor no genera esa corrección: si `(fecha_cierre, script, ccy)` ya existe y no es un placeholder, no añade otra. Un placeholder escrito tras un fallo de Gmail (`MISSING`, `INGEST_INCOMPLETE`, o `STALE` con `id_correo` y `hora_recepcion_utc` vacíos) sí se sustituye en su sitio cuando una pasada posterior lee el correo real.
 
 Si dos pasadas suben `votes.csv` a la vez, `scripts/tools/git_push_retry.sh` no aplica `-X theirs` a ese fichero (orden ORDEN_ENZO_REVISION-TRIPLE-01 bloque 2, 14-nov-2026 19:16 WAT). El resto de ficheros sigue igual. En el conflicto se aborta esa resolución automática, se vuelve a leer el `votes.csv` de main y se añaden solo las filas cuya clave `(fecha_cierre, script, ccy)` no esté ya. Los bytes anteriores quedan como prefijo.
 

@@ -1,8 +1,7 @@
-"""Gmail API read 401/403: whitelisted reason and status, no body.
+"""Gmail API read errors: whitelisted reason and status, no body.
 
-Orden de Sander 14-nov-2026 15:47 WAT, narrowed 16:08 WAT (option A):
-the suffix is appended only for HTTP 401 or 403 on the read. The token
-exchange is unchanged, and a 503 keeps the previous log line.
+Auth 401/403 keep the previous suffix. A 503 now also logs the HTTP status
+and the whitelisted reason, still without error.message or the body.
 """
 import contextlib
 import csv
@@ -206,7 +205,7 @@ class GmailApiErrorFields(unittest.TestCase):
         self.assertNotIn("LEAK_RAW_GMAIL_BODY", str(caught.exception))
         self.assertNotIn("<html>", str(caught.exception))
 
-    def test_503_log_line_and_telegram_stay_unchanged(self):
+    def test_503_logs_http_status_and_whitelisted_reason_without_the_body(self):
         leak = "LEAK_503_BODY_not_for_the_log"
         body = json.dumps({
             "error": {
@@ -223,33 +222,23 @@ class GmailApiErrorFields(unittest.TestCase):
         http = self._http(503, body, headers={"X-Debug": LEAK_HEADER})
         rc, err = self._run(http)
         self._assert_rows(rc)
-        self.assertEqual(
-            err.strip(),
-            "Gmail failure (api) on attempt final. Session 2026-11-13.",
-        )
-        self.assertNotIn("gmail_reason", err)
-        self.assertNotIn("gmail_status", err)
+        expected = ("Gmail failure (api) on attempt final. Session 2026-11-13. "
+                    "HTTP 503 gmail_reason=backendError gmail_status=UNAVAILABLE")
+        self.assertEqual(err.strip(), expected)
         self.assertNotIn("oauth_error", err)
         self.assertIn("http_status=503", self.sent[0])
-        self.assertNotIn("gmail_reason", self.sent[0])
-        self.assertNotIn("gmail_status", self.sent[0])
+        self.assertIn("HTTP 503 gmail_reason=backendError gmail_status=UNAVAILABLE", self.sent[0])
         self.assertNotIn("oauth_error", self.sent[0])
-        self.assertNotIn("HTTP 503", err)
-        self.assertNotIn("HTTP 503", self.sent[0])
         self._assert_no_leak(err)
         self._assert_no_leak(self.sent[0])
         self.assertNotIn(leak, err)
         self.assertNotIn(leak, self.sent[0])
-        self.assertNotIn("backendError", err)
-        self.assertNotIn("UNAVAILABLE", err)
-        self.assertNotIn("backendError", self.sent[0])
-        self.assertNotIn("UNAVAILABLE", self.sent[0])
         with self.assertRaises(V.GmailError) as caught:
             V.fetch_messages("cid", "sec", "ref", http, sleep=lambda _s: None)
         self.assertEqual(caught.exception.kind, "api")
         self.assertEqual(caught.exception.status, 503)
-        self.assertIsNone(caught.exception.gmail_reason)
-        self.assertIsNone(caught.exception.gmail_status)
+        self.assertEqual(caught.exception.gmail_reason, "backendError")
+        self.assertEqual(caught.exception.gmail_status, "UNAVAILABLE")
         self.assertNotIn(leak, str(caught.exception))
         self.assertNotIn("backendError", str(caught.exception))
 

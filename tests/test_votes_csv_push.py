@@ -141,6 +141,24 @@ class VotesPush(unittest.TestCase):
         again = M.merge_votes_bytes(merged, other)
         self.assertEqual(again, merged)
 
+    def test_placeholder_missing_is_replaced_and_fresh_stays(self):
+        main_bytes = (
+            HEADER
+            + row("2026-11-12", "E21", "EUR", "FRESH")
+            + row("2026-11-13", "RISK_G8", "G8", "MISSING")
+        ).encode("utf-8")
+        other = (
+            HEADER
+            + row("2026-11-12", "E21", "EUR", "CHANGED")
+            + row("2026-11-13", "RISK_G8", "G8", "FRESH")
+        ).encode("utf-8")
+        merged = M.merge_votes_bytes(main_bytes, other)
+        text = merged.decode("utf-8")
+        self.assertIn("2026-11-12,E21,EUR,FRESH", text)
+        self.assertNotIn("CHANGED", text)
+        self.assertIn("2026-11-13,RISK_G8,G8,FRESH", text)
+        self.assertNotIn("MISSING", text)
+
 
 if __name__ == "__main__":
     unittest.main()
