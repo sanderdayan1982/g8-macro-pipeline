@@ -1,11 +1,11 @@
 {
- "generated_utc": "2026-12-18T00:25:49Z",
+ "generated_utc": "2026-12-18T01:02:39Z",
  "section_numbering": "00-07",
  "doctrine": "Contexto de composición. La dirección nace en el embudo 7+1 (TradingView); el dashboard informa, no decide. Ninguna línea es una señal de entrada.",
  "as_of": {
-  "rates": "2026-12-17",
+  "rates": "2026-12-18",
   "cot": "2026-12-08",
-  "options": null,
+  "options": "2026-12-16",
   "metals": "2026-12-15",
   "s01b": "2026-12-17",
   "factor": "2026-12-17"
@@ -26,11 +26,11 @@
   },
   {
    "sec": "§03 Term premium",
-   "text": "TP/NOM bajo el umbral configurado (60 %, heurístico) y sin salto diario extremo"
+   "text": "JPY ΔTP 1d extremo"
   },
   {
    "sec": "§01 Spread 10Y vs USD",
-   "text": "JPY−USD -229 bp (z suelo) · GBP−USD +7 bp (z suelo) · AUD−USD -16 bp (z suelo) · NZD−USD -30 bp (z suelo)"
+   "text": "GBP−USD +7 bp (z suelo) · AUD−USD -16 bp (z suelo) · NZD−USD -30 bp (z suelo)"
   },
   {
    "sec": "§01 REAL 10Y vs USD",
@@ -121,43 +121,42 @@
   {
    "ccy": "JPY",
    "flags": [
-    "vs USD z suelo",
     "COT DIV LF/AM"
    ],
-   "nom": 2.6137,
-   "real": 0.7928,
-   "be": 1.821,
-   "nom_asof": "2026-12-17",
-   "tp": 1.3964,
-   "tp_z": -2.0260169584518586,
-   "tp_asof": "2026-12-16",
+   "nom": 2.702,
+   "real": 0.8329,
+   "be": 1.8692,
+   "nom_asof": "2026-12-18",
+   "tp": 1.5135,
+   "tp_z": -1.5486360187824448,
+   "tp_asof": "2026-12-17",
    "rfr": 1.228,
    "floor_bp": -2.2,
    "floor_badge": "AMPLE",
-   "vs_usd_bp": -228.6,
-   "real_vs_usd_bp": -201.7,
-   "real_vs_usd_z": -1.76,
+   "vs_usd_bp": -219.8,
+   "real_vs_usd_bp": -197.7,
+   "real_vs_usd_z": -1.54,
    "lf_z": 1.14,
    "cot_state": "NEUTRAL"
   },
   {
    "ccy": "AUD",
    "flags": [
-    "NOM/REAL/BE EST 16-12 ±6 pb (curva F2 RBA 09-12; vs USD y alertas con RBA)",
+    "NOM/REAL/BE EST 17-12 ±7 pb (curva F2 RBA 09-12; vs USD y alertas con RBA)",
     "TP curva arrastrada (ffill)",
     "REAL vs USD z suelo",
     "vs USD z suelo"
    ],
-   "nom": 4.6627,
-   "real": 2.5702,
-   "be": 2.0925,
-   "nom_asof": "2026-12-16",
+   "nom": 4.7051,
+   "real": 2.602,
+   "be": 2.1031,
+   "nom_asof": "2026-12-17",
    "nom_rba": 4.762,
    "nom_rba_asof": "2026-12-09",
    "nom_est": true,
-   "tp": 0.9846,
-   "tp_z": -0.8494555725062454,
-   "tp_asof": "2026-12-16",
+   "tp": 0.9858,
+   "tp_z": -0.8406807613861874,
+   "tp_asof": "2026-12-17",
    "rfr": 4.85,
    "floor_bp": 0.0,
    "floor_badge": "AMPLE",
@@ -215,7 +214,8 @@
    "flags": [
     "NOM SNB live",
     "REAL ex post (nom − IPC a/a BFS 11/2026); BE = IPC a/a, no breakeven",
-    "TP ACM K=3 (nowcast 10Y)"
+    "TP ACM K=3 (nowcast 10Y)",
+    "walls PROXY"
    ],
    "nom": 0.51,
    "real": -0.89,
@@ -234,19 +234,14 @@
    "cot_state": "NEUTRAL"
   }
  ],
- "notes": [
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
-  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')"
- ],
  "doctor_summary": {
   "priority_counts": {
-   "daily": 10,
+   "daily": 13,
    "weekly": 1,
    "monthly": 0,
    "prohibited": 0
   },
-  "incidents_count": 11,
-  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 10 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 3 publicaciones, cabían 1,\n• [1º/WARNING] actions:fetch_bis_ocr:degraded: Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallba\n• [1º/WARNING] actions:fetch_bis_policy_JP:degraded: Actions fetch_bis_policy_JP: ejecución DEGRADADA — API BIS por detrás del bulk (API 202209\n• [1º/WARNING] actions:job:recovery_steps:step:recovery_nzd_b2: Actions recovery_steps: el paso recovery_nzd_b2 terminó con código 1 (ver el registro del \n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t"
+  "incidents_count": 14,
+  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 13 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/ERROR] CHF_CPI_YOY.csv: LAST_FETCH_FAILED\n• [1º/ERROR] fetch_chf_cpi: rc=1 (failing_since=2026-12-18T01:01:14Z)\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 3 publicaciones, cabían 1,\n• [1º/WARNING] actions:fetch_bis_ocr:degraded: Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallba\n• [1º/WARNING] actions:fetch_bis_policy_JP:degraded: Actions fetch_bis_policy_JP: ejecución DEGRADADA — API BIS por detrás del bulk (API 202209"
  }
 }
