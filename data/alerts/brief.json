@@ -1,10 +1,10 @@
 {
- "generated_utc": "2026-12-18T20:16:43Z",
+ "generated_utc": "2026-12-18T21:05:36Z",
  "section_numbering": "00-07",
  "doctrine": "Contexto de composición. La dirección nace en el embudo 7+1 (TradingView); el dashboard informa, no decide. Ninguna línea es una señal de entrada.",
  "as_of": {
   "rates": "2026-12-18",
-  "cot": "2026-12-08",
+  "cot": "2026-12-16",
   "options": "2026-12-17",
   "metals": "2026-12-15",
   "s01b": "2026-12-17",
@@ -13,7 +13,7 @@
  "gates": {
   "pos_twin": {
    "status": "PASSED",
-   "label": "POS twin-test: PASSED (60 barras, 16.0 sem)",
+   "label": "POS twin-test: PASSED (60 barras, 16.4 sem)",
    "bars": 60,
    "from": "2026-08-25",
    "to": "2026-09-29"
@@ -42,7 +42,7 @@
   },
   {
    "sec": "COT · fuera de la página",
-   "text": "EUR CROWD SHORT (LF z -2.49) · GBP STRETCH- (LF z -1.57) · JPY divergencia LF/AM"
+   "text": "EUR CROWD SHORT (LF z -2.31) · GBP STRETCH- (LF z -1.62)"
   },
   {
    "sec": "§01-b CTF",
@@ -73,7 +73,7 @@
    "vs_usd_bp": null,
    "real_vs_usd_bp": null,
    "real_vs_usd_z": null,
-   "lf_z": 0.72,
+   "lf_z": 0.75,
    "cot_state": "NEUTRAL"
   },
   {
@@ -92,7 +92,7 @@
    "vs_usd_bp": -170.7,
    "real_vs_usd_bp": -152.6,
    "real_vs_usd_z": -1.13,
-   "lf_z": -2.49,
+   "lf_z": -2.31,
    "cot_state": "CROWD SHORT"
   },
   {
@@ -100,7 +100,8 @@
    "flags": [
     "TP curva arrastrada (ffill)",
     "REAL vs USD z suelo",
-    "vs USD z suelo"
+    "vs USD z suelo",
+    "COT DIV LF/AM"
    ],
    "nom": 5.0402,
    "real": 1.928,
@@ -115,14 +116,12 @@
    "vs_usd_bp": 14.0,
    "real_vs_usd_bp": -88.2,
    "real_vs_usd_z": -1.96,
-   "lf_z": -1.57,
+   "lf_z": -1.62,
    "cot_state": "STRETCH-"
   },
   {
    "ccy": "JPY",
-   "flags": [
-    "COT DIV LF/AM"
-   ],
+   "flags": [],
    "nom": 2.702,
    "real": 0.8329,
    "be": 1.8692,
@@ -136,7 +135,7 @@
    "vs_usd_bp": -219.8,
    "real_vs_usd_bp": -197.7,
    "real_vs_usd_z": -1.54,
-   "lf_z": 1.14,
+   "lf_z": 0.4,
    "cot_state": "NEUTRAL"
   },
   {
@@ -163,7 +162,7 @@
    "vs_usd_bp": -23.2,
    "real_vs_usd_bp": -26.9,
    "real_vs_usd_z": -2.41,
-   "lf_z": 0.06,
+   "lf_z": 0.43,
    "cot_state": "NEUTRAL"
   },
   {
@@ -188,7 +187,7 @@
    "vs_usd_bp": -25.0,
    "real_vs_usd_bp": -27.6,
    "real_vs_usd_z": -1.77,
-   "lf_z": -1.4,
+   "lf_z": -1.31,
    "cot_state": "NEUTRAL"
   },
   {
@@ -209,7 +208,7 @@
    "vs_usd_bp": -88.0,
    "real_vs_usd_bp": -88.0,
    "real_vs_usd_z": -1.5,
-   "lf_z": 0.02,
+   "lf_z": 0.04,
    "cot_state": "NEUTRAL"
   },
   {
@@ -233,18 +232,18 @@
    "vs_usd_bp": -437.5,
    "real_vs_usd_bp": null,
    "real_vs_usd_z": null,
-   "lf_z": -0.78,
+   "lf_z": -0.91,
    "cot_state": "NEUTRAL"
   }
  ],
  "doctor_summary": {
   "priority_counts": {
-   "daily": 14,
+   "daily": 11,
    "weekly": 1,
    "monthly": 0,
    "prohibited": 0
   },
-  "incidents_count": 15,
-  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 14 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1,\n• [1º/WARNING] actions:fetch_bis_ocr:degraded: Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallba\n• [1º/WARNING] actions:job:recovery_steps:step:recovery_nzd_b2: Actions recovery_steps: el paso recovery_nzd_b2 terminó con código 1 (ver el registro del \n• [1º/WARNING] actions:job:votes_steps:step:votes_ingest: Actions votes_steps: el paso votes_ingest terminó con código 1 (ver el registro del job). \n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t"
+  "incidents_count": 12,
+  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 11 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 3 publicaciones, cabían 1,\n• [1º/WARNING] actions:fetch_bis_ocr:degraded: Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallba\n• [1º/WARNING] actions:job:recovery_steps:step:recovery_nzd_b2: Actions recovery_steps: el paso recovery_nzd_b2 terminó con código 1 (ver el registro del \n• [1º/WARNING] actions:job:votes_steps:step:votes_ingest: Actions votes_steps: el paso votes_ingest terminó con código 1 (ver el registro del job). \n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t"
  }
 }
