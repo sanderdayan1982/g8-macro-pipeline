@@ -936,7 +936,11 @@ class Mapping(unittest.TestCase):
                  "ACM_G8_NZD_phi_shadow.json", "CB_EVENT_48H_shadow.json", "CME_OPTIONS_C1_shadow.json", "CME_FXVOL_shadow.json",
                  "CHF_NOWCAST_shadow.json", "CHF_SPOT_2Y_daily_shadow.csv", "CHF_SPOT_5Y_daily_shadow.csv",
                  "S01B_shadow_a3.json",
-                 "argos_rates.json"}  # FLUJOS-01 Sander 12-nov-2026: derivado del render, sin regla de frescura nueva
+                 "argos_rates.json",  # FLUJOS-01 Sander 12-nov-2026: derivado del render, sin regla de frescura nueva
+                 # pasada 18-dic-2026: columnas opcionales del mismo libro B2 (t647u/t694u) y filters_size (t656u), sin regla de frescura propia
+                 "NZD_OCR_RBNZ.csv", "NZD_ODR_RBNZ.csv", "NZD_ORRF_RBNZ.csv",
+                 "NZD_SWAP_1Y.csv", "NZD_SWAP_2Y.csv", "NZD_SWAP_10Y.csv", "NZD_SWAP_2_10_BPS.csv",
+                 "filters_size.csv"}
         # t336u, orden expresa Sander 22-nov: SWPT.csv sale del extra; ya tiene regla semanal propia
         self.assertEqual(sorted(files - set(OUT) - extra), [])
 

@@ -66,7 +66,9 @@ class VoteDirZero(unittest.TestCase):
         path = os.path.join(tmp, "votes.csv")
         shutil.copy(src, path)
         before = Path(path).read_bytes()
-        hist = [r for r in csv.DictReader(io.StringIO(before.decode("utf-8"))) if r["script"] == "FFVA_G8"]
+        # pasada 18-dic-2026: mismo corte de fecha que hist_after (antes comparaba todo el histórico con el tramo <= 11-dic)
+        hist = [r for r in csv.DictReader(io.StringIO(before.decode("utf-8")))
+                if r["script"] == "FFVA_G8" and r["fecha_cierre"] <= "2026-12-11"]
         self.assertTrue(any(r["voto"] in ("+1", "-1") for r in hist))  # el histórico sí votó
         rows = V.rows_from_messages(ALL_MAILS, SESSION, True)
         V.append_rows(path, rows)

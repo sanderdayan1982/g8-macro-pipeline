@@ -55,7 +55,11 @@ class F1Config(unittest.TestCase):
                  "CHF_NOWCAST_shadow.json", "CHF_SPOT_2Y_daily_shadow.csv", "CHF_SPOT_5Y_daily_shadow.csv",
                  "S01B_shadow_a3.json",
                  "argos_rates.json",  # FLUJOS-01 Sander 12-nov-2026: derivado del render, sin regla de frescura nueva
-                 "SWPT.csv"}  # t334u, orden expresa Sander 22-nov: regla de calendario bloqueada por NOT_INGESTED existente
+                 "SWPT.csv",  # t334u, orden expresa Sander 22-nov: regla de calendario bloqueada por NOT_INGESTED existente
+                 # pasada 18-dic-2026: columnas opcionales del mismo libro B2 (t647u/t694u) y filters_size (t656u), sin regla de frescura propia
+                 "NZD_OCR_RBNZ.csv", "NZD_ODR_RBNZ.csv", "NZD_ORRF_RBNZ.csv",
+                 "NZD_SWAP_1Y.csv", "NZD_SWAP_2Y.csv", "NZD_SWAP_10Y.csv", "NZD_SWAP_2_10_BPS.csv",
+                 "filters_size.csv"}
         self.assertEqual(sorted(files - covered - extra), [], "ficheros de data/ sin regla")
         self.assertIn("BOOK_RISK.json", files)                 # derivado de USD_FACTOR (libro), sin frescura propia
 
