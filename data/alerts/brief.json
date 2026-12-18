@@ -1,11 +1,11 @@
 {
- "generated_utc": "2026-12-18T15:31:43Z",
+ "generated_utc": "2026-12-18T15:52:13Z",
  "section_numbering": "00-07",
  "doctrine": "Contexto de composición. La dirección nace en el embudo 7+1 (TradingView); el dashboard informa, no decide. Ninguna línea es una señal de entrada.",
  "as_of": {
   "rates": "2026-12-18",
   "cot": "2026-12-08",
-  "options": "2026-12-17",
+  "options": null,
   "metals": "2026-12-15",
   "s01b": "2026-12-18",
   "factor": "2026-12-18"
@@ -22,7 +22,7 @@
  "bullets": [
   {
    "sec": "§02 Floor spreads",
-   "text": "USD +3.0 bp TIGHT · EUR -5.7 bp AMPLE (z extremo) · GBP -1.3 bp AMPLE (z extremo) · NZD +5.0 bp TIGHT"
+   "text": "EUR -5.7 bp AMPLE (z extremo) · GBP -1.3 bp AMPLE (z extremo) · NZD +5.0 bp TIGHT"
   },
   {
    "sec": "§03 Term premium",
@@ -67,9 +67,9 @@
    "tp": 1.2507,
    "tp_z": -0.4146025630676192,
    "tp_asof": "2026-12-16",
-   "rfr": 4.18,
-   "floor_bp": 3.0,
-   "floor_badge": "TIGHT",
+   "rfr": 4.17,
+   "floor_bp": 2.0,
+   "floor_badge": "AMPLE",
    "vs_usd_bp": null,
    "real_vs_usd_bp": null,
    "real_vs_usd_z": null,
@@ -214,8 +214,7 @@
    "flags": [
     "NOM SNB live",
     "REAL ex post (nom − IPC a/a BFS 11/2026); BE = IPC a/a, no breakeven",
-    "TP ACM K=3 (nowcast 10Y)",
-    "walls PROXY"
+    "TP ACM K=3 (nowcast 10Y)"
    ],
    "nom": 0.51,
    "real": -0.89,
@@ -234,6 +233,11 @@
    "cot_state": "NEUTRAL"
   }
  ],
+ "notes": [
+  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
+  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
+  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')"
+ ],
  "doctor_summary": {
   "priority_counts": {
    "daily": 14,
@@ -242,6 +246,6 @@
    "prohibited": 0
   },
   "incidents_count": 15,
-  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 14 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 3 publicaciones, cabían 1,\n• [1º/WARNING] actions:fetch_bis_ocr:degraded: Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallba\n• [1º/WARNING] actions:fetch_chf_cpi:fail: Actions fetch_chf_cpi: descarga fallida — FAIL_TRANSIENT presupuesto insuficiente para el \n• [1º/WARNING] actions:job:recovery_steps:step:recovery_nzd_b2: Actions recovery_steps: el paso recovery_nzd_b2 terminó con código 1 (ver el registro del \n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t"
+  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 14 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/WARNING] CME_C1_public.json: Proyección pública en UNAVAILABLE\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1,\n• [1º/WARNING] actions:fetch_bis_ocr:degraded: Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallba\n• [1º/WARNING] actions:job:recovery_steps:step:recovery_nzd_b2: Actions recovery_steps: el paso recovery_nzd_b2 terminó con código 1 (ver el registro del \n• [1º/WARNING] actions:job:votes_steps:step:votes_ingest: Actions votes_steps: el paso votes_ingest terminó con código 1 (ver el registro del job). \n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t"
  }
 }
