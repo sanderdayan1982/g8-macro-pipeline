@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-18T01:02:36.656185Z",
+ "generated_utc": "2026-12-18T02:17:54.958256Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -134,7 +134,7 @@
    "slow_fallback": false
   }
  ],
- "unknown_count": 0,
+ "unknown_count": 1,
  "source_gaps": [
   {
    "file": "GBP_BILL_6M.csv",
@@ -1061,19 +1061,20 @@
   },
   {
    "file": "NZD_CASH_ON.csv",
-   "state": "VERIFIED_SPARSE",
+   "state": "CURRENT",
    "have_max": "2026-12-16",
    "expected_obs": "2026-12-15",
    "calendar": "NZ",
    "basis": "PROVISIONAL",
-   "reason": "Última observación disponible en B2 diario, contrastada con descarga y publicación. Los huecos de cash del proveedor se conservan; no se inventan valores diarios.",
+   "reason": "Falta comprobar la última publicación B2 o su recepción íntegra. Una observación cash dispersa no se rellena.",
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "UNKNOWN",
    "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false,
-   "verified_download_utc": "2026-12-17T20:00:14Z"
+   "verified_download_utc": "2026-12-17T20:00:14Z",
+   "expected_resolution_utc": "2026-12-18T18:30:00Z"
   },
   {
    "file": "NZD_IIB_2025.csv",
@@ -1470,7 +1471,7 @@
    "file": "S01B.json",
    "state": "NOT_MONITORED",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "TARGET",
    "basis": "EXCLUIDO_DE_CAMBIOS_F6",
    "reason": "Fecha del panel contrastada con estado y log definitivos CTF; no certifica por sí sola todas las entradas macro.",
@@ -1862,18 +1863,17 @@
   {
    "file": "OPTIONS_SURFACE.json",
    "state": "NOT_MONITORED",
-   "have_max": "2026-12-16",
+   "have_max": null,
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
-   "reason": "Dentro del presupuesto; calendario exacto de publicación sin validar",
+   "reason": "Sin observación legible para un feed del registro",
    "cause": null,
    "flags": [],
    "status": "EXCLUDED",
-   "age_business_days": 2,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta."
+   "note": "Inconsistencia en opciones: 'latest_session'"
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -2490,7 +2490,7 @@
    "state": "CURRENT",
    "status": "CURRENT",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "reason": "Última evaluación definitiva; PROVISIONAL no cuenta como cierre",
    "flags": []
   },
@@ -2498,7 +2498,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-17T22:45:47Z",
+   "have_max": "2026-12-18T02:17:54Z",
    "flags": []
   },
   {
