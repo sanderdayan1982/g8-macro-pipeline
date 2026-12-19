@@ -1,8 +1,8 @@
 {
  "active": {
   "actions:daily_update:duplicate_turn": {
-   "sent_ts": 1797625261.8401763,
-   "text": "mismo feed publicado dos veces en el mismo turno (daily_update: 3 publicaciones, cabían 1, turno 2026-12-17T21:30Z–2026-12-18T21:30Z, commits 2c589f06, 8cf4a9fe, 015099c1). — su registro ya no existe: sin evidencia de recuperación"
+   "sent_ts": 1797700393.0815518,
+   "text": "mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1, turno 2026-12-18T21:30Z–2026-12-21T21:30Z, commits 0862d9ef, cd92ea4a)."
   },
   "actions:fetch_bis_ocr:degraded": {
    "sent_ts": 1797626984.3473408,
@@ -20,17 +20,17 @@
    "sent_ts": 1797642138.0458813,
    "text": "Actions fetch_us_bills: descarga fallida — FAIL_ACCESS 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=2021-12-20&coed=2026-12-19). Se conserva lo publicado; el dato no se actualizó."
   },
+  "actions:job:daily:step:us_bills": {
+   "sent_ts": 1797700393.0815518,
+   "text": "Actions daily: el paso us_bills terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
+  },
   "actions:job:intraday:step:us_bills": {
-   "sent_ts": 1797642138.0458813,
-   "text": "Actions intraday: el paso us_bills terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
+   "sent_ts": 1797700393.0815518,
+   "text": "Actions intraday: el paso us_bills terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido. — sigue abierta: el paso no ha vuelto a terminar correctamente"
   },
   "actions:job:recovery_steps:step:recovery_nzd_b2": {
    "sent_ts": 1797626984.3473408,
    "text": "Actions recovery_steps: el paso recovery_nzd_b2 terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
-  },
-  "actions:job:votes_steps:step:votes_ingest": {
-   "sent_ts": 1797607904.1023269,
-   "text": "Actions votes_steps: el paso votes_ingest terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
   },
   "actions:metals:duplicate_turn": {
    "sent_ts": 1797615064.5547833,
@@ -41,15 +41,19 @@
    "text": "mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, turno 2026-11-23T15:30Z–2026-11-24T15:30Z, commits 0a61a111, 3ae83f91, 8a5117ff, 6bca6297). — su registro ya no existe: sin evidencia de recuperación"
   },
   "proxy:active:NZD_CASH_ON": {
-   "sent_ts": 1797555760.4245315,
+   "sent_ts": 1797700393.0815518,
    "text": "G8 · NZD_CASH_ON: PROXY activo = NZD_OCR. Un dato PROXY no vota. Cuando RBNZ B2 INM.DN.NZK (RBNZ vía proxy CF) vuelva, recuperación automática."
   }
  },
  "doctor": {
-  "day": "2026-12-18",
-  "digest": "07c5d7e1"
+  "day": "2026-12-19",
+  "digest": "27af8ceb"
  },
  "notified_day": {
+  "actions:daily_update:duplicate_turn": {
+   "day": "2026-12-19",
+   "ts": 1797700393.0815518
+  },
   "actions:fetch_chf_cpi:fail": {
    "day": "2026-12-19",
    "ts": 1797642138.0458813
@@ -62,9 +66,21 @@
    "day": "2026-12-19",
    "ts": 1797642138.0458813
   },
+  "actions:job:daily:step:us_bills": {
+   "day": "2026-12-19",
+   "ts": 1797700393.0815518
+  },
   "actions:job:intraday:step:us_bills": {
    "day": "2026-12-19",
-   "ts": 1797642138.0458813
+   "ts": 1797700393.0815518
+  },
+  "actions:job:votes_steps:step:votes_ingest": {
+   "day": "2026-12-19",
+   "ts": 1797700393.0815518
+  },
+  "proxy:active:NZD_CASH_ON": {
+   "day": "2026-12-19",
+   "ts": 1797700393.0815518
   }
  },
  "pending": []
