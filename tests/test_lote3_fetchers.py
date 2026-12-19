@@ -92,6 +92,10 @@ class Base(object):
         # los contratos de reintento/aplazamiento de este lote se refieren a la fuente principal (stats.bis.org).
         if self.script in ("fetch_bis_policy", "fetch_bis_ocr"):
             return [c for c in calls if "stats.bis.org" in c]
+        if self.script == "fetch_sofr":
+            # 2026-12-19: si FRED falla se consulta el publicador oficial NY Fed; los contratos
+            # de reintento/aplazamiento de este lote siguen midiendo solo fredgraph.
+            return [c for c in calls if "fredgraph" in c]
         return calls
 
     def new_row(self):
@@ -129,7 +133,11 @@ class Base(object):
         self.assertEqual(bo, self.orig_bytes)
         self.assertEqual(bn, self.orig_bytes)
         self.assertEqual(len(self.primary(calls)), 4)
-        self.assertEqual(clock.slept, [10, 40, 90])
+        if self.script == "fetch_sofr":
+            # FRED 503 agota 1+3; el respaldo NY Fed también reintenta. El contrato del lote es el de FRED.
+            self.assertEqual(clock.slept[:3], [10, 40, 90])
+        else:
+            self.assertEqual(clock.slept, [10, 40, 90])
 
     def test_F2_truncated_response_kept(self):
         keep = self.window_rows(self.rows, H.NOW)

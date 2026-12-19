@@ -78,11 +78,12 @@ class _Requests(object):
         self._max_attempts = max_attempts          # Acta P-4: fuente complementaria = 1 intento, sin gastar presupuesto
         self.exceptions = self
 
-    def get(self, url, params=None, headers=None, timeout=None, **_ignored):
+    def get(self, url, params=None, headers=None, timeout=None, connect_timeout=None, **_ignored):
         if params:
             url = url + ("&" if "?" in url else "?") + urlencode(params)
         read_t = float(timeout) if isinstance(timeout, (int, float)) else 60.0
-        return self._ctx._get(url, self._provider, headers or {}, read_t, self._nf, self._validate, self._max_attempts)
+        return self._ctx._get(url, self._provider, headers or {}, read_t, self._nf, self._validate,
+                              self._max_attempts, connect_timeout)
 
 
 def _load_json(path, default):
@@ -155,15 +156,18 @@ class Ingest(object):
     def requests(self, provider="generic", not_found_is_no_publication=False, validate=None, max_attempts=None):
         return _Requests(self, provider, not_found_is_no_publication, validate, max_attempts)
 
-    def _get(self, url, provider, headers, read_t, nf, validate, max_attempts=None):
+    def _get(self, url, provider, headers, read_t, nf, validate, max_attempts=None, connect_timeout=None):
         key = provider
         if not hasattr(self, "_defer"):
             self._defer = defer.Store(os.path.join(self.root, defer.REL_DIR), now=self.now)
         scope = defer.scope_for(url)
         nbs = [x for x in (self.not_before.get(key), self._defer.get(scope)) if x]
         nb = max(nbs) if nbs else None                  # el límite compartido del ámbito también cuenta (hallazgo #5)
+        # Por defecto 10 s (igual que antes). Un descargador puede pedir más si el origen tarda en aceptar TCP
+        # (BFS DAM 2026-12-19: tres timeouts de ~10 s y el 4.º reintento no cupo en el tope de 120 s).
+        ct = float(connect_timeout) if isinstance(connect_timeout, (int, float)) else min(10.0, read_t)
         res = g8http.fetch(url, provider=provider, headers=headers, budget=self.budget, read_timeout=read_t,
-                           connect_timeout=min(10.0, read_t), not_found_is_no_publication=nf, validate=validate,
+                           connect_timeout=min(ct, read_t), not_found_is_no_publication=nf, validate=validate,
                            not_before=nb, transport=TEST_TRANSPORT, now=self.now, sleep=_sleep_for(self.now),
                            max_attempts=max_attempts or g8http.MAX_ATTEMPTS)
         rec = res.record()

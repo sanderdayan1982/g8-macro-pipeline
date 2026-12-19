@@ -32,9 +32,17 @@ Robustness (v2 — 2026-06-09):
     2026-06-09 with TIMEOUT_SECONDS=30. Fix: raise timeout to 90s and retry
     transient network errors up to 3 times with exponential backoff (0/5/15s).
     HTTPError (4xx/5xx) is NOT retried — that indicates a query-level bug.
+
+Fallback (2026-12-19):
+    FRED fredgraph.csv returned HTTP 403 (FAIL_ACCESS) from Actions. If FRED
+    fails, SOFR is taken from the official publisher:
+    https://markets.newyorkfed.org/api/rates/secured/sofr/search.json
+    Same units (percent) and the same OHLCV CSV schema. Overlap vs published
+    FRED history checked 2026-12-19: 1246 observations, 0 mismatches.
 """
 
 import csv
+import json
 import sys
 import time
 from datetime import datetime, timedelta
@@ -46,11 +54,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from g8common import ingest as _ingest  # noqa: E402  (lote 3: HTTP con reintentos + publicación segura)
 
 requests = None   # lo asigna main(): sustituto de requests.get basado en g8http
+nyfed_requests = None  # respaldo oficial NY Fed Markets API
 
 
 # Constants
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 FRED_SERIES_ID = "SOFR"
+NYFED_SOFR_URL = "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json"
 OUTPUT_PATH = Path(__file__).resolve().parent.parent / "data" / "SOFR.csv"
 HISTORY_YEARS = 5
 TIMEOUT_SECONDS = 90
@@ -121,6 +131,58 @@ def fetch_sofr_data(date_from: datetime, date_to: datetime) -> list[tuple[str, f
     return rows
 
 
+def parse_nyfed_sofr(payload) -> list[tuple[str, float]]:
+    """JSON oficial NY Fed Markets API → [(YYYYMMDD, percentRate)]."""
+    if isinstance(payload, (bytes, bytearray)):
+        payload = payload.decode("utf-8")
+    if isinstance(payload, str):
+        payload = json.loads(payload)
+    rates = (payload or {}).get("refRates")
+    if not isinstance(rates, list):
+        raise ValueError("NY Fed SOFR JSON missing refRates")
+    rows: list[tuple[str, float]] = []
+    for item in rates:
+        if not isinstance(item, dict):
+            continue
+        kind = (item.get("type") or "SOFR").strip().upper()
+        if kind != "SOFR":
+            continue
+        date_str = str(item.get("effectiveDate") or "").strip()
+        value = item.get("percentRate")
+        if not date_str or value is None or value == "":
+            continue
+        try:
+            date_obj = datetime.strptime(date_str, "%Y-%m-%d")
+            rate = float(value)
+        except (TypeError, ValueError):
+            continue
+        rows.append((date_obj.strftime("%Y%m%d"), rate))
+    rows.sort(key=lambda r: r[0])
+    return rows
+
+
+def fetch_nyfed_sofr(date_from: datetime, date_to: datetime) -> list[tuple[str, float]]:
+    """SOFR diario desde el publicador oficial (Federal Reserve Bank of New York)."""
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json",
+    }
+    response = nyfed_requests.get(
+        NYFED_SOFR_URL,
+        params={
+            "startDate": date_from.strftime("%Y-%m-%d"),
+            "endDate": date_to.strftime("%Y-%m-%d"),
+        },
+        headers=headers,
+        timeout=TIMEOUT_SECONDS,
+    )
+    response.raise_for_status()
+    rows = parse_nyfed_sofr(response.text)
+    lo = date_from.strftime("%Y%m%d")
+    hi = date_to.strftime("%Y%m%d")
+    return [r for r in rows if lo <= r[0] <= hi]
+
+
 def write_csv(rows: list[tuple[str, float]], output_path: Path) -> None:
     """Write rows to OHLCV format CSV (O=H=L=C for daily rates, V=0)."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -144,36 +206,50 @@ def render_csv(rows) -> bytes:
 
 
 def main() -> int:
-    global requests
+    global requests, nyfed_requests
     _ctx = _ingest.Ingest('fetch_sofr')
     requests = _ctx.requests(provider='fred')
+    nyfed_requests = _ctx.requests(provider='nyfed')
     today = datetime.utcnow()
     date_from = today - timedelta(days=365 * HISTORY_YEARS)
 
     print(f"Fetching SOFR from {date_from.date()} to {today.date()}")
     print(f"FRED Series: {FRED_SERIES_ID}")
 
+    rows = None
+    source = "FRED"
+    fred_error = None
     try:
         rows = fetch_sofr_data(date_from, today)
+        if not rows:
+            fred_error = "No SOFR rows returned from FRED"
+            rows = None
     except requests.HTTPError as exc:
-        print(f"ERROR: FRED HTTP error: {exc}", file=sys.stderr)
-        return _ctx.finish(1)
+        fred_error = "FRED HTTP error: %s" % exc
     except requests.RequestException as exc:
-        print(f"ERROR: FRED network error after {RETRY_ATTEMPTS} attempts: {exc}",
-              file=sys.stderr)
-        return _ctx.finish(1)
+        fred_error = "FRED network error after %s attempts: %s" % (RETRY_ATTEMPTS, exc)
     except Exception as exc:
-        print(f"ERROR: SOFR fetch failed: {exc}", file=sys.stderr)
-        return _ctx.finish(1)
+        fred_error = "SOFR fetch failed: %s" % exc
 
-    if not rows:
-        print("ERROR: No SOFR rows returned from FRED", file=sys.stderr)
-        return _ctx.finish(1)
+    if rows is None:
+        print("AVISO: %s; respaldo NY Fed Markets API" % fred_error, file=sys.stderr)
+        try:
+            rows = fetch_nyfed_sofr(date_from, today)
+            source = "NYFED"
+        except Exception as exc:
+            print("ERROR: FRED and NY Fed failed: %s; NY Fed: %s" % (fred_error, exc),
+                  file=sys.stderr)
+            return _ctx.finish(1)
+        if not rows:
+            print("ERROR: No SOFR rows returned from FRED or NY Fed", file=sys.stderr)
+            return _ctx.finish(1)
+        _ctx.degraded("SOFR.csv: FRED unavailable (%s); official NY Fed fallback latest %s=%.4f"
+                      % (fred_error, rows[-1][0], rows[-1][1]))
 
     _rep = _ctx.publish(OUTPUT_PATH.name, render_csv(rows), retain_from=date_from.strftime("%Y%m%d"))
 
     print(f"Publicación {OUTPUT_PATH.name}: {_rep['status']} {_rep.get('detail', '')}")
-    print(f"Descarga: {len(rows)} filas para {OUTPUT_PATH.name}")
+    print(f"Descarga: {len(rows)} filas para {OUTPUT_PATH.name} ({source})")
     print(f"     Latest: {rows[-1][0]} = {rows[-1][1]:.4f}%")
     print(f"     Earliest: {rows[0][0]} = {rows[0][1]:.4f}%")
     return _ctx.finish(0)

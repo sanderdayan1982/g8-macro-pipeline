@@ -13,6 +13,8 @@ Fuente primaria (verificada 6-oct-2026):
     https://dam-api.bfs.admin.ch/hub/api/dam/assets/<id>/master              → xlsx
   Publicación: mensual, a primeros del mes siguiente (septiembre 2026 publicado el 1-oct-2026, 08:30 CEST).
   Contraste: el SNB (data.snb.ch, cubo plkopr, VVP) publica la misma serie tres semanas más tarde (ago-2026 0,807 %).
+  Resiliencia 2026-12-19: el DAM de la BFS agotó el connect timeout de 10 s en Actions (3 intentos, el 4.º no cupo
+  en el tope de 120 s) aunque noviembre 2026 (1,40 %) ya estaba publicado. Connect timeout propio 30 s y lectura 90 s.
 
 Salida: data/CHF_CPI_YOY.csv (OHLCV, DATE = último día del mes de referencia, CLOSE = % interanual).
 """
@@ -35,6 +37,8 @@ YOY_HEADER = "% m-12"
 OUTPUT = "CHF_CPI_YOY.csv"
 RETAIN_FROM = "20000101"
 USER_AGENT = "g8-macro-pipeline/1.0 (https://github.com/sanderdayan1982/g8-macro-pipeline)"
+CONNECT_TIMEOUT = 30
+READ_TIMEOUT = 90
 
 
 def latest_asset(listing):
@@ -100,10 +104,12 @@ def main():
     requests = ctx.requests(provider="bfs")
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     try:
-        r = requests.get(DAM, params={"orderNr": ORDER_NR}, headers=headers, timeout=60)
+        r = requests.get(DAM, params={"orderNr": ORDER_NR}, headers=headers,
+                         timeout=READ_TIMEOUT, connect_timeout=CONNECT_TIMEOUT)
         r.raise_for_status()
         dam, emb = latest_asset(json.loads(r.text))
-        x = requests.get("%s/%s/master" % (DAM, dam), headers={"User-Agent": USER_AGENT}, timeout=90)
+        x = requests.get("%s/%s/master" % (DAM, dam), headers={"User-Agent": USER_AGENT},
+                         timeout=READ_TIMEOUT, connect_timeout=CONNECT_TIMEOUT)
         x.raise_for_status()
         rows = parse_yoy(x.content if hasattr(x, "content") else x.text.encode("latin-1"))
     except Exception as e:                                             # noqa: BLE001

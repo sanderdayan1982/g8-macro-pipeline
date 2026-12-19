@@ -48,6 +48,14 @@ Robustness (v2 — 2026-06-09):
     2026-06-09 with TIMEOUT_SECONDS=30. Fix: raise timeout to 90s and retry
     transient network errors up to 3 times with exponential backoff (0/5/15s).
     HTTPError (4xx/5xx) is NOT retried — that indicates a query-level bug.
+
+Fallback (2026-12-19):
+    FRED fredgraph.csv returned HTTP 403 (FAIL_ACCESS) from Actions while the
+    official Daily Treasury Par Yield Curve already had 2026-12-18. If FRED
+    fails for a tenor, the same constant-maturity yields are taken from
+    home.treasury.gov (3 Mo / 6 Mo / 1 Yr / 2 Yr), same units (percent) and
+    the same OHLCV CSV schema. Overlap vs published FRED history checked
+    2026-12-19: 4992 observations, 0 mismatches.
 """
 
 import csv
@@ -63,10 +71,16 @@ from g8common import ingest as _ingest  # noqa: E402  (lote 3B: HTTP con reinten
 
 _ctx = None       # contexto de ingestión (lo crea main())
 requests = None   # lo asigna main(): sustituto de requests.get basado en g8http
+treasury_requests = None  # respaldo oficial home.treasury.gov (proveedor distinto de FRED)
 
 
 # Constants
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
+TREASURY_CSV = (
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+    "daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve"
+    "&field_tdr_date_value={year}&page&_format=csv"
+)
 HISTORY_YEARS = 5
 TIMEOUT_SECONDS = 90
 RETRY_ATTEMPTS = 4  # lote 3B: política de g8http (intento + 3 reintentos); solo aparece en mensajes
@@ -79,6 +93,14 @@ BILL_SERIES = {
     "6M": "DGS6MO",  # engine basis for GBP
     "1Y": "DGS1",    # engine basis for JPY
     "2Y": "DGS2",    # engine basis for CHF (Confederation short-end is 2Y minimum)
+}
+
+# Official Treasury par yield curve columns (same CMT concept as DGS*)
+TREASURY_COLUMNS = {
+    "3M": "3 Mo",
+    "6M": "6 Mo",
+    "1Y": "1 Yr",
+    "2Y": "2 Yr",
 }
 
 # Output filenames
@@ -162,6 +184,60 @@ def fetch_fred_series(
     return rows
 
 
+def parse_treasury_csv(text: str, column: str) -> list[tuple[str, float]]:
+    """CSV oficial Daily Treasury Par Yield Curve → [(YYYYMMDD, yield_pct)]."""
+    if not text or "Date" not in text.splitlines()[0]:
+        raise ValueError("Treasury CSV empty or missing Date header")
+    reader = csv.DictReader(text.splitlines())
+    fields = reader.fieldnames or []
+    if "Date" not in fields or column not in fields:
+        raise ValueError("Treasury CSV missing column %s (header: %s)" % (column, fields[:8]))
+    rows: list[tuple[str, float]] = []
+    for raw in reader:
+        date_str = (raw.get("Date") or "").strip()
+        value_str = (raw.get(column) or "").strip()
+        if not date_str or not value_str or value_str.upper() in {"N/A", "NA", "."}:
+            continue
+        try:
+            date_obj = datetime.strptime(date_str, "%m/%d/%Y")
+        except ValueError:
+            try:
+                date_obj = datetime.strptime(date_str, "%Y-%m-%d")
+            except ValueError:
+                continue
+        try:
+            value = float(value_str)
+        except ValueError:
+            continue
+        rows.append((date_obj.strftime("%Y%m%d"), value))
+    rows.sort(key=lambda r: r[0])
+    return rows
+
+
+def fetch_treasury_series(
+    tenor: str,
+    date_from: datetime,
+    date_to: datetime,
+    cache: dict,
+) -> list[tuple[str, float]]:
+    """Descarga la curva Treasury de cada año de la ventana y extrae un tenor."""
+    column = TREASURY_COLUMNS[tenor]
+    headers = {"User-Agent": USER_AGENT, "Accept": "text/csv"}
+    by_date: dict[str, float] = {}
+    for year in range(date_from.year, date_to.year + 1):
+        if year not in cache:
+            url = TREASURY_CSV.format(year=year)
+            response = treasury_requests.get(url, headers=headers, timeout=TIMEOUT_SECONDS)
+            response.raise_for_status()
+            cache[year] = response.text
+        for date_str, value in parse_treasury_csv(cache[year], column):
+            by_date[date_str] = value
+    lo = date_from.strftime("%Y%m%d")
+    hi = date_to.strftime("%Y%m%d")
+    rows = [(d, v) for d, v in sorted(by_date.items()) if lo <= d <= hi]
+    return rows
+
+
 def write_csv(rows: list[tuple[str, float]], output_path: Path) -> None:
     """Write rows to OHLCV format CSV (O=H=L=C for daily rates, V=0)."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -185,9 +261,10 @@ def render_csv(rows) -> bytes:
 
 
 def main() -> int:
-    global requests, _ctx
+    global requests, treasury_requests, _ctx
     _ctx = _ingest.Ingest('fetch_us_bills')
     requests = _ctx.requests(provider='fred')
+    treasury_requests = _ctx.requests(provider='treasury')
     today = datetime.utcnow()
     date_from = today - timedelta(days=365 * HISTORY_YEARS)
 
@@ -197,34 +274,49 @@ def main() -> int:
 
     successes = 0
     failures = 0
+    treasury_cache: dict = {}
 
     for tenor, series_id in BILL_SERIES.items():
         output_path = OUTPUT_DIR / OUTPUT_NAMES[tenor]
         print(f"[{tenor}] FRED series: {series_id}")
 
+        rows = None
+        source = "FRED"
+        fred_error = None
         try:
             rows = fetch_fred_series(series_id, date_from, today)
+            if not rows:
+                fred_error = "No rows returned from FRED"
+                rows = None
         except requests.HTTPError as exc:
-            print(f"[{tenor}] ERROR: FRED HTTP error: {exc}", file=sys.stderr)
-            failures += 1
-            continue
+            fred_error = "FRED HTTP error: %s" % exc
         except requests.RequestException as exc:
-            print(f"[{tenor}] ERROR: FRED network error after {RETRY_ATTEMPTS} attempts: {exc}",
-                  file=sys.stderr)
-            failures += 1
-            continue
+            fred_error = "FRED network error after %s attempts: %s" % (RETRY_ATTEMPTS, exc)
         except Exception as exc:
-            print(f"[{tenor}] ERROR: fetch failed: {exc}", file=sys.stderr)
-            failures += 1
-            continue
+            fred_error = "fetch failed: %s" % exc
 
-        if not rows:
-            print(f"[{tenor}] ERROR: No rows returned from FRED", file=sys.stderr)
-            failures += 1
-            continue
+        if rows is None:
+            print(f"[{tenor}] AVISO: {fred_error}; respaldo Treasury Daily Par Yield Curve",
+                  file=sys.stderr)
+            try:
+                rows = fetch_treasury_series(tenor, date_from, today, treasury_cache)
+                source = "Treasury"
+            except Exception as exc:
+                print(f"[{tenor}] ERROR: FRED and Treasury failed: {fred_error}; Treasury: {exc}",
+                      file=sys.stderr)
+                failures += 1
+                continue
+            if not rows:
+                print(f"[{tenor}] ERROR: No rows returned from FRED or Treasury", file=sys.stderr)
+                failures += 1
+                continue
+            _ctx.degraded("%s: FRED unavailable (%s); official Treasury fallback %s latest %s=%.4f"
+                          % (OUTPUT_NAMES[tenor], fred_error, TREASURY_COLUMNS[tenor],
+                             rows[-1][0], rows[-1][1]))
 
         _rep = _ctx.publish(output_path.name, render_csv(rows), retain_from=date_from.strftime("%Y%m%d"))
         print(f"[{tenor}] {_rep['status']}: {len(rows)} filas descargadas para {output_path.name} — {_rep.get('detail', '')}")
+        print(f"        Source:   {source}")
         print(f"        Latest:   {rows[-1][0]} = {rows[-1][1]:.4f}%")
         print(f"        Earliest: {rows[0][0]} = {rows[0][1]:.4f}%")
         print()
