@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-19T02:12:19.427410Z",
+ "generated_utc": "2026-12-19T07:01:13.857222Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -23,7 +23,7 @@
  "issues": [
   {
    "file": "SOFR.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
    "expected_obs": "2026-12-17",
    "calendar": "US_REPO",
@@ -76,9 +76,9 @@
   },
   {
    "file": "US_BILL_3M.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -92,9 +92,9 @@
   },
   {
    "file": "US_BILL_6M.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -108,9 +108,9 @@
   },
   {
    "file": "US_BILL_1Y.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -124,9 +124,9 @@
   },
   {
    "file": "US_BILL_2Y.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -161,6 +161,24 @@
   },
   {
    "file": "CAD_NOM_2Y.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-12-16",
+   "expected_obs": "2026-12-17",
+   "calendar": "CA",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "EJECUTADA_SIN_DESCARGA_DEL_FICHERO",
+   "flags": [
+    "CAUSA_EJECUTADA_SIN_DESCARGA_DEL_FICHERO",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
+   "age_business_days": 2,
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "RY_G8_CAD.csv",
    "state": "OVERDUE",
    "have_max": "2026-12-16",
    "expected_obs": "2026-12-17",
@@ -226,7 +244,7 @@
  "feeds": [
   {
    "file": "SOFR.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
    "expected_obs": "2026-12-17",
    "calendar": "US_REPO",
@@ -288,7 +306,7 @@
   },
   {
    "file": "CORRA.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
    "expected_obs": "2026-12-17",
    "calendar": "CA",
@@ -320,7 +338,7 @@
    "file": "FLOOR_USD.csv",
    "state": "CURRENT",
    "have_max": "2026-12-19",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": "Última fecha efectiva vigente. Las fechas futuras publicadas por FRED se conservan como anuncios y no cuentan como observaciones actuales.",
@@ -349,9 +367,9 @@
   },
   {
    "file": "FLOOR_CAD.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -454,9 +472,9 @@
   },
   {
    "file": "US_BILL_3M.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -470,9 +488,9 @@
   },
   {
    "file": "US_BILL_6M.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -486,9 +504,9 @@
   },
   {
    "file": "US_BILL_1Y.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -502,9 +520,9 @@
   },
   {
    "file": "US_BILL_2Y.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -764,7 +782,7 @@
   },
   {
    "file": "CAD_BILL_3M.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
    "expected_obs": "2026-12-17",
    "calendar": "CA",
@@ -778,7 +796,7 @@
   },
   {
    "file": "CAD_BILL_6M.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
    "expected_obs": "2026-12-17",
    "calendar": "CA",
@@ -792,7 +810,7 @@
   },
   {
    "file": "CAD_BILL_1Y.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
    "expected_obs": "2026-12-17",
    "calendar": "CA",
@@ -896,9 +914,9 @@
   },
   {
    "file": "RY_G8_USD.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -926,15 +944,18 @@
   },
   {
    "file": "RY_G8_CAD.csv",
-   "state": "PENDING_TIME_UNKNOWN",
+   "state": "OVERDUE",
    "have_max": "2026-12-16",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "PENDING",
+   "cause": "EJECUTADA_SIN_DESCARGA_DEL_FICHERO",
+   "flags": [
+    "CAUSA_EJECUTADA_SIN_DESCARGA_DEL_FICHERO",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
    "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -971,9 +992,9 @@
   },
   {
    "file": "ACM_TP_10Y.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1374,7 +1395,7 @@
   },
   {
    "file": "ACM_G8_USD.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
    "expected_obs": "2026-12-16",
    "calendar": "",
@@ -1444,7 +1465,7 @@
   },
   {
    "file": "ACM_G8_CAD.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
    "expected_obs": "2026-12-17",
    "calendar": "",
@@ -1562,7 +1583,7 @@
   },
   {
    "file": "pos_g8_cot.json",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-16",
    "expected_obs": "2026-12-15",
    "calendar": "US",
@@ -1941,17 +1962,18 @@
   {
    "file": "OPTIONS_SURFACE.json",
    "state": "NOT_MONITORED",
-   "have_max": null,
+   "have_max": "2026-12-17",
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
-   "reason": "Sin observación legible para un feed del registro",
+   "reason": "Dentro del presupuesto; calendario exacto de publicación sin validar",
    "cause": null,
    "flags": [],
    "status": "EXCLUDED",
+   "age_business_days": 1,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Inconsistencia en opciones: 'latest_session'"
+   "note": "Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta."
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -2046,7 +2068,7 @@
   {
    "file": "votes.csv",
    "state": "NOT_MONITORED",
-   "have_max": "2026-12-17",
+   "have_max": "2026-12-18",
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
@@ -2574,7 +2596,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-19T02:12:18Z",
+   "have_max": "2026-12-19T07:01:13Z",
    "flags": []
   },
   {
