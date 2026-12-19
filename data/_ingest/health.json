@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-18T23:25:05.507823Z",
+ "generated_utc": "2026-12-19T01:02:14.100796Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -21,6 +21,59 @@
  "source_priority": "daily > weekly > monthly as last resort; quarterly and slower prohibited",
  "needs_repair": true,
  "issues": [
+  {
+   "file": "SOFR.csv",
+   "state": "CURRENT",
+   "have_max": "2026-12-17",
+   "expected_obs": "2026-12-17",
+   "calendar": "US_REPO",
+   "basis": "OFICIAL_GENERAL",
+   "reason": null,
+   "cause": null,
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
+   "age_business_days": 1,
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "CH_POLICY.csv",
+   "state": "EVIDENCE_EXPIRED",
+   "have_max": "2026-12-15",
+   "expected_obs": null,
+   "calendar": "",
+   "basis": "PROVISIONAL",
+   "reason": "Verificación oficial caducada (2026-12-19T00:15:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
+   "cause": null,
+   "flags": [],
+   "status": "LATE",
+   "age_business_days": 3,
+   "publication_frequency": "event",
+   "slow_fallback": false,
+   "evidence_source": "https://www.snb.ch/en/publications/communication/press-releases-restricted/pre_20261210",
+   "evidence_expires_utc": "2026-12-19T00:15:00+00:00",
+   "next_decision": "2027-03-18"
+  },
+  {
+   "file": "AU_POLICY.csv",
+   "state": "EVIDENCE_EXPIRED",
+   "have_max": "2026-12-17",
+   "expected_obs": null,
+   "calendar": "",
+   "basis": "PROVISIONAL",
+   "reason": "Verificación oficial caducada (2026-12-19T00:15:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
+   "cause": null,
+   "flags": [],
+   "status": "LATE",
+   "age_business_days": 1,
+   "publication_frequency": "event",
+   "slow_fallback": false,
+   "evidence_source": "https://www.rba.gov.au/media-releases/2026/mr-26-33.html",
+   "evidence_expires_utc": "2026-12-19T00:15:00+00:00",
+   "next_decision": "2027-02-09"
+  },
   {
    "file": "US_BILL_3M.csv",
    "state": "CURRENT",
@@ -89,7 +142,7 @@
    "file": "GBP_BILL_6M.csv",
    "state": "SOURCE_RANGE_GAP",
    "have_max": "2026-12-04",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": "La BoE publica su curva hasta 2026-12-17 sin el punto 0.5Y desde 2026-12-07 (9 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves",
@@ -104,7 +157,7 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-18T21:32:53Z"
+   "evidence_verified_utc": "2026-12-19T00:56:53Z"
   },
   {
    "file": "CAD_NOM_2Y.csv",
@@ -140,6 +193,23 @@
    "age_business_days": 10,
    "publication_frequency": "derived",
    "slow_fallback": false
+  },
+  {
+   "file": "CHF_CPI_YOY.csv",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-11-30",
+   "expected_obs": "2026-11-30",
+   "calendar": "CH",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": null,
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
+   "age_business_days": 14,
+   "publication_frequency": "monthly:BD1",
+   "slow_fallback": true
   }
  ],
  "unknown_count": 1,
@@ -163,8 +233,10 @@
    "basis": "OFICIAL_GENERAL",
    "reason": null,
    "cause": null,
-   "flags": [],
-   "status": "CURRENT",
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
    "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -186,7 +258,7 @@
   },
   {
    "file": "SONIA.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-16",
    "expected_obs": "2026-12-16",
    "calendar": "GB",
@@ -247,7 +319,7 @@
   {
    "file": "FLOOR_USD.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-18",
+   "have_max": "2026-12-19",
    "expected_obs": "2026-12-16",
    "calendar": "US",
    "basis": "PROVISIONAL",
@@ -263,7 +335,7 @@
   {
    "file": "FLOOR_EUR.csv",
    "state": "NO_PUBLICATION",
-   "have_max": "2026-12-18",
+   "have_max": "2026-12-19",
    "expected_obs": "2026-12-17",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
@@ -328,15 +400,15 @@
   },
   {
    "file": "CH_POLICY.csv",
-   "state": "VERIFIED_POLICY",
+   "state": "EVIDENCE_EXPIRED",
    "have_max": "2026-12-15",
    "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
-   "reason": "Tipo vigente contrastado con decisión oficial; verificación limitada a siete días y a la próxima reunión. No es una nueva observación diaria.",
+   "reason": "Verificación oficial caducada (2026-12-19T00:15:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "LATE",
    "age_business_days": 3,
    "publication_frequency": "event",
    "slow_fallback": false,
@@ -346,15 +418,15 @@
   },
   {
    "file": "AU_POLICY.csv",
-   "state": "VERIFIED_POLICY",
+   "state": "EVIDENCE_EXPIRED",
    "have_max": "2026-12-17",
    "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
-   "reason": "Tipo vigente contrastado con decisión oficial; verificación limitada a siete días y a la próxima reunión. No es una nueva observación diaria.",
+   "reason": "Verificación oficial caducada (2026-12-19T00:15:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "LATE",
    "age_business_days": 1,
    "publication_frequency": "event",
    "slow_fallback": false,
@@ -533,7 +605,7 @@
    "file": "GBP_BILL_6M.csv",
    "state": "SOURCE_RANGE_GAP",
    "have_max": "2026-12-04",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": "La BoE publica su curva hasta 2026-12-17 sin el punto 0.5Y desde 2026-12-07 (9 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves",
@@ -548,13 +620,13 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-18T21:32:53Z"
+   "evidence_verified_utc": "2026-12-19T00:56:53Z"
   },
   {
    "file": "GBP_BILL_1Y.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -566,9 +638,9 @@
   },
   {
    "file": "GBP_BILL_2Y.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -580,9 +652,9 @@
   },
   {
    "file": "GBP_BILL_5Y.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -594,9 +666,9 @@
   },
   {
    "file": "GBP_BILL_10Y.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -839,9 +911,9 @@
   },
   {
    "file": "RY_G8_GBP.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-17",
-   "expected_obs": "2026-12-16",
+   "expected_obs": "2026-12-17",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1869,17 +1941,18 @@
   {
    "file": "OPTIONS_SURFACE.json",
    "state": "NOT_MONITORED",
-   "have_max": null,
+   "have_max": "2026-12-17",
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
-   "reason": "Sin observación legible para un feed del registro",
+   "reason": "Dentro del presupuesto; calendario exacto de publicación sin validar",
    "cause": null,
    "flags": [],
    "status": "EXCLUDED",
+   "age_business_days": 1,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Inconsistencia en opciones: 'latest_session'"
+   "note": "Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta."
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -1963,8 +2036,10 @@
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
-   "flags": [],
-   "status": "CURRENT",
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
    "age_business_days": 14,
    "publication_frequency": "monthly:BD1",
    "slow_fallback": true
@@ -2500,7 +2575,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-18T23:25:04Z",
+   "have_max": "2026-12-18T22:45:42Z",
    "flags": []
   },
   {
@@ -2546,9 +2621,9 @@
    "state": "CALENDAR_OK",
    "flags": [],
    "have_max": "2027-12-17",
-   "expected_obs": "2026-12-18",
+   "expected_obs": "2027-01-22",
    "publication_frequency": "event",
-   "reason": "Próxima decisión oficial 2026-12-18; última fecha publicada 2027-12-17"
+   "reason": "Próxima decisión oficial 2027-01-22; última fecha publicada 2027-12-17"
   },
   {
    "file": "manual/cb_meetings.csv:CH",
