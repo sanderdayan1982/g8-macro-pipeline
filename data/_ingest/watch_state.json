@@ -5,39 +5,31 @@
    "text": "mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1, turno 2026-12-18T21:30Z–2026-12-21T21:30Z, commits 0862d9ef, cd92ea4a)."
   },
   "actions:fetch_bis_ocr:degraded": {
-   "sent_ts": 1797626984.3473408,
+   "sent_ts": 1797720740.9338844,
    "text": "Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallback verified on 20 observations. Se publicó lo disponible; la parte afectada puede no estar al día."
   },
-  "actions:fetch_chf_cpi:fail": {
-   "sent_ts": 1797642138.0458813,
-   "text": "Actions fetch_chf_cpi: descarga fallida — FAIL_TRANSIENT presupuesto insuficiente para el siguiente reintento (timeout: timed out) (https://dam-api.bfs.admin.ch/hub/api/dam/assets?orderNr=cc-e-05.02.08). Se conserva lo publicado; el dato no se actualizó."
+  "actions:fetch_sofr:degraded": {
+   "sent_ts": 1797720740.9338844,
+   "text": "Actions fetch_sofr: ejecución DEGRADADA — SOFR.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?. Se publicó lo disponible; la parte afectada puede no estar al día."
   },
-  "actions:fetch_sofr:fail": {
-   "sent_ts": 1797642138.0458813,
-   "text": "Actions fetch_sofr: descarga fallida — FAIL_ACCESS 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=SOFR&cosd=2021-12-20&coed=2026-12-19). Se conserva lo publicado; el dato no se actualizó."
-  },
-  "actions:fetch_us_bills:fail": {
-   "sent_ts": 1797642138.0458813,
-   "text": "Actions fetch_us_bills: descarga fallida — FAIL_ACCESS 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=2021-12-20&coed=2026-12-19). Se conserva lo publicado; el dato no se actualizó."
-  },
-  "actions:job:daily:step:us_bills": {
-   "sent_ts": 1797700393.0815518,
-   "text": "Actions daily: el paso us_bills terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
+  "actions:fetch_us_bills:degraded": {
+   "sent_ts": 1797720740.9338844,
+   "text": "Actions fetch_us_bills: ejecución DEGRADADA — US_BILL_3M.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgrap; US_BILL_6M.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgrap; US_BILL_1Y.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgrap. Se publicó lo disponible; la parte afectada puede no estar al día."
   },
   "actions:job:intraday:step:us_bills": {
    "sent_ts": 1797700393.0815518,
    "text": "Actions intraday: el paso us_bills terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido. — sigue abierta: el paso no ha vuelto a terminar correctamente"
   },
   "actions:job:recovery_steps:step:recovery_nzd_b2": {
-   "sent_ts": 1797626984.3473408,
+   "sent_ts": 1797720740.9338844,
    "text": "Actions recovery_steps: el paso recovery_nzd_b2 terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
   },
   "actions:metals:duplicate_turn": {
-   "sent_ts": 1797615064.5547833,
+   "sent_ts": 1797720740.9338844,
    "text": "mismo feed publicado dos veces en el mismo turno (metals: 3 publicaciones, cabían 1, turno 2026-11-21T07:00Z–2026-11-28T07:00Z, commits 607f7c9b, fd725530, b71e2ea6). — su registro ya no existe: sin evidencia de recuperación"
   },
   "actions:usd_factor:duplicate_turn": {
-   "sent_ts": 1797615064.5547833,
+   "sent_ts": 1797720740.9338844,
    "text": "mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, turno 2026-11-23T15:30Z–2026-11-24T15:30Z, commits 0a61a111, 3ae83f91, 8a5117ff, 6bca6297). — su registro ya no existe: sin evidencia de recuperación"
   },
   "proxy:active:NZD_CASH_ON": {
@@ -54,29 +46,53 @@
    "day": "2026-12-19",
    "ts": 1797700393.0815518
   },
+  "actions:fetch_bis_ocr:degraded": {
+   "day": "2026-12-19",
+   "ts": 1797720740.9338844
+  },
   "actions:fetch_chf_cpi:fail": {
    "day": "2026-12-19",
-   "ts": 1797642138.0458813
+   "ts": 1797720740.9338844
+  },
+  "actions:fetch_sofr:degraded": {
+   "day": "2026-12-19",
+   "ts": 1797720740.9338844
   },
   "actions:fetch_sofr:fail": {
    "day": "2026-12-19",
-   "ts": 1797642138.0458813
+   "ts": 1797720740.9338844
+  },
+  "actions:fetch_us_bills:degraded": {
+   "day": "2026-12-19",
+   "ts": 1797720740.9338844
   },
   "actions:fetch_us_bills:fail": {
    "day": "2026-12-19",
-   "ts": 1797642138.0458813
+   "ts": 1797720740.9338844
   },
   "actions:job:daily:step:us_bills": {
    "day": "2026-12-19",
-   "ts": 1797700393.0815518
+   "ts": 1797720740.9338844
   },
   "actions:job:intraday:step:us_bills": {
    "day": "2026-12-19",
    "ts": 1797700393.0815518
   },
+  "actions:job:recovery_steps:step:recovery_nzd_b2": {
+   "day": "2026-12-19",
+   "ts": 1797720740.9338844
+  },
   "actions:job:votes_steps:step:votes_ingest": {
    "day": "2026-12-19",
    "ts": 1797700393.0815518
+  },
+  "actions:metals:duplicate_turn": {
+   "day": "2026-12-19",
+   "ts": 1797720740.9338844
+  },
+  "actions:usd_factor:duplicate_turn": {
+   "day": "2026-12-19",
+   "ts": 1797720740.9338844
   },
   "proxy:active:NZD_CASH_ON": {
    "day": "2026-12-19",

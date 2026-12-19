@@ -1,14 +1,33 @@
 {
- "errors": [],
+ "errors": [
+  {
+   "detail": "SOFR.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=SOFR&cosd=2021-12-20&coed=2026-12-19)); official NY Fed fallback latest 20261217=4.1700",
+   "kind": "DEGRADED"
+  }
+ ],
  "executor": "actions",
- "failing_since_utc": "2026-12-19T00:50:40Z",
- "files": {},
- "finished_utc": "2026-12-19T00:50:50Z",
- "gh_run_id": "50420935842",
+ "failing_since_utc": null,
+ "files": {
+  "SOFR.csv": {
+   "backfill": 0,
+   "detail": "",
+   "download_id": "20261219T224836Z_actions_fetch-sofr_773f:e93251c9dd6a",
+   "dropped_by_source": 0,
+   "file": "SOFR.csv",
+   "held": [],
+   "new": 0,
+   "repo_max": "20261217",
+   "revised": [],
+   "src_max": "20261217",
+   "status": "NOOP"
+  }
+ },
+ "finished_utc": "2026-12-19T22:48:46Z",
+ "gh_run_id": "50549873777",
  "job": "fetch_sofr",
- "last_ok_utc": "2026-12-18T21:31:03Z",
+ "last_ok_utc": "2026-12-19T22:48:46Z",
  "not_before": {},
- "rc": 1,
+ "rc": 0,
  "requests": [
   {
    "attempts": [
@@ -16,21 +35,40 @@
      "cls": "FAIL_ACCESS",
      "detail": "403 del proveedor (bloqueo de acceso, no credencial)",
      "n": 1,
-     "secs": 10.16,
+     "secs": 10.06,
      "status": 403
     }
    ],
    "cls": "FAIL_ACCESS",
-   "date_header": "Sat, 19 Dec 2026 00:50:50 GMT",
+   "date_header": "Sat, 19 Dec 2026 22:48:46 GMT",
    "detail": "403 del proveedor (bloqueo de acceso, no credencial)",
    "last_modified": null,
    "not_before_epoch": null,
    "redirects": [],
    "status": 403,
    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SOFR&cosd=2021-12-20&coed=2026-12-19"
+  },
+  {
+   "attempts": [
+    {
+     "cls": "OK",
+     "detail": "",
+     "n": 1,
+     "secs": 0.29,
+     "status": 200
+    }
+   ],
+   "cls": "OK",
+   "date_header": "Sat, 19 Dec 2026 22:48:46 GMT",
+   "detail": "",
+   "last_modified": null,
+   "not_before_epoch": null,
+   "redirects": [],
+   "status": 200,
+   "url": "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate=2021-12-20&endDate=2026-12-19"
   }
  ],
- "run_id": "20261219T005040Z_actions_fetch-sofr_6bf4",
- "started_utc": "2026-12-19T00:50:40Z",
+ "run_id": "20261219T224836Z_actions_fetch-sofr_773f",
+ "started_utc": "2026-12-19T22:48:36Z",
  "step": "sofr"
 }
