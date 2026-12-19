@@ -112,6 +112,15 @@ class Dashboard(unittest.TestCase):
         with open(os.path.join(ROOT, ".github", "workflows", "daily_update.yml"), encoding="utf-8") as fh:
             self.assertIn("g8step.py --name chf_cpi", fh.read())
 
+    def test_C6_bfs_connect_timeout_covers_slow_dam(self):
+        """2026-12-19: DAM BFS agotó el connect de 10 s; el descargador pide 30 s / lectura 90 s."""
+        self.assertGreaterEqual(F.CONNECT_TIMEOUT, 30)
+        self.assertGreaterEqual(F.READ_TIMEOUT, 90)
+        src = open(os.path.join(ROOT, "scripts", "fetch_chf_cpi.py"), encoding="utf-8").read()
+        self.assertIn("connect_timeout=CONNECT_TIMEOUT", src)
+        ingest = open(os.path.join(ROOT, "scripts", "g8common", "ingest.py"), encoding="utf-8").read()
+        self.assertIn("connect_timeout=None", ingest)
+
 
 if __name__ == "__main__":
     unittest.main()

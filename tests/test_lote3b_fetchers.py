@@ -46,8 +46,23 @@ def next_bd(d):
 # ── constructores de respuesta en el formato de cada fuente ───────────────────
 def us_serve(data):
     ids = {"DGS3MO": "US_BILL_3M.csv", "DGS6MO": "US_BILL_6M.csv", "DGS1": "US_BILL_1Y.csv", "DGS2": "US_BILL_2Y.csv"}
+    cols = {"3 Mo": "US_BILL_3M.csv", "6 Mo": "US_BILL_6M.csv", "1 Yr": "US_BILL_1Y.csv", "2 Yr": "US_BILL_2Y.csv"}
+
+    def treasury_csv(year):
+        look = {f: dict(data[f]) for f in cols.values()}
+        dates = sorted({d for f in cols.values() for d, _ in data[f] if d.startswith(str(year))})
+        lines = ['Date,"1 Mo","1.5 Month","2 Mo","3 Mo","4 Mo","6 Mo","1 Yr","2 Yr","3 Yr","5 Yr","7 Yr","10 Yr","20 Yr","30 Yr"']
+        for d in reversed(dates):
+            mdY = "%s/%s/%s" % (d[4:6], d[6:8], d[:4])
+            vals = {c: look[f].get(d, "") for c, f in cols.items()}
+            lines.append(",".join([mdY, "", "", "", vals["3 Mo"], "", vals["6 Mo"], vals["1 Yr"], vals["2 Yr"],
+                                   "", "", "", "", "", ""]))
+        return ("\n".join(lines) + "\n").encode()
 
     def serve(url):
+        if "home.treasury.gov" in url:
+            year = int(url.split("daily-treasury-rates.csv/")[1].split("/")[0])
+            return 200, treasury_csv(year)
         sid = url.split("id=")[1].split("&")[0]
         return 200, H.fred_csv(data[ids[sid]], series=sid)
     return serve
@@ -299,7 +314,11 @@ class Base(object):
             self.skipTest("una sola respuesta para todas las series (no hay fallo parcial posible)")
         data = self.data(self.new_day)
         base = self.serve_fn(data)
-        serve = lambda url: (503, b"busy") if self.one_series in url else base(url)   # noqa: E731
+        def serve(url):
+            # US bills: si FRED falla un tenor, el respaldo Treasury no debe tapar el fallo parcial de F5.
+            if self.one_series in url or (self.script == "fetch_us_bills" and "home.treasury.gov" in url):
+                return 503, b"busy"
+            return base(url)
         ro, rn = self.root(), self.root()
         rco, _ = self.orig_run(serve, ro, data)
         rcn, *_ = self.new_run(serve, rn, data)
