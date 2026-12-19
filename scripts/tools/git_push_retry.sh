@@ -9,6 +9,8 @@
 # Excepción data/votes.csv (ORDEN_ENZO_REVISION-TRIPLE-01 bloque 2, 14-nov-2026 19:16 WAT):
 # -X theirs no resuelve ese fichero. El driver votesAppend deja los bytes de main como prefijo
 # y añade solo las filas de este commit cuya clave (fecha_cierre, script, ccy) no esté ya.
+# Un placeholder de main (MISSING / INGEST_INCOMPLETE / STALE sin id_correo) puede sustituirse
+# si este commit trae la fila real; una fila FRESH de main no se reescribe.
 # Excepción data/_ingest/watch_state.json (t460u): driver watchStateJson (scripts/tools/watch_state_merge.py),
 # fusión JSON por clave; si algún lado no se lee, el driver falla y el push aborta (no gana ningún lado).
 set -u

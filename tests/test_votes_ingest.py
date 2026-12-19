@@ -771,7 +771,8 @@ class TokenOauthError(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertEqual(
             err.strip(),
-            "Gmail failure (api) on attempt final. Session 2026-11-13.",
+            "Gmail failure (api) on attempt final. Session 2026-11-13. "
+            "HTTP 503 gmail_reason=none gmail_status=none",
         )
         self.assertNotIn("oauth_error", err)
         self.assertNotIn("oauth_error", self.sent[0])
