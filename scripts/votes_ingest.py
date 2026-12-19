@@ -57,14 +57,27 @@ Attempts (WAT = UTC+1, Africa/Malabo):
          non-JSON body is `none`. A 403 with one of those two reasons, and any
          HTTP 429, are not auth failures: they are retried with bounded
          exponential backoff and jitter. If those retries are exhausted the
-         failure is `api`, not `auth`, and the gmail_reason suffix is not
-         added. Any other read failure, including 5xx, keeps the previous
-         stderr line and Telegram text. `error.message`, the response body,
-         headers, and tokens are never logged. E21 from data/USD_FACTOR.json
-         is still written.
+         failure is `api`, not `auth`. A Gmail API read failure that is not
+         auth adds the HTTP status and the same whitelisted
+         `error.errors[0].reason` / `error.status` when those fields are
+         present. A timeout or network error adds `error=timeout` or
+         `error=network`. `error.message`, the response body, headers, and
+         tokens are never logged. E21 from data/USD_FACTOR.json is still
+         written.
 
-votes.csv is append-only. A key (fecha_cierre, script, ccy) already present is
-not written again. Re-running a session that is already complete appends nothing.
+    Gmail quota (https://developers.google.com/workspace/gmail/api/reference/quota,
+    checked 2026-12-18): 6,000 quota units per minute per user per project;
+    `messages.get` with `format=full` costs 60 units; `messages.list` costs 5.
+    The client paces list and get calls so one ingest stays inside that
+    per-minute budget. A 403 `userRateLimitExceeded` can then clear inside
+    the retry window.
+
+votes.csv keeps one row per (fecha_cierre, script, ccy). A FRESH row, and any
+row that already carries a mail id, is not rewritten. A placeholder written
+after a Gmail failure (`MISSING`, `INGEST_INCOMPLETE`, or `STALE` with empty
+`id_correo` and empty `hora_recepcion_utc`) is replaced in place when a later
+pass fetches the real mail. Re-running a session that is already complete
+appends nothing.
 """
 from __future__ import annotations
 
@@ -98,12 +111,18 @@ RETRIES = 3
 # Pause between consecutive messages.get calls. Orden Sander 14-nov-2026 16:28 WAT.
 MESSAGES_GET_PAUSE_S = 0.15
 # 403 reason rateLimitExceeded / userRateLimitExceeded, and HTTP 429, are not auth.
-# Bounded retries: attempt count, per-sleep cap, and total wait. Same orden.
+# Bounded retries: attempt count, per-sleep cap, and total wait. The wait covers
+# a per-minute quota window (Gmail quota page, checked 2026-12-18).
 RATE_LIMIT_ATTEMPTS = 5
 RATE_LIMIT_BASE_S = 0.5
-RATE_LIMIT_SLEEP_CAP_S = 8.0
-RATE_LIMIT_TOTAL_WAIT_S = 20.0
+RATE_LIMIT_SLEEP_CAP_S = 32.0
+RATE_LIMIT_TOTAL_WAIT_S = 70.0
 _RATE_LIMIT_REASONS = frozenset(("rateLimitExceeded", "userRateLimitExceeded"))
+# https://developers.google.com/workspace/gmail/api/reference/quota checked 2026-12-18.
+GMAIL_USER_QUOTA_PER_MINUTE = 6000
+GMAIL_QUOTA_WINDOW_S = 60.0
+GMAIL_LIST_UNITS = 5
+GMAIL_GET_FULL_UNITS = 60
 # 05:15 WAT the morning after the session (04:15 UTC). This is the mailbox
 # window's end, already named in this module, docs/VOTES_RULES_v1.md, and
 # .github/workflows/votes_ingest.yml. The scheduled final pass is 05:20 WAT
@@ -241,12 +260,14 @@ class GmailError(Exception):
     error_description, error.message, response body, or header.
     """
 
-    def __init__(self, kind, status=None, oauth_error=None, gmail_reason=None, gmail_status=None):
+    def __init__(self, kind, status=None, oauth_error=None, gmail_reason=None, gmail_status=None,
+                 api_error=None):
         self.kind = kind
         self.status = status
         self.oauth_error = oauth_error
         self.gmail_reason = gmail_reason
         self.gmail_status = gmail_status
+        self.api_error = api_error
         label = kind if status is None else "%s HTTP %s" % (kind, status)
         super().__init__(label)
 
@@ -1614,13 +1635,76 @@ def _ensure_report_date_column(raw):
     return rebuilt.encode("utf-8")
 
 
+def is_placeholder_row(row):
+    """True for a Gmail-failure stand-in that a later successful fetch may replace.
+
+    MISSING and INGEST_INCOMPLETE are placeholders. STALE with empty id_correo
+    and empty hora_recepcion_utc is the RTF10 stand-in written when Gmail
+    failed. A STALE row that already carries a mail id is history and stays.
+    """
+    estado = (row.get("estado") or "").strip()
+    if estado in ("MISSING", "INGEST_INCOMPLETE"):
+        return True
+    if estado != "STALE":
+        return False
+    mail_id = (row.get("id_correo") or "").strip()
+    received = (row.get("hora_recepcion_utc") or "").strip()
+    return not mail_id and not received
+
+
+def _serialize_vote_row(row):
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=COLUMNS, lineterminator="\n", extrasaction="ignore")
+    writer.writerow({col: row.get(col, "") for col in COLUMNS})
+    return buf.getvalue()
+
+
+def _replace_placeholder_rows(raw, replacements):
+    """Rewrite only placeholder lines. Every other line keeps its previous bytes."""
+    if not raw or not replacements:
+        return raw
+    text = raw.decode("utf-8")
+    newline = "\r\n" if "\r\n" in text else "\n"
+    lines = text.splitlines()
+    if not lines:
+        return raw
+    header = next(csv.reader([lines[0]]))
+    index = {name: i for i, name in enumerate(header)}
+    if not all(col in index for col in ("fecha_cierre", "script", "ccy")):
+        return raw
+    out = [lines[0]]
+    for line in lines[1:]:
+        if not line:
+            out.append(line)
+            continue
+        cells = next(csv.reader([line]))
+        key = (
+            cells[index["fecha_cierre"]] if index["fecha_cierre"] < len(cells) else "",
+            cells[index["script"]] if index["script"] < len(cells) else "",
+            cells[index["ccy"]] if index["ccy"] < len(cells) else "",
+        )
+        replacement = replacements.get(key)
+        if replacement is None:
+            out.append(line)
+            continue
+        out.append(_serialize_vote_row(replacement).rstrip("\n"))
+    rebuilt = newline.join(out)
+    if text.endswith(("\n", "\r\n")):
+        rebuilt += newline
+    return rebuilt.encode("utf-8")
+
+
 def append_rows(path, rows, now=None, rejected_path=None, enforce_tplus1=False):
     """Append rows whose (fecha_cierre, script, ccy) is new.
 
-    When the header already lists session_type and report_date, the previous
-    bytes stay a prefix. When a column is missing it is added (empty on
-    existing rows) and then the new rows are appended. report_date stays
-    empty: this path does not estimate a publication date.
+    A placeholder already stored for that key (MISSING, INGEST_INCOMPLETE, or
+    Gmail-failure STALE with no mail id) is replaced when the new row is not
+    itself a placeholder. FRESH rows and any row that already has a mail id
+    stay unchanged. When no placeholder is replaced and the header already
+    lists session_type and report_date, the previous bytes stay a prefix.
+    When a column is missing it is added (empty on existing rows) and then
+    the new rows are appended. report_date stays empty: this path does not
+    estimate a publication date.
     """
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     raw = b""
@@ -1632,21 +1716,41 @@ def append_rows(path, rows, now=None, rejected_path=None, enforce_tplus1=False):
         with open(path, "wb") as fh:
             fh.write(upgraded)
         raw = upgraded
-    have = read_existing_keys(path) if raw else set()
+    existing = {}
+    if raw:
+        for old in read_votes(path):
+            if old.get("fecha_cierre") and old.get("script") and old.get("ccy"):
+                existing[(old["fecha_cierre"], old["script"], old["ccy"])] = old
+    have = set(existing)
     written = _e7_now_z(now)
     if rejected_path is None:
         rejected_path = os.path.join(os.path.dirname(os.path.abspath(path)), "_ingest", "votes_rejected.jsonl")
     fresh = []
+    replacements = {}
     rejected = 0
     for row in rows:
         key = (row["fecha_cierre"], row["script"], row["ccy"])
-        if key in have:
-            continue
         row = dict(row)
         if not row.get("written_at_utc"):
             row["written_at_utc"] = written
         if "legacy" not in row:
             row["legacy"] = ""
+        if key in have:
+            old = existing.get(key)
+            if old is None or not is_placeholder_row(old) or is_placeholder_row(row):
+                continue
+            if enforce_tplus1 and after_tplus1_close(row["fecha_cierre"], row["written_at_utc"], now=now):
+                register_rejected(rejected_path, row, tplus1_close(row["fecha_cierre"]), row["written_at_utc"])
+                rejected += 1
+                sys.stderr.write(
+                    "e7 reject AFTER_TPLUS1_CLOSE %s %s %s deadline=%s\n"
+                    % (row["fecha_cierre"], row["script"], row["ccy"],
+                       tplus1_close(row["fecha_cierre"]).strftime("%Y-%m-%dT%H:%M:%SZ"))
+                )
+                continue
+            replacements[key] = row
+            existing[key] = row
+            continue
         if enforce_tplus1 and after_tplus1_close(row["fecha_cierre"], row["written_at_utc"], now=now):
             register_rejected(rejected_path, row, tplus1_close(row["fecha_cierre"]), row["written_at_utc"])
             rejected += 1
@@ -1658,8 +1762,12 @@ def append_rows(path, rows, now=None, rejected_path=None, enforce_tplus1=False):
             continue
         have.add(key)
         fresh.append(row)
+    if replacements:
+        raw = _replace_placeholder_rows(raw, replacements)
+        with open(path, "wb") as fh:
+            fh.write(raw)
     if not fresh:
-        return 0
+        return len(replacements)
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=COLUMNS, lineterminator="\n", extrasaction="ignore")
     if not raw:
@@ -1668,12 +1776,12 @@ def append_rows(path, rows, now=None, rejected_path=None, enforce_tplus1=False):
         writer.writerow({col: row.get(col, "") for col in COLUMNS})
     extra = buf.getvalue()
     if not extra:
-        return 0
+        return len(replacements)
     if raw and not raw.endswith(b"\n"):
         extra = "\n" + extra
     with open(path, "ab") as fh:
         fh.write(extra.encode("utf-8"))
-    return len(fresh)
+    return len(fresh) + len(replacements)
 
 
 def rows_to_csv(rows):
@@ -1760,19 +1868,23 @@ def _http_status_text(failure):
     return status if status is not None else "n/a"
 
 
-def _gmail_auth_suffix(failure):
-    """`HTTP <status> gmail_reason=<r> gmail_status=<s>` for a 401/403 read.
+def _gmail_read_suffix(failure):
+    """`HTTP <status> gmail_reason=<r> gmail_status=<s>` for a Gmail API read.
 
-    Absent for the token exchange and for every other Gmail read failure,
-    including 5xx. Does not include the body or error.message.
+    Absent for the token exchange. Does not include the body or error.message.
+    A timeout or network error has no HTTP status: `error=timeout` or
+    `error=network`.
     """
+    api_error = getattr(failure, "api_error", None)
     status = getattr(failure, "status", None)
-    if status not in (401, 403):
+    if status is None:
+        if api_error in ("timeout", "network"):
+            return "error=%s" % api_error
         return None
     reason = getattr(failure, "gmail_reason", None)
     gstatus = getattr(failure, "gmail_status", None)
     if reason is None and gstatus is None:
-        return None
+        return "HTTP %s" % status
     return "HTTP %s gmail_reason=%s gmail_status=%s" % (
         status,
         reason if reason is not None else "none",
@@ -1780,18 +1892,30 @@ def _gmail_auth_suffix(failure):
     )
 
 
+def _gmail_auth_suffix(failure):
+    """Auth 401/403 keeps the previous suffix shape. Other reads use `_gmail_read_suffix`."""
+    status = getattr(failure, "status", None)
+    if status not in (401, 403):
+        return None
+    if getattr(failure, "kind", None) != "auth":
+        return None
+    return _gmail_read_suffix(failure)
+
+
 def gmail_failure_log(session, attempt, failure):
     """Stderr line.
 
-    The OAuth code is appended only for a token non-2xx. The Gmail reason and
-    status are appended only for a Gmail API read that fails with 401 or 403.
+    The OAuth code is appended only for a token non-2xx. A Gmail API read
+    appends the HTTP status and the whitelisted reason/status. Timeouts and
+    network errors append `error=timeout` or `error=network`.
     """
     line = "Gmail failure (%s) on attempt %s. Session %s." % (
         failure.kind, attempt, session.isoformat())
     code = getattr(failure, "oauth_error", None)
     if code:
         line += " HTTP %s oauth_error=%s" % (_http_status_text(failure), code)
-    suffix = _gmail_auth_suffix(failure)
+        return line
+    suffix = _gmail_read_suffix(failure)
     if suffix:
         line += " " + suffix
     return line
@@ -1811,7 +1935,7 @@ def alert_text(session, attempt, exc):
     if code:
         shown = status if status is not None else "n/a"
         lines.append("HTTP %s oauth_error=%s" % (shown, code))
-    suffix = _gmail_auth_suffix(exc)
+    suffix = _gmail_read_suffix(exc) if not code else _gmail_auth_suffix(exc)
     if suffix:
         lines.append(suffix)
     lines.extend([
@@ -1819,6 +1943,14 @@ def alert_text(session, attempt, exc):
         "E21 from USD_FACTOR.json is written on both attempts.",
     ])
     return "\n".join(lines)
+
+
+class _TransportError(Exception):
+    """Timeout or network failure. The reason is a safe token, never a URL."""
+
+    def __init__(self, reason):
+        self.reason = reason if reason in ("timeout", "network") else "network"
+        super().__init__(self.reason)
 
 
 def urllib_http(method, url, headers, body):
@@ -1829,6 +1961,97 @@ def urllib_http(method, url, headers, body):
     except urllib.error.HTTPError as exc:
         raw = exc.read() if exc.fp is not None else b""
         return exc.code, dict(exc.headers or {}), raw
+    except TimeoutError:
+        raise _TransportError("timeout")
+    except urllib.error.URLError as exc:
+        reason = exc.reason
+        timed_out = isinstance(reason, TimeoutError) or (
+            isinstance(reason, str) and "timed out" in reason.lower())
+        raise _TransportError("timeout" if timed_out else "network")
+
+
+def gmail_quota_units(url):
+    """Quota units for one Gmail REST call. Token exchange is not billed here.
+
+    Costs from the Gmail quota page checked 2026-12-18: list 5, get full 60.
+    """
+    if url == TOKEN_URL:
+        return 0
+    if url.startswith(LIST_URL + "?"):
+        return GMAIL_LIST_UNITS
+    if url.startswith(LIST_URL + "/"):
+        return GMAIL_GET_FULL_UNITS
+    return GMAIL_LIST_UNITS
+
+
+class GmailQuotaPacer:
+    """Stay inside the per-user per-minute Gmail quota.
+
+    Failed calls still count. Tests that pass a no-op sleep still advance a
+    virtual clock so a wait cannot spin.
+    """
+
+    def __init__(self, sleep, limit=None, window_s=None):
+        self.sleep = sleep
+        self.limit = GMAIL_USER_QUOTA_PER_MINUTE if limit is None else limit
+        self.window_s = GMAIL_QUOTA_WINDOW_S if window_s is None else window_s
+        self._virtual = 0.0
+        self.events = []
+
+    def now(self):
+        return time.monotonic() + self._virtual
+
+    def _prune(self, now):
+        self.events = [(stamp, units) for stamp, units in self.events
+                       if now - stamp < self.window_s]
+
+    def wait(self, units):
+        if units <= 0:
+            return
+        while True:
+            now = self.now()
+            self._prune(now)
+            used = sum(item[1] for item in self.events)
+            if used + units <= self.limit:
+                return
+            if not self.events:
+                return
+            delay = self.window_s - (now - self.events[0][0]) + 0.01
+            if delay < 0.01:
+                delay = 0.01
+            before = self.now()
+            self.sleep(delay)
+            after = time.monotonic() + self._virtual
+            if after - before < delay * 0.5:
+                self._virtual += delay
+
+    def record(self, units):
+        if units <= 0:
+            return
+        self.events.append((self.now(), units))
+
+
+def _retry_after_seconds(headers):
+    """Retry-After delay in seconds when the header is a plain number.
+
+    Anything else is ignored. The header value is not logged.
+    """
+    if not headers:
+        return None
+    raw = None
+    for key, value in headers.items():
+        if str(key).lower() == "retry-after":
+            raw = value
+            break
+    if raw is None:
+        return None
+    try:
+        seconds = float(str(raw).strip())
+    except (TypeError, ValueError):
+        return None
+    if seconds < 0 or seconds > 120:
+        return None
+    return seconds
 
 
 def _jitter_unit():
@@ -1866,36 +2089,51 @@ def _is_rate_limited(url, status, gmail_reason):
     return status == 403 and gmail_reason in _RATE_LIMIT_REASONS
 
 
-def _request(http, method, url, headers, body, sleep, jitter_unit=None):
+def _request(http, method, url, headers, body, sleep, jitter_unit=None, pacer=None):
     last = GmailError("api")
     generic_i = 0
     rate_i = 0
     rate_waited = 0.0
+    units = gmail_quota_units(url)
     while generic_i < RETRIES:
+        if pacer is not None:
+            pacer.wait(units)
         try:
             status, resp_headers, resp_body = http(method, url, headers, body)
-        except Exception:
-            last = GmailError("api")
+        except _TransportError as exc:
+            if pacer is not None:
+                pacer.record(units)
+            last = GmailError("api", api_error=exc.reason)
             sleep(min(2 ** generic_i, 4))
             generic_i += 1
             continue
+        except Exception:
+            if pacer is not None:
+                pacer.record(units)
+            last = GmailError("api", api_error="network")
+            sleep(min(2 ** generic_i, 4))
+            generic_i += 1
+            continue
+        if pacer is not None:
+            pacer.record(units)
         oauth_error = None
         gmail_reason = None
         gmail_status = None
         if status < 200 or status >= 300:
-            # Token exchange keeps oauth_error. A Gmail read keeps reason and
-            # status only on 401 or 403 (orden Sander 14-nov-2026 16:08 WAT).
+            # Token exchange keeps oauth_error. A Gmail read keeps the
+            # whitelisted reason and status; error.message is never stored.
             if url == TOKEN_URL:
                 oauth_error = oauth_error_code(resp_body)
-            elif status in (401, 403):
+            else:
                 gmail_reason, gmail_status = gmail_api_error_fields(resp_body)
         if _is_rate_limited(url, status, gmail_reason):
-            # Not auth. Do not attach gmail_reason: that suffix stays on auth
-            # 401/403 only (orden 16:08 WAT). Orden 16:28 WAT.
-            last = GmailError("api", status)
+            last = GmailError("api", status, oauth_error, gmail_reason, gmail_status)
             if rate_i + 1 >= RATE_LIMIT_ATTEMPTS:
                 raise last
             delay = rate_limit_backoff_seconds(rate_i, jitter_unit)
+            retry_after = _retry_after_seconds(resp_headers)
+            if retry_after is not None and retry_after > delay:
+                delay = retry_after
             remaining = RATE_LIMIT_TOTAL_WAIT_S - rate_waited
             if delay > remaining:
                 delay = remaining
@@ -1960,7 +2198,7 @@ def _header(payload, name):
     return ""
 
 
-def list_message_ids(auth, query, http, sleep, jitter_unit=None):
+def list_message_ids(auth, query, http, sleep, jitter_unit=None, pacer=None):
     """Every id from every page of `query`. Stops only when nextPageToken is absent.
 
     Does not fetch message bodies. A later page is not optional: the caller
@@ -1977,7 +2215,7 @@ def list_message_ids(auth, query, http, sleep, jitter_unit=None):
         })
         if page:
             url += "&pageToken=" + urllib.parse.quote(page)
-        raw = _request(http, "GET", url, auth, None, sleep, jitter_unit)
+        raw = _request(http, "GET", url, auth, None, sleep, jitter_unit, pacer)
         try:
             doc = json.loads(raw.decode("utf-8"))
         except ValueError:
@@ -2030,7 +2268,8 @@ def fetch_messages(client_id, client_secret, refresh_token, http, sleep, session
         raise GmailError("auth")
     auth = {"Authorization": "Bearer " + token}
     q = gmail_query_for_session(session) if session is not None else GMAIL_QUERY
-    ids, pages = list_message_ids(auth, q, http, sleep, jitter_unit)
+    pacer = GmailQuotaPacer(sleep)
+    ids, pages = list_message_ids(auth, q, http, sleep, jitter_unit, pacer)
     if log_window:
         # After the last page, before any messages.get and before MISSING rows.
         print(
@@ -2043,7 +2282,7 @@ def fetch_messages(client_id, client_secret, refresh_token, http, sleep, session
             sleep(MESSAGES_GET_PAUSE_S)
         raw = _request(
             http, "GET", LIST_URL + "/" + urllib.parse.quote(mid) + "?format=full",
-            auth, None, sleep, jitter_unit)
+            auth, None, sleep, jitter_unit, pacer)
         try:
             doc = json.loads(raw.decode("utf-8"))
         except ValueError:
