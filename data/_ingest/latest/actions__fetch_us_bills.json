@@ -1,19 +1,19 @@
 {
  "errors": [
   {
-   "detail": "US_BILL_3M.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS3MO&cosd=2021-12-20&coed=2026-12-19)); official Treasury fallback 3 Mo latest 20261218=4.4200",
+   "detail": "US_BILL_3M.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS3MO&cosd=2021-12-21&coed=2026-12-20)); official Treasury fallback 3 Mo latest 20261218=4.4200",
    "kind": "DEGRADED"
   },
   {
-   "detail": "US_BILL_6M.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS6MO&cosd=2021-12-20&coed=2026-12-19)); official Treasury fallback 6 Mo latest 20261218=4.6100",
+   "detail": "US_BILL_6M.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS6MO&cosd=2021-12-21&coed=2026-12-20)); official Treasury fallback 6 Mo latest 20261218=4.6100",
    "kind": "DEGRADED"
   },
   {
-   "detail": "US_BILL_1Y.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS1&cosd=2021-12-20&coed=2026-12-19)); official Treasury fallback 1 Yr latest 20261218=4.7400",
+   "detail": "US_BILL_1Y.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS1&cosd=2021-12-21&coed=2026-12-20)); official Treasury fallback 1 Yr latest 20261218=4.7400",
    "kind": "DEGRADED"
   },
   {
-   "detail": "US_BILL_2Y.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=2021-12-20&coed=2026-12-19)); official Treasury fallback 2 Yr latest 20261218=4.8100",
+   "detail": "US_BILL_2Y.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=2021-12-21&coed=2026-12-20)); official Treasury fallback 2 Yr latest 20261218=4.8100",
    "kind": "DEGRADED"
   }
  ],
@@ -23,60 +23,64 @@
   "US_BILL_1Y.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261219T230454Z_actions_fetch-us-bills_de8a:fa3a585e8f43",
-   "dropped_by_source": 0,
+   "download_id": "20261220T073255Z_actions_fetch-us-bills_fd16:97c7ce53a1e5",
+   "dropped_by_source": 1,
    "file": "US_BILL_1Y.csv",
    "held": [],
    "new": 0,
    "repo_max": "20261218",
    "revised": [],
    "src_max": "20261218",
-   "status": "NOOP"
+   "status": "PUBLISH",
+   "written": true
   },
   "US_BILL_2Y.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261219T230454Z_actions_fetch-us-bills_de8a:0f4958ce248b",
-   "dropped_by_source": 0,
+   "download_id": "20261220T073255Z_actions_fetch-us-bills_fd16:13812c7a8921",
+   "dropped_by_source": 1,
    "file": "US_BILL_2Y.csv",
    "held": [],
    "new": 0,
    "repo_max": "20261218",
    "revised": [],
    "src_max": "20261218",
-   "status": "NOOP"
+   "status": "PUBLISH",
+   "written": true
   },
   "US_BILL_3M.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261219T230454Z_actions_fetch-us-bills_de8a:e299f5bcec96",
-   "dropped_by_source": 0,
+   "download_id": "20261220T073255Z_actions_fetch-us-bills_fd16:650a83f6bdc6",
+   "dropped_by_source": 1,
    "file": "US_BILL_3M.csv",
    "held": [],
    "new": 0,
    "repo_max": "20261218",
    "revised": [],
    "src_max": "20261218",
-   "status": "NOOP"
+   "status": "PUBLISH",
+   "written": true
   },
   "US_BILL_6M.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261219T230454Z_actions_fetch-us-bills_de8a:0c947ac787d4",
-   "dropped_by_source": 0,
+   "download_id": "20261220T073255Z_actions_fetch-us-bills_fd16:32cb5cf7999d",
+   "dropped_by_source": 1,
    "file": "US_BILL_6M.csv",
    "held": [],
    "new": 0,
    "repo_max": "20261218",
    "revised": [],
    "src_max": "20261218",
-   "status": "NOOP"
+   "status": "PUBLISH",
+   "written": true
   }
  },
- "finished_utc": "2026-12-19T23:05:32Z",
- "gh_run_id": "50551228027",
+ "finished_utc": "2026-12-20T07:33:34Z",
+ "gh_run_id": "50596746206",
  "job": "fetch_us_bills",
- "last_ok_utc": "2026-12-19T23:05:32Z",
+ "last_ok_utc": "2026-12-20T07:33:34Z",
  "not_before": {},
  "rc": 0,
  "requests": [
@@ -86,18 +90,18 @@
      "cls": "FAIL_ACCESS",
      "detail": "403 del proveedor (bloqueo de acceso, no credencial)",
      "n": 1,
-     "secs": 9.11,
+     "secs": 10.12,
      "status": 403
     }
    ],
    "cls": "FAIL_ACCESS",
-   "date_header": "Sat, 19 Dec 2026 23:05:03 GMT",
+   "date_header": "Sun, 20 Dec 2026 07:33:05 GMT",
    "detail": "403 del proveedor (bloqueo de acceso, no credencial)",
    "last_modified": null,
    "not_before_epoch": null,
    "redirects": [],
    "status": 403,
-   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS3MO&cosd=2021-12-20&coed=2026-12-19"
+   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS3MO&cosd=2021-12-21&coed=2026-12-20"
   },
   {
    "attempts": [
@@ -105,12 +109,12 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 0.15,
+     "secs": 0.24,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Sat, 19 Dec 2026 23:05:04 GMT",
+   "date_header": "Sun, 20 Dec 2026 07:33:06 GMT",
    "detail": "",
    "last_modified": "Wed, 09 Dec 2026 14:03:17 GMT",
    "not_before_epoch": null,
@@ -124,12 +128,12 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 0.33,
+     "secs": 0.13,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Sat, 19 Dec 2026 23:05:05 GMT",
+   "date_header": "Sun, 20 Dec 2026 07:33:06 GMT",
    "detail": "",
    "last_modified": "Wed, 09 Dec 2026 14:03:17 GMT",
    "not_before_epoch": null,
@@ -143,12 +147,12 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 0.32,
+     "secs": 0.17,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Sat, 19 Dec 2026 23:05:05 GMT",
+   "date_header": "Sun, 20 Dec 2026 07:33:06 GMT",
    "detail": "",
    "last_modified": "Wed, 09 Dec 2026 14:03:17 GMT",
    "not_before_epoch": null,
@@ -162,12 +166,12 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 0.11,
+     "secs": 0.18,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Sat, 19 Dec 2026 23:05:05 GMT",
+   "date_header": "Sun, 20 Dec 2026 07:33:07 GMT",
    "detail": "",
    "last_modified": "Wed, 09 Dec 2026 14:03:17 GMT",
    "not_before_epoch": null,
@@ -181,12 +185,12 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 0.12,
+     "secs": 0.16,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Sat, 19 Dec 2026 23:05:05 GMT",
+   "date_header": "Sun, 20 Dec 2026 07:33:07 GMT",
    "detail": "",
    "last_modified": "Wed, 09 Dec 2026 14:03:17 GMT",
    "not_before_epoch": null,
@@ -200,12 +204,12 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 0.3,
+     "secs": 0.08,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Sat, 19 Dec 2026 23:05:06 GMT",
+   "date_header": "Sun, 20 Dec 2026 07:33:07 GMT",
    "detail": "",
    "last_modified": "Fri, 18 Dec 2026 20:51:31 GMT",
    "not_before_epoch": null,
@@ -219,18 +223,18 @@
      "cls": "FAIL_ACCESS",
      "detail": "403 del proveedor (bloqueo de acceso, no credencial)",
      "n": 1,
-     "secs": 10.11,
+     "secs": 10.06,
      "status": 403
     }
    ],
    "cls": "FAIL_ACCESS",
-   "date_header": "Sat, 19 Dec 2026 23:05:15 GMT",
+   "date_header": "Sun, 20 Dec 2026 07:33:16 GMT",
    "detail": "403 del proveedor (bloqueo de acceso, no credencial)",
    "last_modified": null,
    "not_before_epoch": null,
    "redirects": [],
    "status": 403,
-   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS6MO&cosd=2021-12-20&coed=2026-12-19"
+   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS6MO&cosd=2021-12-21&coed=2026-12-20"
   },
   {
    "attempts": [
@@ -238,18 +242,18 @@
      "cls": "FAIL_ACCESS",
      "detail": "403 del proveedor (bloqueo de acceso, no credencial)",
      "n": 1,
-     "secs": 8.1,
+     "secs": 9.11,
      "status": 403
     }
    ],
    "cls": "FAIL_ACCESS",
-   "date_header": "Sat, 19 Dec 2026 23:05:23 GMT",
+   "date_header": "Sun, 20 Dec 2026 07:33:25 GMT",
    "detail": "403 del proveedor (bloqueo de acceso, no credencial)",
    "last_modified": null,
    "not_before_epoch": null,
    "redirects": [],
    "status": 403,
-   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS1&cosd=2021-12-20&coed=2026-12-19"
+   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS1&cosd=2021-12-21&coed=2026-12-20"
   },
   {
    "attempts": [
@@ -257,21 +261,21 @@
      "cls": "FAIL_ACCESS",
      "detail": "403 del proveedor (bloqueo de acceso, no credencial)",
      "n": 1,
-     "secs": 9.14,
+     "secs": 9.05,
      "status": 403
     }
    ],
    "cls": "FAIL_ACCESS",
-   "date_header": "Sat, 19 Dec 2026 23:05:32 GMT",
+   "date_header": "Sun, 20 Dec 2026 07:33:34 GMT",
    "detail": "403 del proveedor (bloqueo de acceso, no credencial)",
    "last_modified": null,
    "not_before_epoch": null,
    "redirects": [],
    "status": 403,
-   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=2021-12-20&coed=2026-12-19"
+   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=2021-12-21&coed=2026-12-20"
   }
  ],
- "run_id": "20261219T230454Z_actions_fetch-us-bills_de8a",
- "started_utc": "2026-12-19T23:04:54Z",
+ "run_id": "20261220T073255Z_actions_fetch-us-bills_fd16",
+ "started_utc": "2026-12-20T07:32:55Z",
  "step": "us_bills"
 }

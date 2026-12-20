@@ -1,7 +1,7 @@
 {
  "errors": [
   {
-   "detail": "SOFR.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=SOFR&cosd=2021-12-20&coed=2026-12-19)); official NY Fed fallback latest 20261217=4.1700",
+   "detail": "SOFR.csv: FRED unavailable (FRED HTTP error: FAIL_ACCESS: 403 del proveedor (bloqueo de acceso, no credencial) (https://fred.stlouisfed.org/graph/fredgraph.csv?id=SOFR&cosd=2021-12-21&coed=2026-12-20)); official NY Fed fallback latest 20261217=4.1700",
    "kind": "DEGRADED"
   }
  ],
@@ -11,21 +11,22 @@
   "SOFR.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261219T230305Z_actions_fetch-sofr_2804:e93251c9dd6a",
-   "dropped_by_source": 0,
+   "download_id": "20261220T073129Z_actions_fetch-sofr_e47d:6ee69fbff5e4",
+   "dropped_by_source": 1,
    "file": "SOFR.csv",
    "held": [],
    "new": 0,
    "repo_max": "20261217",
    "revised": [],
    "src_max": "20261217",
-   "status": "NOOP"
+   "status": "PUBLISH",
+   "written": true
   }
  },
- "finished_utc": "2026-12-19T23:03:15Z",
- "gh_run_id": "50551228027",
+ "finished_utc": "2026-12-20T07:31:37Z",
+ "gh_run_id": "50596746206",
  "job": "fetch_sofr",
- "last_ok_utc": "2026-12-19T23:03:15Z",
+ "last_ok_utc": "2026-12-20T07:31:37Z",
  "not_before": {},
  "rc": 0,
  "requests": [
@@ -35,18 +36,18 @@
      "cls": "FAIL_ACCESS",
      "detail": "403 del proveedor (bloqueo de acceso, no credencial)",
      "n": 1,
-     "secs": 9.19,
+     "secs": 8.12,
      "status": 403
     }
    ],
    "cls": "FAIL_ACCESS",
-   "date_header": "Sat, 19 Dec 2026 23:03:15 GMT",
+   "date_header": "Sun, 20 Dec 2026 07:31:37 GMT",
    "detail": "403 del proveedor (bloqueo de acceso, no credencial)",
    "last_modified": null,
    "not_before_epoch": null,
    "redirects": [],
    "status": 403,
-   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SOFR&cosd=2021-12-20&coed=2026-12-19"
+   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SOFR&cosd=2021-12-21&coed=2026-12-20"
   },
   {
    "attempts": [
@@ -54,21 +55,21 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 0.66,
+     "secs": 0.34,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Sat, 19 Dec 2026 23:03:15 GMT",
+   "date_header": "Sun, 20 Dec 2026 07:31:37 GMT",
    "detail": "",
    "last_modified": null,
    "not_before_epoch": null,
    "redirects": [],
    "status": 200,
-   "url": "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate=2021-12-20&endDate=2026-12-19"
+   "url": "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate=2021-12-21&endDate=2026-12-20"
   }
  ],
- "run_id": "20261219T230305Z_actions_fetch-sofr_2804",
- "started_utc": "2026-12-19T23:03:05Z",
+ "run_id": "20261220T073129Z_actions_fetch-sofr_e47d",
+ "started_utc": "2026-12-20T07:31:29Z",
  "step": "sofr"
 }
