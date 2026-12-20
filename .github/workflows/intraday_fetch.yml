@@ -31,6 +31,16 @@ jobs:
           python-version: '3.11'
           cache: pip
       - run: pip install -r requirements.txt
+      # OPTIONS_SURFACE.json is gitignored (private CME repo). Without this pull,
+      # dashboard_alerts writes brief.as_of.options = null. Same rows as metals/g8_port.
+      - name: Private data pull
+        if: always()
+        continue-on-error: true
+        env:
+          G8_DATA_TOKEN: ${{ secrets.G8_DATA_READ_CI }}
+        run: |
+          set -euo pipefail
+          python3 scripts/tools/private_data.py pull "$RUNNER_TEMP/g8data" --rows 6,11,12
       - name: Collect official feeds (bounded retries; last valid output retained)
         id: feeds
         continue-on-error: true
@@ -73,6 +83,8 @@ jobs:
           set -e
           rows=$(wc -l < "$RUNNER_TEMP/dashboard-alerts.log" | tr -d ' ')
           echo "dashboard_alerts rc=${rc} rows=${rows}"
+          python3 scripts/tools/private_data.py public-alerts
+          python3 scripts/tools/preserve_brief_options_asof.py
           if [ "$rc" -ne 0 ]; then
             exit "$rc"
           fi
@@ -84,6 +96,7 @@ jobs:
           git config user.email github-actions[bot]@users.noreply.github.com
           TZ=UTC python scripts/argos_rates.py
           git add data/
+          git reset -q -- data/alerts/private || true
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore: intraday official feeds'
           bash scripts/tools/git_push_retry.sh 5   # acta P-11 (helper P-7)
