@@ -3374,8 +3374,14 @@ function render(b) {
         ' (límite ' + age.lim + ' h). Las cifras de §00 son de la última publicación, no de hoy. Revisar Actions (Daily Data Update).</div>';
     h += '<div class="brief-gates">';
     if (g.pos_twin) {
-        var st = g.pos_twin.status, cls = st === 'PASSED' ? '' : st === 'FAILED' ? 'g-bad' : 'g-warn';
-        h += '<span class="brief-gate ' + cls + '" title="' + esc(g.pos_twin.label) + '">' + esc(g.pos_twin.label) + '</span>';
+        /* T20DIC-PIPE: el veredicto es de una ventana concreta (from→to). Se muestra su antigüedad y, si pasa de
+           TWIN_STALE_DAYS, el PASSED va en ámbar. Solo presentación: el estado del brief no cambia. */
+        var TWIN_STALE_DAYS = 30, twAge = null, twTo = g.pos_twin.to ? Date.parse(String(g.pos_twin.to).slice(0, 10) + 'T00:00:00Z') : NaN;
+        if (isFinite(twTo)) twAge = Math.floor((Date.now() - twTo) / 86400000);
+        var twStale = twAge !== null && twAge > TWIN_STALE_DAYS;
+        var twLabel = g.pos_twin.label + (twAge !== null ? ' · ventana ' + g.pos_twin.from + '→' + g.pos_twin.to + ' (hace ' + twAge + ' d)' : '');
+        var st = g.pos_twin.status, cls = st === 'PASSED' ? (twStale ? 'g-warn' : '') : st === 'FAILED' ? 'g-bad' : 'g-warn';
+        h += '<span class="brief-gate ' + cls + '" title="' + esc(twLabel) + '">' + esc(twLabel) + '</span>';
     }
     (b.dqm || []).forEach(function (d) { h += '<span class="brief-gate g-bad">DQM · ' + esc(d.feed) + ' ' + esc(d.status) + '</span>'; });
     h += '</div>';
