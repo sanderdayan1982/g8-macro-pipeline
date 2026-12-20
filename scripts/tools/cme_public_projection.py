@@ -71,6 +71,17 @@ def _vote(row, gate):
     return None
 
 
+# C1 shadow rows carry map_status (READABLE / THIN_ONE_SIDED / …), never "OK".
+# Those statuses mean the session is present; they are not an unavailable feed.
+C1_PRESENT = frozenset({
+    "OK",
+    "READABLE",
+    "THIN_ONE_SIDED",
+    "EXPIRING_≤7D",
+    "SHADOW",
+})
+
+
 def _status(row, latest_row):
     if isinstance(row.get("status"), str):
         return row["status"]
@@ -79,6 +90,15 @@ def _status(row, latest_row):
     if latest_row:
         return "OK"
     return "NA"
+
+
+def _top_status(doc):
+    """Top-level status. C1 shadow uses mode=SHADOW (same fallback as private_data.status_entry)."""
+    if isinstance(doc.get("status"), str) and doc.get("status"):
+        return doc["status"]
+    if isinstance(doc.get("mode"), str) and doc.get("mode"):
+        return doc["mode"]
+    return None
 
 
 def _roll_window(value):
@@ -169,7 +189,7 @@ def project(doc, fxvol_calendar=False):
     if not isinstance(doc, dict):
         doc = {}
     day = _session(doc)
-    top = doc.get("status") if isinstance(doc.get("status"), str) else None
+    top = _top_status(doc)
     rows = doc.get("currencies") if isinstance(doc.get("currencies"), dict) else {}
     latest = doc.get("latest") if isinstance(doc.get("latest"), dict) else {}
     gate0 = doc.get("gate0") if isinstance(doc.get("gate0"), dict) else {}
@@ -182,7 +202,7 @@ def project(doc, fxvol_calendar=False):
         status = _status(row, lat)
         if ccy == "NZD" and status == "NA" and not row and not lat:
             status = "NO_CME_OPTIONS"
-        if status == "OK":
+        if status in C1_PRESENT:
             any_ok = True
         out_row = {
             "status": status,
