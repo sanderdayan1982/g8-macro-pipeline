@@ -25,6 +25,7 @@ GROUPS = {
              # acta P-9: §01/§04 siguen a sus entradas el mismo día (antes esperaban al Daily, que GitHub lanza ~00:35Z).
              # Mismo script y mismos argumentos que el Daily; solo cambia la hora. Después, la estimación AUD (P-8).
              ("acm_g8", "acm_g8.py", "USD", "EUR", "JPY", "GBP", "CAD", "AUD"),
+             ("probe_boc_valet", "probe_boc_valet_evidence.py"),
              ("acm_nzd", "acm_g8.py", "NZD"), ("acm_chf", "acm_g8.py", "CHF"),
              ("aud_nowcast", "aud_nowcast.py")],
 }

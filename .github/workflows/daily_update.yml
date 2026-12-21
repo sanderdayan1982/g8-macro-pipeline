@@ -240,6 +240,12 @@ jobs:
         timeout-minutes: 13
         run: python scripts/tools/g8step.py --name acm_g8 --cap 660 -- python scripts/acm_g8.py USD EUR JPY GBP CAD AUD
 
+      # Evidencia externa Valet de CAD_NOM_2Y (acm_g8.persist_extra no deja jsonl). No escribe el CSV.
+      - name: BoC Valet evidence (CAD_NOM_2Y, sin publicar)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python scripts/tools/g8step.py --name probe_boc_valet --cap 90 -- python scripts/probe_boc_valet_evidence.py
+
       # ── 5b-bis. NZD real ACM (K=3 on RBNZ B2 1985+ spliced by the Mac fetch v1.4).
       #    Refuses (exit 1, tolerated) while the history splice hasn't landed; the next
       #    step then writes the AUD-anchored proxy (nzd_tp_synth.py v1.1 = fallback only) ──
