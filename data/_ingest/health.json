@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-21T19:20:46.551279Z",
+ "generated_utc": "2026-12-21T21:36:08.162294Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -40,25 +40,7 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-21T19:10:04Z"
-  },
-  {
-   "file": "RY_G8_CAD.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-16",
-   "expected_obs": "2026-12-17",
-   "calendar": "CA",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": "RECIBIDA_RETENIDA",
-   "flags": [
-    "CAUSA_RECIBIDA_RETENIDA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "LATE",
-   "age_business_days": 3,
-   "publication_frequency": "daily",
-   "slow_fallback": false
+   "evidence_verified_utc": "2026-12-21T21:33:27Z"
   },
   {
    "file": "ACM_G8_GBP.csv",
@@ -194,7 +176,7 @@
    "age_business_days": 0,
    "publication_frequency": "event+daily",
    "slow_fallback": false,
-   "announced_max": "2026-12-21"
+   "announced_max": "2026-12-22"
   },
   {
    "file": "FLOOR_EUR.csv",
@@ -476,7 +458,7 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-21T19:10:04Z"
+   "evidence_verified_utc": "2026-12-21T21:33:27Z"
   },
   {
    "file": "GBP_BILL_1Y.csv",
@@ -749,16 +731,16 @@
   },
   {
    "file": "RY_G8_USD.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-17",
+   "state": "CURRENT",
+   "have_max": "2026-12-18",
    "expected_obs": "2026-12-17",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
-   "age_business_days": 2,
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -779,19 +761,16 @@
   },
   {
    "file": "RY_G8_CAD.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-16",
+   "state": "CURRENT",
+   "have_max": "2026-12-18",
    "expected_obs": "2026-12-17",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": "RECIBIDA_RETENIDA",
-   "flags": [
-    "CAUSA_RECIBIDA_RETENIDA",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "LATE",
-   "age_business_days": 3,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -827,16 +806,16 @@
   },
   {
    "file": "ACM_TP_10Y.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-17",
+   "state": "CURRENT",
+   "have_max": "2026-12-18",
    "expected_obs": "2026-12-17",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
-   "age_business_days": 2,
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1012,7 +991,7 @@
    "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false,
-   "verified_download_utc": "2026-12-21T18:30:14Z",
+   "verified_download_utc": "2026-12-21T20:00:14Z",
    "expected_resolution_utc": "2026-12-22T18:30:00Z"
   },
   {
@@ -1408,10 +1387,10 @@
    "expected_obs": "2026-12-18",
    "calendar": "TARGET",
    "basis": "EXCLUIDO_DE_CAMBIOS_F6",
-   "reason": "Vista PROVISIONAL de la sesión 2026-12-21; el cierre definitivo llega con su pasada programada. Último cierre 2026-12-18 al día.",
+   "reason": "Fecha del panel contrastada con estado y log definitivos CTF; no certifica por sí sola todas las entradas macro.",
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "age_business_days": 0,
    "publication_frequency": "derived",
    "slow_fallback": false
@@ -1808,7 +1787,7 @@
    "age_business_days": 1,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Inconsistencia en opciones: Incomplete canonical session"
+   "note": "Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta."
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -2420,7 +2399,7 @@
    "file": "s01b/state.json",
    "state": "CURRENT",
    "status": "CURRENT",
-   "have_max": "2026-12-18",
+   "have_max": "2026-12-21",
    "expected_obs": "2026-12-18",
    "reason": "Última evaluación definitiva; PROVISIONAL no cuenta como cierre",
    "flags": []
@@ -2429,7 +2408,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-21T19:20:45Z",
+   "have_max": "2026-12-21T21:05:28Z",
    "flags": []
   },
   {
