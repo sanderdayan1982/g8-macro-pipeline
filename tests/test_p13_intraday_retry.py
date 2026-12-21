@@ -53,7 +53,7 @@ class RefreshFeedsCap(unittest.TestCase):
         self.assertTrue(all(cap == "360" for cap in caps.values()), caps)
 
     def test_nonzero_collector_is_still_a_failure(self):
-        with patch.object(RF.subprocess, "call", side_effect=[1, 0, 0, 0, 0, 0, 0, 0]) as call:
+        with patch.object(RF.subprocess, "call", side_effect=[1, 0, 0, 0, 0, 0, 0, 0, 0]) as call:
             with patch.object(sys, "argv", ["refresh_feeds.py", "LATE", "--cap", "360"]):
                 self.assertEqual(RF.main(), 1)
         self.assertGreaterEqual(call.call_count, 2)
