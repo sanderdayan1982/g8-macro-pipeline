@@ -1,16 +1,16 @@
 {
  "active": {
   "actions:daily_update:duplicate_turn": {
-   "sent_ts": 1797873201.7248676,
-   "text": "mismo feed publicado dos veces en el mismo turno (daily_update: 4 publicaciones, cabían 1, turno 2026-12-18T21:30Z–2026-12-21T21:30Z, commits c8be08c1, f0a32df4, a14b69ed, 0862d9ef). — su registro ya no existe: sin evidencia de recuperación"
+   "sent_ts": 1797943232.7462723,
+   "text": "mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1, turno 2026-12-21T21:30Z–2026-12-22T21:30Z, commits 293e8de0, f9bc09c8)."
   },
   "actions:fetch_bis_ocr:degraded": {
    "sent_ts": 1797867070.217011,
    "text": "Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallback verified on 20 observations. Se publicó lo disponible; la parte afectada puede no estar al día."
   },
-  "actions:fetch_chf_cpi:fail": {
-   "sent_ts": 1797908260.236799,
-   "text": "Actions fetch_chf_cpi: descarga fallida — FAIL_TRANSIENT presupuesto insuficiente para el siguiente reintento (timeout: timed out) (https://dam-api.bfs.admin.ch/hub/api/dam/assets?orderNr=cc-e-05.02.08). Se conserva lo publicado; el dato no se actualizó."
+  "actions:job:daily:restored": {
+   "sent_ts": 1797943232.7462723,
+   "text": "Actions daily: 2 salida(s) restaurada(s) al último válido: ACM_G8_AUD.csv (acm_g8: la fecha máxima retrocede (20261221 → 20261216)); ACM_G8_GBP.csv (acm_g8: la fecha máxima retrocede (20261216 → 20261204))"
   },
   "actions:job:recovery_steps:step:recovery_nzd_b2": {
    "sent_ts": 1797867070.217011,
@@ -34,9 +34,17 @@
   "digest": "4cc258bc"
  },
  "notified_day": {
+  "actions:daily_update:duplicate_turn": {
+   "day": "2026-12-22",
+   "ts": 1797943232.7462723
+  },
   "actions:fetch_chf_cpi:fail": {
    "day": "2026-12-22",
-   "ts": 1797908260.236799
+   "ts": 1797943232.7462723
+  },
+  "actions:job:daily:restored": {
+   "day": "2026-12-22",
+   "ts": 1797943232.7462723
   }
  },
  "pending": []
