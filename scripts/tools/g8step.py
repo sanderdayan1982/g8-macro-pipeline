@@ -237,6 +237,43 @@ def _looks_series(data):
     return bool(cols) and cols[0].lower() in ("date", "fecha", "time_period") and any(c in S.VALUE_COLS for c in cols)
 
 
+def _is_acm_g8_csv(path):
+    """True solo para ACM_G8_*.csv (basename). El resto de ficheros no entra en la excepción _FFILL."""
+    base = os.path.basename(path or "")
+    return base.startswith("ACM_G8_") and base.endswith(".csv")
+
+
+def _series_quality(series, date):
+    """QUALITY de una fila ya parseada; '' si la serie no tiene esa columna."""
+    cols = [c.strip().strip('"') for c in series.header.split(",")]
+    if "QUALITY" not in cols:
+        return ""
+    qi = cols.index("QUALITY")
+    cells = series.rows[date][0].split(",")
+    return cells[qi].strip().strip('"') if qi < len(cells) else ""
+
+
+def _acm_ffill_only_shrink(o, n):
+    """True si el recorte de ACM_G8_*.csv solo quita filas _FFILL y el nuevo no deja ninguna.
+
+    Condiciones (todas):
+      · el fichero nuevo es una serie no vacía;
+      · hay al menos una fecha del anterior que ya no está (cola > n.max_date o hueco interior);
+      · CADA fila eliminada del anterior tenía QUALITY terminada en _FFILL;
+      · NINGUNA fila del nuevo tiene QUALITY terminada en _FFILL.
+    Cualquier otra merma (fila real, o _FFILL residual en el nuevo) queda fuera y el guarda sigue estricto."""
+    if o is None or n is None or not n.rows:
+        return False
+    removed = [d for d in o.rows if d not in n.rows]
+    if not removed:
+        return False
+    if any(_series_quality(n, d).endswith("_FFILL") for d in n.rows):
+        return False
+    if any(not _series_quality(o, d).endswith("_FFILL") for d in removed):
+        return False
+    return True
+
+
 def validate(old, new):
     """None si `new` es una salida aceptable; si no, el motivo. `old` = ruta de la copia previa o None (nuevo).
     Los ficheros NUEVOS se validan con el contrato de su tipo aunque no haya versión anterior (R3-1):
@@ -246,7 +283,9 @@ def validate(old, new):
       · .json → JSON completo; .jsonl → cada línea JSON completa y salto final;
       · otros → no vacío.
     Un fichero anterior que ya incumplía el contrato genérico (formato auxiliar propio) no se le exige más de
-    lo que cumplía: solo que no quede vacío, se mantiene su compatibilidad."""
+    lo que cumplía: solo que no quede vacío, se mantiene su compatibilidad.
+    Excepción estrecha: ACM_G8_*.csv puede perder filas (y retroceder la fecha máxima) solo si todas las
+    filas quitadas eran _FFILL y el fichero nuevo no conserva ninguna _FFILL. El resto de guardas no cambia."""
     try:
         data = _read(new)
     except OSError as e:
@@ -277,8 +316,14 @@ def validate(old, new):
                 n = S.parse(data)
             except S.SeriesError as e:
                 return "serie ilegible: %s" % e
-            if o is not None and n.max_date < o.max_date:
-                return "la fecha máxima retrocede (%s → %s)" % (o.max_date, n.max_date)
+            if o is not None:
+                acm_ffill_shrink = _is_acm_g8_csv(new) and _acm_ffill_only_shrink(o, n)
+                if n.max_date < o.max_date and not acm_ffill_shrink:
+                    return "la fecha máxima retrocede (%s → %s)" % (o.max_date, n.max_date)
+                # Recorte de filas ACM sin retroceso de fecha máxima (hueco interior): solo _FFILL.
+                # Hoy no hay otra guarda de recuento; esta cierra el hueco sin relajar el resto.
+                if _is_acm_g8_csv(new) and any(d not in n.rows for d in o.rows) and not acm_ffill_shrink:
+                    return "ACM_G8 recorte no limitado a filas _FFILL"
     elif low.endswith(".jsonl"):
         if not data.endswith(b"\n"):
             return "última línea JSONL sin terminar"
