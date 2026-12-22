@@ -1,69 +1,57 @@
 {
  "errors": [],
  "executor": "actions",
- "failing_since_utc": null,
- "files": {
-  "CHF_CPI_YOY.csv": {
-   "backfill": 0,
-   "detail": "",
-   "download_id": "20261222T125028Z_actions_fetch-chf-cpi_070c:1686bba03e89",
-   "dropped_by_source": 0,
-   "file": "CHF_CPI_YOY.csv",
-   "held": [],
-   "new": 0,
-   "repo_max": "20261130",
-   "revised": [],
-   "src_max": "20261130",
-   "status": "NOOP"
-  }
- },
- "finished_utc": "2026-12-22T12:50:31Z",
- "gh_run_id": "51060214367",
+ "failing_since_utc": "2026-12-22T13:24:26Z",
+ "files": {},
+ "finished_utc": "2026-12-22T13:33:08Z",
+ "gh_run_id": "51067828969",
  "job": "fetch_chf_cpi",
  "last_ok_utc": "2026-12-22T12:50:31Z",
  "not_before": {},
- "rc": 0,
+ "rc": 1,
  "requests": [
   {
    "attempts": [
     {
-     "cls": "OK",
-     "detail": "",
+     "cls": "FAIL_TRANSIENT",
+     "detail": "timeout: timed out",
      "n": 1,
-     "secs": 1.51,
-     "status": 200
+     "secs": 30.02,
+     "status": null
+    },
+    {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "timeout: timed out",
+     "n": 2,
+     "secs": 30.21,
+     "status": null
+    },
+    {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "timeout: timed out",
+     "n": 3,
+     "secs": 30.04,
+     "status": null
+    },
+    {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "timeout: timed out",
+     "n": 4,
+     "secs": 30.04,
+     "status": null
     }
    ],
-   "cls": "OK",
-   "date_header": "Tue, 22 Dec 2026 12:50:29 GMT",
-   "detail": "",
+   "cls": "FAIL_TRANSIENT",
+   "date_header": null,
+   "detail": "timeout: timed out",
    "last_modified": null,
    "not_before_epoch": null,
    "redirects": [],
-   "status": 200,
+   "status": null,
    "url": "https://dam-api.bfs.admin.ch/hub/api/dam/assets?orderNr=cc-e-05.02.08"
-  },
-  {
-   "attempts": [
-    {
-     "cls": "OK",
-     "detail": "",
-     "n": 1,
-     "secs": 1.3,
-     "status": 200
-    }
-   ],
-   "cls": "OK",
-   "date_header": "Tue, 22 Dec 2026 12:50:30 GMT",
-   "detail": "",
-   "last_modified": "Mon, 30 Nov 2026 11:18:21 GMT",
-   "not_before_epoch": null,
-   "redirects": [],
-   "status": 200,
-   "url": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/37071044/master"
   }
  ],
- "run_id": "20261222T125028Z_actions_fetch-chf-cpi_070c",
- "started_utc": "2026-12-22T12:50:28Z",
+ "run_id": "20261222T132848Z_actions_fetch-chf-cpi_04e8",
+ "started_utc": "2026-12-22T13:28:48Z",
  "step": "chf_cpi"
 }
