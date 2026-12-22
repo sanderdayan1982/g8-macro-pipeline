@@ -6,46 +6,64 @@
   "RY_G8_JPY.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261222T025621Z_actions_fetch-jpy-real_37c8:90c1b12c0aba",
+   "download_id": "20261222T032110Z_actions_fetch-jpy-real_6488:90c1b12c0aba",
    "dropped_by_source": 0,
    "file": "RY_G8_JPY.csv",
    "held": [],
-   "new": 1,
-   "repo_max": "20261221",
+   "new": 0,
+   "repo_max": "20261222",
    "revised": [],
    "src_max": "20261222",
-   "status": "PUBLISH",
-   "written": true
+   "status": "NOOP"
   }
  },
- "finished_utc": "2026-12-22T02:56:24Z",
- "gh_run_id": "50957480181",
+ "finished_utc": "2026-12-22T03:21:11Z",
+ "gh_run_id": "50962125236",
  "job": "fetch_jpy_real",
- "last_ok_utc": "2026-12-22T02:56:24Z",
+ "last_ok_utc": "2026-12-22T03:21:11Z",
  "not_before": {},
  "rc": 0,
  "requests": [
   {
    "attempts": [
     {
+     "cls": "NO_PUBLICATION",
+     "detail": "404: sin publicación para esa fecha",
+     "n": 1,
+     "secs": 0.38,
+     "status": 404
+    }
+   ],
+   "cls": "NO_PUBLICATION",
+   "date_header": "Tue, 22 Dec 2026 03:21:10 GMT",
+   "detail": "404: sin publicación para esa fecha",
+   "last_modified": null,
+   "not_before_epoch": null,
+   "redirects": [],
+   "status": 404,
+   "url": "https://jsda-proxy.sanderdayan1982.workers.dev/2026/ES261222.csv"
+  },
+  {
+   "attempts": [
+    {
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 2.81,
+     "secs": 0.7,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Tue, 22 Dec 2026 02:56:23 GMT",
+   "date_header": "Tue, 22 Dec 2026 03:21:11 GMT",
    "detail": "",
    "last_modified": null,
    "not_before_epoch": null,
    "redirects": [],
    "status": 200,
-   "url": "https://jsda-proxy.sanderdayan1982.workers.dev/2026/ES261222.csv"
+   "url": "https://jsda-proxy.sanderdayan1982.workers.dev/2026/ES261221.csv"
   }
  ],
- "run_id": "20261222T025621Z_actions_fetch-jpy-real_37c8",
- "started_utc": "2026-12-22T02:56:21Z",
+ "run_id": "20261222T032110Z_actions_fetch-jpy-real_6488",
+ "started_utc": "2026-12-22T03:21:10Z",
  "step": "jpy_real"
 }
