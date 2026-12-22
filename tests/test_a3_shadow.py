@@ -144,7 +144,10 @@ class EngineBoundary(unittest.TestCase):
     def test_ffill_limit_is_eight_in_both_panels(self):
         with open(os.path.join(ROOT, "scripts", "acm_g8.py"), encoding="utf-8") as fh:
             src = fh.read()
-        self.assertEqual(src.count("ffill(limit=FFILL_LIMIT)"), 2)
+        # Daily application no longer carries gaps; history estimation keeps the bounded carry.
+        self.assertEqual(src.count("ffill(limit=FFILL_LIMIT)"), 1)
+        self.assertIn("panel = raw.dropna()", src)
+        self.assertNotIn("raw.ffill(limit=FFILL_LIMIT)", src)
         self.assertNotIn("ffill(limit=5)", src)
         import acm_g8
         self.assertEqual(acm_g8.FFILL_LIMIT, 8)

@@ -66,7 +66,7 @@ class C1PublicProjection(unittest.TestCase):
     def test_versioned_c1_public_is_not_unavailable(self):
         doc = json.loads((ROOT / "data" / "public" / "CME_C1_public.json").read_text())
         self.assertNotEqual(doc.get("status"), "UNAVAILABLE")
-        self.assertEqual(doc.get("as_of"), "2026-12-17")
+        self.assertEqual(doc.get("as_of"), "2026-12-18")
         self.assertIn("currencies", doc)
 
 
@@ -137,7 +137,7 @@ class IntradayWorkflow(unittest.TestCase):
 class LivePreserveCli(unittest.TestCase):
     def test_cli_restores_null_options_from_repo_public_surface(self):
         public = json.loads((ROOT / "data" / "public" / "CME_OPTIONS_SURFACE_public.json").read_text())
-        self.assertEqual(public.get("as_of"), "2026-12-17")
+        self.assertEqual(public.get("as_of"), "2026-12-18")
         with tempfile.TemporaryDirectory() as tmp:
             brief_path = Path(tmp) / "brief.json"
             brief_path.write_text(json.dumps({"as_of": {"options": None}}), encoding="utf-8")
@@ -157,7 +157,7 @@ class LivePreserveCli(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
             doc = json.loads(brief_path.read_text())
-            self.assertEqual(doc["as_of"]["options"], "2026-12-17")
+            self.assertEqual(doc["as_of"]["options"], "2026-12-18")
 
 
 if __name__ == "__main__":

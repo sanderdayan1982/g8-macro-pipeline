@@ -75,6 +75,11 @@ class RecoverySchedule(unittest.TestCase):
         self.assertEqual(on['push']['branches'],['main'])
         text=(ROOT/'scripts/tools/refresh_brief_snapshot.py').read_text()
         self.assertNotIn('save_state(',text);self.assertNotIn('tg_send(',text)
+        wf=(ROOT/'.github/workflows/feed_recovery.yml').read_text()
+        self.assertIn('private_data.py pull "$RUNNER_TEMP/g8data" --rows 6,11,12', wf)
+        self.assertIn('python3 scripts/tools/preserve_brief_options_asof.py', wf)
+        self.assertLess(wf.index('Private data pull'), wf.index('refresh_brief_snapshot.py'))
+        self.assertLess(wf.index('refresh_brief_snapshot.py'), wf.index('preserve_brief_options_asof.py'))
 
 class FrequencyLimit(unittest.TestCase):
     def test_quarterly_inputs_have_no_active_value(self):
