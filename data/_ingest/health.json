@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-22T15:52:22.841891Z",
+ "generated_utc": "2026-12-22T17:13:30.511792Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -75,6 +75,57 @@
    "status": "LATE",
    "age_business_days": 4,
    "publication_frequency": "derived",
+   "slow_fallback": false
+  },
+  {
+   "file": "USD_FACTOR.json",
+   "state": "OVERDUE",
+   "have_max": "2026-12-21",
+   "expected_obs": "2026-12-22",
+   "calendar": "TARGET",
+   "basis": "OFICIAL_GENERAL",
+   "reason": null,
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA"
+   ],
+   "status": "LATE",
+   "age_business_days": 1,
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "usd_factor/ecb_rates.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-12-21",
+   "expected_obs": "2026-12-22",
+   "calendar": "TARGET",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "usd_factor/canonical.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-12-21",
+   "expected_obs": "2026-12-22",
+   "calendar": "TARGET",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
+   "publication_frequency": "daily",
    "slow_fallback": false
   }
  ],
@@ -664,7 +715,7 @@
    "file": "CAD_NOM_2Y.csv",
    "state": "CURRENT",
    "have_max": "2026-12-21",
-   "expected_obs": "2026-12-18",
+   "expected_obs": "2026-12-21",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -1385,15 +1436,17 @@
   },
   {
    "file": "USD_FACTOR.json",
-   "state": "DUE",
+   "state": "OVERDUE",
    "have_max": "2026-12-21",
-   "expected_obs": "2026-12-21",
+   "expected_obs": "2026-12-22",
    "calendar": "TARGET",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "PENDING",
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA"
+   ],
+   "status": "LATE",
    "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -1794,18 +1847,17 @@
   {
    "file": "OPTIONS_SURFACE.json",
    "state": "NOT_MONITORED",
-   "have_max": "2026-12-21",
+   "have_max": null,
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
-   "reason": "Dentro del presupuesto; calendario exacto de publicación sin validar",
+   "reason": "Sin observación legible para un feed del registro",
    "cause": null,
    "flags": [],
    "status": "EXCLUDED",
-   "age_business_days": 1,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Inconsistencia en opciones: Incomplete canonical session"
+   "note": "Inconsistencia en opciones: 'latest_session'"
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -1823,29 +1875,35 @@
   },
   {
    "file": "usd_factor/ecb_rates.csv",
-   "state": "DUE",
+   "state": "OVERDUE",
    "have_max": "2026-12-21",
-   "expected_obs": "2026-12-21",
+   "expected_obs": "2026-12-22",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "PENDING",
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "usd_factor/canonical.csv",
-   "state": "DUE",
+   "state": "OVERDUE",
    "have_max": "2026-12-21",
-   "expected_obs": "2026-12-21",
+   "expected_obs": "2026-12-22",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "PENDING",
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
