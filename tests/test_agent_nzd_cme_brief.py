@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,6 +14,18 @@ import cme_public_projection as P  # noqa: E402
 import preserve_brief_options_asof as KEEP  # noqa: E402
 
 WF = ROOT / ".github" / "workflows" / "intraday_fetch.yml"
+
+
+def _require_iso_date(testcase, value):
+    """Live public as_of must be a non-empty YYYY-MM-DD calendar date."""
+    testcase.assertIsInstance(value, str)
+    testcase.assertTrue(value)
+    testcase.assertRegex(value, r"^\d{4}-\d{2}-\d{2}$")
+    parsed = date.fromisoformat(value)
+    testcase.assertEqual(value, parsed.isoformat())
+    return value
+
+
 C1_SHADOW = {
     "schema": "cme-options-c2-shadow-1",
     "mode": "SHADOW",
@@ -66,7 +78,7 @@ class C1PublicProjection(unittest.TestCase):
     def test_versioned_c1_public_is_not_unavailable(self):
         doc = json.loads((ROOT / "data" / "public" / "CME_C1_public.json").read_text())
         self.assertNotEqual(doc.get("status"), "UNAVAILABLE")
-        self.assertEqual(doc.get("as_of"), "2026-12-18")
+        _require_iso_date(self, doc.get("as_of"))
         self.assertIn("currencies", doc)
 
 
@@ -137,17 +149,21 @@ class IntradayWorkflow(unittest.TestCase):
 class LivePreserveCli(unittest.TestCase):
     def test_cli_restores_null_options_from_repo_public_surface(self):
         public = json.loads((ROOT / "data" / "public" / "CME_OPTIONS_SURFACE_public.json").read_text())
-        self.assertEqual(public.get("as_of"), "2026-12-18")
+        as_of = _require_iso_date(self, public.get("as_of"))
         with tempfile.TemporaryDirectory() as tmp:
             brief_path = Path(tmp) / "brief.json"
             brief_path.write_text(json.dumps({"as_of": {"options": None}}), encoding="utf-8")
+            # CI pulls private OPTIONS_SURFACE.json (row 6). Restore prefers that
+            # file over the public projection, so hide it and keep the repo public surface.
+            missing_surface = Path(tmp) / "OPTIONS_SURFACE.json"
             env = os.environ.copy()
             # Point the helper at a temp brief while leaving the repo public surface readable.
             script = (
                 "import preserve_brief_options_asof as K, json, pathlib\n"
                 "K.BRIEF = %r\n"
+                "K.SURFACE = %r\n"
                 "raise SystemExit(K.main())\n"
-            ) % str(brief_path)
+            ) % (str(brief_path), str(missing_surface))
             proc = subprocess.run(
                 [sys.executable, "-c", script],
                 cwd=str(ROOT / "scripts" / "tools"),
@@ -157,7 +173,7 @@ class LivePreserveCli(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
             doc = json.loads(brief_path.read_text())
-            self.assertEqual(doc["as_of"]["options"], "2026-12-18")
+            self.assertEqual(doc["as_of"]["options"], as_of)
 
 
 if __name__ == "__main__":
