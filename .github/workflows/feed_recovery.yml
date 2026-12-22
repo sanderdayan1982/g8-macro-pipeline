@@ -26,6 +26,16 @@ jobs:
           python-version: '3.11'
           cache: pip
       - run: pip install -r requirements.txt
+      # OPTIONS_SURFACE.json is gitignored (private CME repo). Without this pull,
+      # refresh_brief_snapshot writes brief.as_of.options = null. Same rows as intradía.
+      - name: Private data pull
+        if: always()
+        continue-on-error: true
+        env:
+          G8_DATA_TOKEN: ${{ secrets.G8_DATA_READ_CI }}
+        run: |
+          set -euo pipefail
+          python3 scripts/tools/private_data.py pull "$RUNNER_TEMP/g8data" --rows 6,11,12
       - name: Refresh official daily feeds
         id: daily
         continue-on-error: true
@@ -58,6 +68,8 @@ jobs:
       - name: Refresh dashboard snapshots (no messaging or delivery-state changes)
         run: |
           python scripts/tools/refresh_brief_snapshot.py
+          python3 scripts/tools/private_data.py public-alerts
+          python3 scripts/tools/preserve_brief_options_asof.py
           python scripts/health_monitor.py
       - name: Publish validated outputs and diagnostic state
         if: always()
@@ -66,6 +78,7 @@ jobs:
           git config user.email github-actions[bot]@users.noreply.github.com
           python3 scripts/tools/strip_usd_factor_public.py  # DATOS-02 C: el paso factor es continue-on-error
           git add data/
+          git reset -q -- data/alerts/private || true
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore: verified feed recovery and dashboard snapshots'
           bash scripts/tools/git_push_retry.sh 5   # acta P-11 (helper P-7)
