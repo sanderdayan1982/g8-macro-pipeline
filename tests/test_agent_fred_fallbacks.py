@@ -19,6 +19,26 @@ import fetcher_harness as H  # noqa: E402
 from test_lote3b_fetchers import us_serve  # noqa: E402
 
 
+def _require_yyyymmdd(testcase, value):
+    testcase.assertIsInstance(value, str)
+    testcase.assertRegex(value, r"^\d{8}$")
+    parsed = datetime.strptime(value, "%Y%m%d")
+    testcase.assertEqual(value, parsed.strftime("%Y%m%d"))
+    return value
+
+
+def _next_bd(yyyymmdd):
+    day = datetime.strptime(yyyymmdd, "%Y%m%d") + timedelta(days=1)
+    while day.weekday() >= 5:
+        day += timedelta(days=1)
+    return day.strftime("%Y%m%d")
+
+
+def _clock_on(yyyymmdd):
+    day = datetime.strptime(yyyymmdd, "%Y%m%d")
+    return datetime(day.year, day.month, day.day, 21, 51, 0)
+
+
 TREASURY_SAMPLE = """Date,"1 Mo","1.5 Month","2 Mo","3 Mo","4 Mo","6 Mo","1 Yr","2 Yr","3 Yr","5 Yr","7 Yr","10 Yr","20 Yr","30 Yr"
 12/18/2026,4.31,4.35,4.44,4.42,4.52,4.61,4.74,4.81,4.82,4.82,4.88,4.98,5.41,5.37
 12/17/2026,4.31,4.34,4.44,4.40,4.52,4.60,4.73,4.81,4.81,4.82,4.89,4.99,5.41,5.38
@@ -91,12 +111,13 @@ class FallbackFetch(unittest.TestCase):
             live[f] = []
             for line in content[f].decode().splitlines()[1:]:
                 d, _o, _h, _l, c, _v = line.split(",")
-                live[f].append((d, c))
-        extra_day = "20261218"
+                live[f].append((_require_yyyymmdd(self, d), c))
+            self.assertTrue(live[f], f)
+        extra_day = _next_bd(max(live[f][-1][0] for f in files))
         extra_vals = {"US_BILL_3M.csv": "4.42", "US_BILL_6M.csv": "4.61",
                       "US_BILL_1Y.csv": "4.74", "US_BILL_2Y.csv": "4.81"}
         data = {}
-        now = datetime(2026, 12, 19, 21, 51, 0)
+        now = _clock_on(extra_day)
         lo = (now - timedelta(days=365 * 5)).strftime("%Y%m%d")
         for f in files:
             data[f] = [r for r in live[f] if r[0] >= lo] + [(extra_day, extra_vals[f])]
@@ -143,8 +164,9 @@ class FallbackFetch(unittest.TestCase):
         live = []
         for line in published.decode().splitlines()[1:]:
             d, _o, _h, _l, c, _v = line.split(",")
-            live.append((d, float(c)))
-        now = datetime(2026, 12, 19, 21, 51, 0)
+            live.append((_require_yyyymmdd(self, d), float(c)))
+        self.assertTrue(live)
+        now = _clock_on(live[-1][0])
         lo = (now - timedelta(days=365 * 5)).strftime("%Y%m%d")
         window = [r for r in live if r[0] >= lo]
 
