@@ -56,9 +56,19 @@ Fallback (2026-12-19):
     home.treasury.gov (3 Mo / 6 Mo / 1 Yr / 2 Yr), same units (percent) and
     the same OHLCV CSV schema. Overlap vs published FRED history checked
     2026-12-19: 4992 observations, 0 mismatches.
+
+Supplement (2026-12-22):
+    FRED can answer HTTP 200 with a stale tail (DGS3MO/DGS6MO/DGS1/DGS2 still
+    at 2026-12-18 while home.treasury.gov already published 2026-12-21). After
+    a successful FRED fetch the official Daily Treasury Par Yield Curve is
+    checked and only strictly newer valid dates (date > fred_max) are appended.
+    FRED history is never overwritten. If the Treasury supplement fails, the
+    FRED series is published unchanged and a warning is logged. No _FFILL and
+    no invented sessions.
 """
 
 import csv
+import math
 import sys
 import time
 from datetime import datetime, timedelta
@@ -101,6 +111,14 @@ TREASURY_COLUMNS = {
     "6M": "6 Mo",
     "1Y": "1 Yr",
     "2Y": "2 Yr",
+}
+
+# Same bounds as sources/plausibility_inherit.csv (SOFR for 3M/6M, CAD_NOM_2Y for 1Y/2Y).
+TREASURY_PLAUS = {
+    "3M": {"min": -1.0, "max": 10.0, "max_jump": 0.35},
+    "6M": {"min": -1.0, "max": 10.0, "max_jump": 0.35},
+    "1Y": {"min": -1.0, "max": 15.0, "max_jump": 1.0},
+    "2Y": {"min": -1.0, "max": 15.0, "max_jump": 1.0},
 }
 
 # Output filenames
@@ -238,6 +256,51 @@ def fetch_treasury_series(
     return rows
 
 
+def _finite_yield(value) -> float | None:
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(parsed):
+        return None
+    return parsed
+
+
+def treasury_yield_ok(tenor: str, value, prev: float | None = None) -> bool:
+    """Sanity checks for an official Treasury CMT print: finite, percent range, jump."""
+    parsed = _finite_yield(value)
+    if parsed is None:
+        return False
+    bounds = TREASURY_PLAUS[tenor]
+    if parsed < bounds["min"] or parsed > bounds["max"]:
+        return False
+    if prev is not None and abs(parsed - prev) > bounds["max_jump"]:
+        return False
+    return True
+
+
+def supplement_fred_with_treasury(
+    fred_rows: list[tuple[str, float]],
+    treasury_rows: list[tuple[str, float]],
+    tenor: str,
+) -> list[tuple[str, float]]:
+    """Keep FRED history; append only strictly newer valid Treasury observations."""
+    if not fred_rows:
+        return list(treasury_rows or [])
+    by_date = {date_str: value for date_str, value in fred_rows}
+    fred_max = max(by_date)
+    prev = by_date[fred_max]
+    for date_str, value in sorted(treasury_rows or [], key=lambda row: row[0]):
+        if date_str <= fred_max or date_str in by_date:
+            continue
+        parsed = _finite_yield(value)
+        if parsed is None or not treasury_yield_ok(tenor, parsed, prev):
+            continue
+        by_date[date_str] = parsed
+        prev = parsed
+    return [(date_str, by_date[date_str]) for date_str in sorted(by_date)]
+
+
 def write_csv(rows: list[tuple[str, float]], output_path: Path) -> None:
     """Write rows to OHLCV format CSV (O=H=L=C for daily rates, V=0)."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -313,6 +376,28 @@ def main() -> int:
             _ctx.degraded("%s: FRED unavailable (%s); official Treasury fallback %s latest %s=%.4f"
                           % (OUTPUT_NAMES[tenor], fred_error, TREASURY_COLUMNS[tenor],
                              rows[-1][0], rows[-1][1]))
+        else:
+            fred_latest = rows[-1][0]
+            try:
+                supplement_from = datetime.strptime(fred_latest, "%Y%m%d")
+                treasury_rows = fetch_treasury_series(
+                    tenor, supplement_from, today, treasury_cache
+                )
+                merged = supplement_fred_with_treasury(rows, treasury_rows, tenor)
+                if merged[-1][0] > fred_latest:
+                    print(
+                        f"[{tenor}] FRED latest {fred_latest}; supplemented official "
+                        f"Treasury {TREASURY_COLUMNS[tenor]} through {merged[-1][0]}="
+                        f"{merged[-1][1]:.4f}%"
+                    )
+                    source = "FRED+Treasury"
+                rows = merged
+            except Exception as exc:
+                print(
+                    f"[{tenor}] AVISO: Treasury supplement failed ({exc}); "
+                    f"keeping FRED latest {fred_latest}",
+                    file=sys.stderr,
+                )
 
         _rep = _ctx.publish(output_path.name, render_csv(rows), retain_from=date_from.strftime("%Y%m%d"))
         print(f"[{tenor}] {_rep['status']}: {len(rows)} filas descargadas para {output_path.name} — {_rep.get('detail', '')}")
