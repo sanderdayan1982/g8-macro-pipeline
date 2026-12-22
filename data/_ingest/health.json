@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-22T12:40:28.979854Z",
+ "generated_utc": "2026-12-22T12:50:32.345001Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -21,57 +21,6 @@
  "source_priority": "daily > weekly > monthly as last resort; quarterly and slower prohibited",
  "needs_repair": true,
  "issues": [
-  {
-   "file": "ESTR.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-18",
-   "expected_obs": "2026-12-21",
-   "calendar": "TARGET",
-   "basis": "OFICIAL_GENERAL",
-   "reason": null,
-   "cause": "CONSULTADA_SIN_NOVEDAD",
-   "flags": [
-    "CAUSA_CONSULTADA_SIN_NOVEDAD"
-   ],
-   "status": "LATE",
-   "age_business_days": 2,
-   "publication_frequency": "daily",
-   "slow_fallback": false
-  },
-  {
-   "file": "EUR_BILL_3M.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-18",
-   "expected_obs": "2026-12-21",
-   "calendar": "TARGET",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": "CONSULTADA_SIN_NOVEDAD",
-   "flags": [
-    "CAUSA_CONSULTADA_SIN_NOVEDAD",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "LATE",
-   "publication_frequency": "daily",
-   "slow_fallback": false
-  },
-  {
-   "file": "EUR_BILL_2Y.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-18",
-   "expected_obs": "2026-12-21",
-   "calendar": "TARGET",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": "CONSULTADA_SIN_NOVEDAD",
-   "flags": [
-    "CAUSA_CONSULTADA_SIN_NOVEDAD",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "LATE",
-   "publication_frequency": "daily",
-   "slow_fallback": false
-  },
   {
    "file": "EUR_BILL_5Y.csv",
    "state": "OVERDUE",
@@ -108,7 +57,7 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-22T12:32:22Z"
+   "evidence_verified_utc": "2026-12-22T12:50:24Z"
   },
   {
    "file": "ACM_G8_EUR.csv",
@@ -174,18 +123,16 @@
   },
   {
    "file": "ESTR.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-18",
+   "state": "CURRENT",
+   "have_max": "2026-12-21",
    "expected_obs": "2026-12-21",
    "calendar": "TARGET",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
-   "cause": "CONSULTADA_SIN_NOVEDAD",
-   "flags": [
-    "CAUSA_CONSULTADA_SIN_NOVEDAD"
-   ],
-   "status": "LATE",
-   "age_business_days": 2,
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -443,18 +390,15 @@
   },
   {
    "file": "EUR_BILL_3M.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-18",
+   "state": "CURRENT",
+   "have_max": "2026-12-21",
    "expected_obs": "2026-12-21",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": "CONSULTADA_SIN_NOVEDAD",
-   "flags": [
-    "CAUSA_CONSULTADA_SIN_NOVEDAD",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "LATE",
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -488,18 +432,15 @@
   },
   {
    "file": "EUR_BILL_2Y.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-18",
+   "state": "CURRENT",
+   "have_max": "2026-12-21",
    "expected_obs": "2026-12-21",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": "CONSULTADA_SIN_NOVEDAD",
-   "flags": [
-    "CAUSA_CONSULTADA_SIN_NOVEDAD",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "LATE",
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -554,7 +495,7 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-22T12:32:22Z"
+   "evidence_verified_utc": "2026-12-22T12:50:24Z"
   },
   {
    "file": "GBP_BILL_1Y.csv",
@@ -1883,7 +1824,7 @@
    "age_business_days": 2,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta."
+   "note": "Inconsistencia en opciones: Incomplete canonical session"
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -2508,7 +2449,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-22T09:05:26Z",
+   "have_max": "2026-12-22T12:50:31Z",
    "flags": []
   },
   {
