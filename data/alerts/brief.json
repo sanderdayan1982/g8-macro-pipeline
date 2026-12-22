@@ -1,11 +1,11 @@
 {
- "generated_utc": "2026-12-22T04:26:07Z",
+ "generated_utc": "2026-12-22T04:32:39Z",
  "section_numbering": "00-07",
  "doctrine": "Contexto de composición. La dirección nace en el embudo 7+1 (TradingView); el dashboard informa, no decide. Ninguna línea es una señal de entrada.",
  "as_of": {
   "rates": "2026-12-22",
   "cot": "2026-12-16",
-  "options": "2026-12-18",
+  "options": null,
   "metals": "2026-12-15",
   "s01b": "2026-12-21",
   "factor": "2026-12-21"
@@ -30,7 +30,7 @@
   },
   {
    "sec": "§01 Spread 10Y vs USD",
-   "text": "EUR−USD -177 bp (z suelo) · GBP−USD +5 bp (z suelo) · AUD−USD -23 bp (z suelo) · NZD−USD -28 bp (z suelo)"
+   "text": "EUR−USD -177 bp (z suelo) · GBP−USD +5 bp (z suelo) · AUD−USD -23 bp (z suelo) · NZD−USD -29 bp (z suelo)"
   },
   {
    "sec": "§01 REAL 10Y vs USD",
@@ -176,19 +176,19 @@
     "REAL vs USD z suelo",
     "vs USD z suelo"
    ],
-   "nom": 4.7,
-   "real": 2.5745,
-   "be": 2.1255,
-   "nom_asof": "2026-12-18",
-   "tp": 1.4167,
-   "tp_z": -0.7640297714259107,
-   "tp_asof": "2026-12-18",
+   "nom": 4.69,
+   "real": 2.5852,
+   "be": 2.1048,
+   "nom_asof": "2026-12-21",
+   "tp": 1.4036,
+   "tp_z": -0.8337584620489249,
+   "tp_asof": "2026-12-21",
    "rfr": 3.0,
    "floor_bp": null,
    "floor_badge": "NA",
-   "vs_usd_bp": -28.0,
-   "real_vs_usd_bp": -26.5,
-   "real_vs_usd_z": -1.72,
+   "vs_usd_bp": -29.0,
+   "real_vs_usd_bp": -25.5,
+   "real_vs_usd_z": -1.67,
    "lf_z": -1.31,
    "cot_state": "NEUTRAL"
   },
@@ -216,8 +216,7 @@
    "flags": [
     "NOM SNB live",
     "REAL ex post (nom − IPC a/a BFS 11/2026); BE = IPC a/a, no breakeven",
-    "TP ACM K=3 (nowcast 10Y)",
-    "walls PROXY"
+    "TP ACM K=3 (nowcast 10Y)"
    ],
    "nom": 0.57,
    "real": -0.83,
@@ -236,14 +235,19 @@
    "cot_state": "NEUTRAL"
   }
  ],
+ "notes": [
+  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
+  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')",
+  "DQM · OPTIONS_SURFACE.json ilegible ([Errno 2] No such file or directory: '/home/runner/work/g8-macro-pipeline/g8-macro-pipeline/data/OPTIONS_SURFACE.json')"
+ ],
  "doctor_summary": {
   "priority_counts": {
-   "daily": 10,
+   "daily": 9,
    "weekly": 1,
    "monthly": 0,
    "prohibited": 0
   },
-  "incidents_count": 11,
-  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 10 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/ERROR] CHF_CPI_YOY.csv: LAST_FETCH_FAILED\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 4 publicaciones, cabían 1,\n• [1º/WARNING] actions:fetch_bis_ocr:degraded: Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallba\n• [1º/WARNING] actions:fetch_chf_cpi:fail: Actions fetch_chf_cpi: descarga fallida — FAIL_TRANSIENT presupuesto insuficiente para el \n• [1º/WARNING] actions:job:recovery_steps:step:recovery_nzd_b2: Actions recovery_steps: el paso recovery_nzd_b2 terminó con código 1 (ver el registro del \n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t"
+  "incidents_count": 10,
+  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 9 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 4 publicaciones, cabían 1,\n• [1º/WARNING] actions:fetch_bis_ocr:degraded: Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallba\n• [1º/WARNING] actions:fetch_chf_cpi:fail: Actions fetch_chf_cpi: descarga fallida — FAIL_TRANSIENT presupuesto insuficiente para el \n• [1º/WARNING] actions:job:recovery_steps:step:recovery_nzd_b2: Actions recovery_steps: el paso recovery_nzd_b2 terminó con código 1 (ver el registro del \n• [1º/WARNING] actions:usd_factor:duplicate_turn: mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, t\n• [1º/WARNING] proxy:active:NZD_CASH_ON: G8 · NZD_CASH_ON: PROXY activo = NZD_OCR. Un dato PROXY no vota. Cuando RBNZ B2 INM.DN.NZK"
  }
 }

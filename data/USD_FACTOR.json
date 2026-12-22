@@ -1,7 +1,7 @@
 {
  "schema": "USD_FACTOR/1.0",
  "version": "1.0.1",
- "generated_utc": "2026-12-21T17:30:49Z",
+ "generated_utc": "2026-12-22T04:32:36Z",
  "as_of": "2026-12-21",
  "source": "ECB",
  "source_note": "BCE tipos de referencia (concertación ~14:15 CET, publicación ~16:00 CET), triangulados a USD; no ejecutables",
@@ -482,7 +482,7 @@
  "diag": {
   "fix": "14:15 CET",
   "calendar": "TARGET (BCE)",
-  "age_calendar_days": 0,
+  "age_calendar_days": 1,
   "desfase_us_today": false,
   "n_sessions": 7161,
   "first": "1999-01-05",
@@ -537,8 +537,11 @@
     "note": "privado / licencia"
    },
    "afe": {
-    "available": false,
-    "note": "DTWEXAFEGS no accesible: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXAFEGS"
+    "available": true,
+    "n_weeks": 104,
+    "corr_weekly": 0.888,
+    "afe_last": "2026-12-18",
+    "note": "pesos comerciales de la Fed ≠ cesta equiponderada; divergencia de nivel esperada"
    }
   },
   "frozen": {
