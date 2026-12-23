@@ -274,6 +274,18 @@ def _acm_ffill_only_shrink(o, n):
     return True
 
 
+def _acm_window_roll(o, n):
+    """True si ACM_G8_*.csv solo pierde un prefijo anterior a la nueva fecha mínima (ventana móvil),
+    sin retroceso de fecha máxima y sin bajar el número de filas."""
+    if o is None or n is None or not n.rows:
+        return False
+    if n.max_date < o.max_date or len(n.rows) < len(o.rows):
+        return False
+    new_min = min(n.rows)
+    removed = [d for d in o.rows if d not in n.rows]
+    return bool(removed) and all(d < new_min for d in removed)
+
+
 def validate(old, new):
     """None si `new` es una salida aceptable; si no, el motivo. `old` = ruta de la copia previa o None (nuevo).
     Los ficheros NUEVOS se validan con el contrato de su tipo aunque no haya versión anterior (R3-1):
@@ -322,7 +334,12 @@ def validate(old, new):
                     return "la fecha máxima retrocede (%s → %s)" % (o.max_date, n.max_date)
                 # Recorte de filas ACM sin retroceso de fecha máxima (hueco interior): solo _FFILL.
                 # Hoy no hay otra guarda de recuento; esta cierra el hueco sin relajar el resto.
-                if _is_acm_g8_csv(new) and any(d not in n.rows for d in o.rows) and not acm_ffill_shrink:
+                if (
+                    _is_acm_g8_csv(new)
+                    and any(d not in n.rows for d in o.rows)
+                    and not acm_ffill_shrink
+                    and not _acm_window_roll(o, n)
+                ):
                     return "ACM_G8 recorte no limitado a filas _FFILL"
     elif low.endswith(".jsonl"):
         if not data.endswith(b"\n"):
