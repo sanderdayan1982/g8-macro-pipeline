@@ -1,16 +1,28 @@
 {
  "active": {
   "actions:daily_update:duplicate_turn": {
-   "sent_ts": 1797953449.1436806,
-   "text": "mismo feed publicado dos veces en el mismo turno (daily_update: 4 publicaciones, cabían 1, turno 2026-12-21T21:30Z–2026-12-22T21:30Z, commits c89a01c7, 4b4c59a0, 293e8de0, f9bc09c8). — su registro ya no existe: sin evidencia de recuperación"
+   "sent_ts": 1798039907.6507456,
+   "text": "mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1, turno 2026-12-22T21:30Z–2026-12-23T21:30Z, commits d1f8bdb5, 64adc12d)."
   },
   "actions:fetch_bis_ocr:degraded": {
    "sent_ts": 1797959604.275792,
    "text": "Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallback verified on 20 observations. Se publicó lo disponible; la parte afectada puede no estar al día."
   },
-  "actions:fetch_eur_bills:fail": {
-   "sent_ts": 1797990839.5738614,
-   "text": "Actions fetch_eur_bills: descarga fallida — FAIL_TRANSIENT presupuesto insuficiente para el siguiente reintento (timeout: plazo total de la petición agotado (descarga interrumpida (https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y?format=csvdata&startPeriod=2021-12-24&end). Se conserva lo publicado; el dato no se actualizó."
+  "actions:fetch_bis_policy_AU:fail": {
+   "sent_ts": 1798039907.6507456,
+   "text": "Actions fetch_bis_policy_AU: fallo declarado por el descargador — BIS bulk fallback unavailable: FAIL_TRANSIENT: timeout: plazo total de la petición agotado (descarga interrumpida) (https://data.bis.org/static/bulk/WS_CBPOL_cs. Se conserva lo publicado; el dato no se actualizó."
+  },
+  "actions:fetch_bis_policy_CH:degraded": {
+   "sent_ts": 1798039907.6507456,
+   "text": "Actions fetch_bis_policy_CH: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallback verified on 20 observations. Se publicó lo disponible; la parte afectada puede no estar al día."
+  },
+  "actions:fetch_bis_policy_GB:degraded": {
+   "sent_ts": 1798039907.6507456,
+   "text": "Actions fetch_bis_policy_GB: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallback verified on 20 observations. Se publicó lo disponible; la parte afectada puede no estar al día."
+  },
+  "actions:fetch_bis_policy_JP:degraded": {
+   "sent_ts": 1798039907.6507456,
+   "text": "Actions fetch_bis_policy_JP: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallback verified on 20 observations. Se publicó lo disponible; la parte afectada puede no estar al día."
   },
   "actions:job:daily:restored": {
    "sent_ts": 1797990839.5738614,
@@ -23,6 +35,10 @@
   "actions:job:daily:time": {
    "sent_ts": 1797990839.5738614,
    "text": "Actions daily: 9 paso(s) sin terminar por el plazo global del job: probe_boc_valet SKIPPED_NO_TIME, acm_nzd SKIPPED_NO_TIME, acm_chf SKIPPED_NO_TIME, nzd_tp_synth SKIPPED_NO_TIME, real_yields SKIPPED_NO_TIME, eur_real SKIPPED_NO_TIME, jpy_real SKIPPED_NO_TIME, chf_cpi SKIPPED_NO_TIME. Esos feeds no se actualizaron en esta ejecución."
+  },
+  "actions:job:recovery_steps:step:recovery_feeds": {
+   "sent_ts": 1798039907.6507456,
+   "text": "Actions recovery_steps: el paso recovery_feeds terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
   },
   "actions:job:recovery_steps:step:recovery_nzd_b2": {
    "sent_ts": 1797959604.275792,
@@ -46,9 +62,29 @@
   "digest": "f7516797"
  },
  "notified_day": {
+  "actions:daily_update:duplicate_turn": {
+   "day": "2026-12-23",
+   "ts": 1798039907.6507456
+  },
+  "actions:fetch_bis_policy_AU:fail": {
+   "day": "2026-12-23",
+   "ts": 1798039907.6507456
+  },
+  "actions:fetch_bis_policy_CH:degraded": {
+   "day": "2026-12-23",
+   "ts": 1798039907.6507456
+  },
+  "actions:fetch_bis_policy_GB:degraded": {
+   "day": "2026-12-23",
+   "ts": 1798039907.6507456
+  },
+  "actions:fetch_bis_policy_JP:degraded": {
+   "day": "2026-12-23",
+   "ts": 1798039907.6507456
+  },
   "actions:fetch_eur_bills:fail": {
    "day": "2026-12-23",
-   "ts": 1797990839.5738614
+   "ts": 1798039907.6507456
   },
   "actions:job:daily:restored": {
    "day": "2026-12-23",
@@ -61,6 +97,10 @@
   "actions:job:daily:time": {
    "day": "2026-12-23",
    "ts": 1797990839.5738614
+  },
+  "actions:job:recovery_steps:step:recovery_feeds": {
+   "day": "2026-12-23",
+   "ts": 1798039907.6507456
   }
  },
  "pending": []
