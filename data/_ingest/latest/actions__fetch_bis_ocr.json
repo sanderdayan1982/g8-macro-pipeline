@@ -11,41 +11,63 @@
   "NZD_OCR.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261223T013840Z_actions_fetch-bis-ocr_63c4:f25e2ea3c58f",
+   "download_id": "20261223T130020Z_actions_fetch-bis-ocr_9ade:066086104d25",
    "dropped_by_source": 0,
    "file": "NZD_OCR.csv",
    "held": [],
-   "new": 0,
+   "new": 1,
    "repo_max": "20261221",
    "revised": [],
-   "src_max": "20261221",
-   "status": "NOOP"
+   "src_max": "20261222",
+   "status": "PUBLISH",
+   "written": true
   }
  },
- "finished_utc": "2026-12-23T01:39:03Z",
- "gh_run_id": "51220136586",
+ "finished_utc": "2026-12-23T13:02:47Z",
+ "gh_run_id": "51336013383",
  "job": "fetch_bis_ocr",
- "last_ok_utc": "2026-12-23T01:39:03Z",
+ "last_ok_utc": "2026-12-23T13:02:47Z",
  "not_before": {},
  "rc": 0,
  "requests": [
   {
    "attempts": [
     {
-     "cls": "OK",
-     "detail": "",
+     "cls": "FAIL_TRANSIENT",
+     "detail": "HTTP 503",
      "n": 1,
      "secs": 0.41,
-     "status": 200
+     "status": 503
+    },
+    {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "HTTP 503",
+     "n": 2,
+     "secs": 0.44,
+     "status": 503
+    },
+    {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "HTTP 503",
+     "n": 3,
+     "secs": 0.41,
+     "status": 503
+    },
+    {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "HTTP 503",
+     "n": 4,
+     "secs": 0.43,
+     "status": 503
     }
    ],
-   "cls": "OK",
-   "date_header": "Wed, 23 Dec 2026 01:38:39 GMT",
-   "detail": "",
+   "cls": "FAIL_TRANSIENT",
+   "date_header": null,
+   "detail": "HTTP 503",
    "last_modified": null,
    "not_before_epoch": null,
    "redirects": [],
-   "status": 200,
+   "status": 503,
    "url": "https://stats.bis.org/api/v1/data/WS_CBPOL/D.NZ/all?format=csv"
   },
   {
@@ -54,21 +76,21 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 17.27,
+     "secs": 1.77,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Wed, 23 Dec 2026 01:38:40 GMT",
+   "date_header": "Wed, 23 Dec 2026 13:02:42 GMT",
    "detail": "",
-   "last_modified": "Fri, 18 Dec 2026 20:18:30 GMT",
+   "last_modified": "Tue, 22 Dec 2026 16:12:29 GMT",
    "not_before_epoch": null,
    "redirects": [],
    "status": 200,
    "url": "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"
   }
  ],
- "run_id": "20261223T013840Z_actions_fetch-bis-ocr_63c4",
- "started_utc": "2026-12-23T01:38:40Z",
+ "run_id": "20261223T130020Z_actions_fetch-bis-ocr_9ade",
+ "started_utc": "2026-12-23T13:00:20Z",
  "step": "bis_ocr"
 }
