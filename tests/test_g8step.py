@@ -160,5 +160,62 @@ class AcmFfillGuard(unittest.TestCase):
         self.assertIn("retrocede", why)
 
 
+    def test_acm_rolling_window_prefix_drop_accepted(self):
+        old = (
+            ACM_HDR
+            + "20211223,4.9000,3.6000,1.3000,ACM_K3_540m\n"
+            + "20211224,4.9100,3.6100,1.3000,ACM_K3_540m\n"
+            + "20261221,4.9519,3.6455,1.3064,ACM_K3_540m\n"
+        )
+        new = (
+            ACM_HDR
+            + "20211224,4.9100,3.6100,1.3000,ACM_K3_540m\n"
+            + "20261221,4.9519,3.6455,1.3064,ACM_K3_540m\n"
+            + "20261222,4.9600,3.6500,1.3100,ACM_K3_540m\n"
+        )
+        old_p, new_p = self._pair("ACM_G8_USD.csv", old, new)
+        self.assertIsNone(g8step.validate(old_p, new_p))
+        _, body, restored, unrestorable, kept = self._reconcile("ACM_G8_USD.csv", old, new)
+        self.assertEqual(body, new)
+        self.assertEqual(restored, [])
+        self.assertEqual(unrestorable, [])
+        self.assertEqual(kept, ["ACM_G8_USD.csv"])
+
+    def test_acm_interior_real_drop_rejected_even_when_max_advances(self):
+        old = (
+            ACM_HDR
+            + "20211223,4.9000,3.6000,1.3000,ACM_K3_540m\n"
+            + "20211224,4.9100,3.6100,1.3000,ACM_K3_540m\n"
+            + "20261221,4.9519,3.6455,1.3064,ACM_K3_540m\n"
+        )
+        new = (
+            ACM_HDR
+            + "20211223,4.9000,3.6000,1.3000,ACM_K3_540m\n"
+            + "20261221,4.9519,3.6455,1.3064,ACM_K3_540m\n"
+            + "20261222,4.9600,3.6500,1.3100,ACM_K3_540m\n"
+        )
+        old_p, new_p = self._pair("ACM_G8_USD.csv", old, new)
+        why = g8step.validate(old_p, new_p)
+        self.assertIsNotNone(why)
+        self.assertIn("ACM_G8 recorte", why)
+
+    def test_acm_prefix_drop_with_fewer_rows_rejected(self):
+        old = (
+            ACM_HDR
+            + "20211222,4.8900,3.5900,1.3000,ACM_K3_540m\n"
+            + "20211223,4.9000,3.6000,1.3000,ACM_K3_540m\n"
+            + "20261221,4.9519,3.6455,1.3064,ACM_K3_540m\n"
+        )
+        new = (
+            ACM_HDR
+            + "20261221,4.9519,3.6455,1.3064,ACM_K3_540m\n"
+            + "20261222,4.9600,3.6500,1.3100,ACM_K3_540m\n"
+        )
+        old_p, new_p = self._pair("ACM_G8_USD.csv", old, new)
+        why = g8step.validate(old_p, new_p)
+        self.assertIsNotNone(why)
+        self.assertIn("ACM_G8 recorte", why)
+
+
 if __name__ == "__main__":
     unittest.main()
