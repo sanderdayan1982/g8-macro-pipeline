@@ -51,7 +51,7 @@
             [/retornos diarios BCE\(14:15 CET\) vs settle CME\(21:00 CET\) — relojes distintos; número, no veredicto/, 'daily returns ECB(14:15 CET) vs CME settle(21:00 CET) — different clocks; a number, not a verdict'],
             [/^SIN LIBRO$/, 'NO BOOK'], [/^SIN CANDIDATO$/, 'NO CANDIDATE'], [/^PENDIENTE$/, 'PENDING'], [/^DISPONIBLE$/, 'AVAILABLE'],
             /* options and metals */
-            [/OI no publicado por la fuente/g, 'OI not published by the source'], [/^incompleta\b/, 'incomplete'], [/^falta (dIV1w|RV21)/, '$1 missing'], [/^desv 0$/, 'st. dev. 0'], [/\(diaria\)/, '(daily)'], [/\(mensual\)/, '(monthly)'], [/\(trimestral\)/, '(quarterly)'],
+            [/OI no publicado por la fuente/g, 'OI not published by the source'], [/^incompleta\b/, 'incomplete'], [/^falta (dIV1w|RV21)/, '$1 missing'], [/^desv 0$/, 'st. dev. 0'], [/^(\d+) rendimientos válidos del contrato /, '$1 valid returns for contract '], [/\(diaria\)/, '(daily)'], [/\(mensual\)/, '(monthly)'], [/\(trimestral\)/, '(quarterly)'],
             /* central bank calendar */
             [/Consejo de Gobierno, reunión de política monetaria/, 'Governing Council, monetary policy meeting'], [/Anuncio de tipo/, 'Rate announcement'], [/Evaluación de política monetaria/, 'Monetary policy assessment'],
             [/TENTATIVA hasta confirmarse en la reunión previa/, 'TENTATIVE until confirmed at the previous meeting'], [/anuncio 2\.º día/, 'announcement on day 2'], [/confirmadas (\d+)-sep-(\d+)/, 'confirmed $1 Sep $2'], [/decisión el 2\.º día/, 'decision on day 2'], [/decisión 2\.º día/, 'decision on day 2'],
@@ -241,6 +241,8 @@
     }
     .attr-ccy{font-weight:700;color:#fdb813;font-size:14px;letter-spacing:.05em}
     .attr-val{font-weight:600;font-size:14px}
+    .fxvol-table th,.fxvol-table td{padding-left:7px;padding-right:7px}
+    .fxvol-table td .attr-sub{white-space:normal;min-width:130px}
     .attr-sub{display:block;font-size:10px;color:#5d6678;margin-top:3px}
     .attr-up{color:#2fbf71}.attr-dn{color:#e0485a}.attr-fl{color:#5d6678}
     .attr-na{color:#3a4254}
@@ -396,7 +398,7 @@
     <div class="header-inner">
         <div class="header-left">
             <h1 class="brand">G8 MACRO PIPELINE</h1>
-            <span class="brand-sub">Institutional Dashboard v2.8.0 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
+            <span class="brand-sub">Institutional Dashboard v2.8.1 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
             <div class="asof-chips" id="asof-chips"></div>
         </div>
         <div class="header-right">
@@ -3053,7 +3055,7 @@ function fmtC2Pct(wall) {
 function c2Chips(wall) {
     if (!wall) return '';
     var s = '';
-    if (wall.near_pin_05pct) s += ' <span class="uf-flag" title="near_pin_05pct">PIN≤0,5%</span>';
+    if (wall.near_pin_05pct) s += ' <span class="uf-flag" title="near_pin_05pct">PIN≤0.5%</span>';
     if (wall.chip_15pct_strike) s += ' <span class="uf-flag" title="chip_15pct_strike">15%</span>';
     return s;
 }
@@ -3379,7 +3381,7 @@ function render(doc, surface) {
     if (latest && String(latest) !== String(doc.session)) {
         html += '<div class="attr-sub">session differs from §06 (' + esc(doc.session) + ' vs ' + esc(latest) + ')</div>';
     }
-    html += '<table class="attr-table"><thead><tr>' +
+    html += '<div class="attr-wrap"><table class="attr-table fxvol-table"><thead><tr>' +
         '<th>Pair</th><th>Gate 0</th><th>IV30 %</th><th>ΔIV 1d · 1w · 1m</th><th>Pct IV</th>' +
         '<th>RR25 (pair)</th><th>ΔRR 1d · 1w</th><th>Pct RR</th><th>BF25</th>' +
         '<th>OI fut.</th><th>Flow 1d · 1w</th>' +
@@ -3434,7 +3436,7 @@ function render(doc, surface) {
     html += '<tr><td>NZDUSD</td><td>' + gateCell('NA') + '</td>' +
         '<td colspan="9">no CME options (NO_CME_OPTIONS)</td>' +
         (SHOW_06B_EXT ? '<td>UNAVAILABLE</td><td>UNAVAILABLE</td><td>UNAVAILABLE</td><td>UNAVAILABLE</td><td>UNAVAILABLE</td>' : '') + '</tr>';
-    html += '</tbody></table>' +
+    html += '</tbody></table></div>' +
         '<div class="attr-sub">IV30-G8 = constant 30-day ATM implied vol (Black-76 on the official CME settlement, Databento). It is not the official CVOL: on 17 Aug 2026 it was between 3.5% and 8.1% below it, in all six currencies. RR25 in pair convention: positive = the market pays more to protect against the pair going UP. SHADOW: no vote, creates no situation, does not change size.</div>' +
         (SHOW_06B_EXT ? '<div class="attr-sub">Pct 252 = 252-session percentile of its own IV30; with fewer sessions, NA and the days available. ΔRR 5d = 5-session change (same figure as ΔRR 1w), pair convention. RV21 = sample σ (N−1) of 21 log returns of the same future, × √252, in % (same as IV30). The day the contract changes is left out: there is no return between different contracts. VRP = IV30 − RV21, in vol points. Regime (display only, no vote): COMPRESSION if the 252 percentile &lt; 20 and VRP &gt; 0; EXPANSION if the percentile &gt; 80; NEUTRAL otherwise; UNAVAILABLE if the percentile or the VRP is NA.</div>' : '');
     el.innerHTML = html;
@@ -3752,7 +3754,8 @@ function band(z) {
     for (var i = 0; i < BANDS.length; i++) if (a >= BANDS[i].lim) return BANDS[i];
     return BANDS[BANDS.length - 1];
 }
-function dir(z) { return (z > 0) ? 'RICH vs fair' : (z < 0) ? 'CHEAP vs fair' : 'AT fair'; }
+/* El z compara el hueco de hoy con su propio pasado: puede ser positivo con el precio por debajo del valor justo. */
+function dir(z) { return (z > 0) ? 'RICH vs own history' : (z < 0) ? 'CHEAP vs own history' : z === 0 ? 'AT own average' : '—'; }
 
 /* ── helpers ────────────────────────────────────────────────────────────── */
 function fmt(v, d) { return (v === null || v === undefined || isNaN(v)) ? '—' : (+v).toFixed(d === undefined ? 2 : d); }
@@ -3931,7 +3934,7 @@ function paint(metal, ids, st, rows) {
           '<div class="mfv-sem-dot"></div>' +
           '<div class="mfv-sem-txt">' +
             '<span class="mfv-sem-state">' + semState + '</span>' +
-            '<span class="mfv-sem-sub">' + dir(st ? st.mdp_z : null) + '</span>' +
+            '<span class="mfv-sem-sub" title="MDP-Z compares today\'s gap with its own past. DEV. is the gap itself: price above (+) or below (−) fair value.">' + dir(st ? st.mdp_z : null) + '</span>' +
           '</div>' +
         '</div>' +
         '<div class="mfv-hero-grid">' +
@@ -4274,6 +4277,8 @@ function b2Line(m) {
     return 'DAILY (B2): MDP-Z ' + zs + ' · price/regressors ' + (m.mdp_as_of || '—') +
         ' · COT anchor ' + (m.cot_as_of || '—') + ' · β ' + (m.beta_state || '—');
 }
+/* Martes: z semanal. Resto de días: residuo diario contra su propia ventana. Son dos escalas; no se comparan. */
+function b2Scale(m) { return m.beta_state === 'pred' ? ' · weekly scale' : ' · daily scale, not comparable with the weekly Z'; }
 async function renderDailyB2() {
     var doc = null;
     try {
@@ -4285,10 +4290,10 @@ async function renderDailyB2() {
         if (!el) return;
         var m = doc && doc.mode === 'SHADOW' && doc.metals ? doc.metals[metal] : null;
         if (!m) { el.textContent = 'DAILY (B2): no data (MFV_G8_shadow_state.json)'; el.style.color = C.mute; return; }
-        el.textContent = b2Line(m);
+        el.textContent = b2Line(m) + b2Scale(m);
         el.style.color = C.amber;
         el.title = 'MFV_G8_shadow_state.json · SHADOW · generated ' + (doc.generated || '—') +
-            ' · daily projection; it does not change the weekly headline of MFV_G8_state.json';
+            ' · daily projection; on Tuesdays it shows the weekly Z, on other days a daily Z with a different scale; it does not change the weekly headline of MFV_G8_state.json';
     });
 }
 function refreshMetals() {

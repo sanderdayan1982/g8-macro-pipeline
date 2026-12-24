@@ -31,6 +31,7 @@ class Translator(unittest.TestCase):
                "f USD 21 s. +2.09 % (z +0.99) · dispersión COMUN p57.5 · S 64 %",
                "NOM/REAL/BE EST 23-12 ±6 pb (curva F2 RBA 16-12; vs USD y alertas con RBA)",
                "Fuera del presupuesto del registro (4.0 días hábiles GB|BOE_CURVE_PAUSE)",
+               "8 rendimientos válidos del contrato 6EH7 (<21)",
                "La BoE publica su curva hasta 2026-12-17 sin el punto 0.5Y desde 2026-12-07 (9 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://x"]
         out = _translate(src)
         for a, b in zip(src, out):
@@ -53,6 +54,13 @@ class PageText(unittest.TestCase):
         for f in ("health.js", "charts.js", "data-loader.js"):
             code = re.sub(r"/\*.*?\*/|//[^\n]*", "", _read("docs/js/" + f), flags=re.S)
             self.assertIsNone(re.search(r"['\"`][^'\"`\n]*[áéíóúñ][^'\"`\n]*['\"`]", code), f)
+
+    def test_volatility_table_scrolls_and_metal_labels_do_not_contradict(self):
+        html = _read("docs/index.html")
+        i = html.index("<th>Pair</th><th>Gate 0</th>")
+        self.assertIn('<div class="attr-wrap"><table class="attr-table fxvol-table">', html[i - 200:i])
+        self.assertNotIn("RICH vs fair", html)
+        self.assertIn("daily scale, not comparable with the weekly Z", html)
 
     def test_argos_reader_accepts_both_languages(self):
         src = _read("scripts/argos_rates.py")
