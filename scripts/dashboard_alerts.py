@@ -552,6 +552,26 @@ def metals_display_breaches(cur):
     return breaches
 
 
+def metal_phrase(m, cur):
+    """Texto único del estado de un metal (aviso, resumen de Telegram y brief). Si el régimen no es válido
+    (regime_valid=false en MFV_G8_state.json) se dice primero y la z queda solo para análisis. Solo texto."""
+    z = cur.get("z")
+    z = cur.get("mdp_z") if z is None else z
+    if cur.get("regime_valid") is False:
+        why = " (sin cointegración)" if cur.get("coint_ok") is False else ""
+        return "%s RÉGIMEN NO VÁLIDO%s · z %+.2f solo para análisis" % (m, why, z or 0.0)
+    return "%s z %+.2f %s" % (m, z or 0.0, cur.get("regime"))
+
+
+def dispersion_phrase(d):
+    """Banda confirmada y, si la zona de hoy es otra, la candidata con su cuenta. Solo texto."""
+    c = d.get("candidate") or {}
+    if c.get("band") and c["band"] != d.get("band"):
+        return "%s confirmada, candidata %s %s/%s (p%s)" % (d.get("band") or "NA", c["band"], c.get("sessions"),
+                                                            c.get("needed"), d.get("D_pct"))
+    return "%s p%s" % (d.get("band") or "NA", d.get("D_pct"))
+
+
 def check_metals(st, lines):
     s = st.setdefault("metals", {})
     js = read_json("MFV_G8_state.json")
@@ -586,9 +606,9 @@ def check_metals(st, lines):
             chg.append("quality %s → %s" % (prev["quality"], cur.get("quality")))
         if chg:
             px = ser[-1][1] if False else None
-            lines.append("§0%s %s MDP z %+.2f · %s · %s" % ("4" if m == "XAU" else "5", m, z or 0.0,
-                                                           cur.get("regime"), " · ".join(chg)))
-        s[m] = {"regime": cur.get("regime"), "zband": zb, "mband": mb, "quality": cur.get("quality"),
+            lines.append("§0%s %s · %s" % ("4" if m == "XAU" else "5", metal_phrase(m, cur), " · ".join(chg)))
+        s[m] = {"regime": cur.get("regime"), "regime_valid": cur.get("regime_valid"), "coint_ok": cur.get("coint_ok"),
+                "zband": zb, "mband": mb, "quality": cur.get("quality"),
                 "display_quality": disp_q, "gate_breaches": breaches,
                 "z": None if z is None else round(z, 3),
                 "date": ser[-1][0].isoformat() if ser else None}
@@ -1025,7 +1045,7 @@ def summary_baseline(st):
     if m:
         out.append("<b>§04/§05 Metales MDP</b> (z vs ancla NFA · régimen)")
         for k, v in m.items():
-            out.append("   %s  z %+.2f  %s  · quality %s" % (k, v["z"] or 0, v["regime"], v.get("quality")))
+            out.append("   %s  · quality %s" % (metal_phrase(k, v), v.get("quality")))
         out.append("")
     return out
 
@@ -1326,8 +1346,8 @@ def build_brief(st, wall_lines):
     rl += ["%s real Δ1w extremo" % k for k, v in ru.items() if v.get("mband") == "EXT"]
     b["bullets"].append({"sec": "§01 REAL 10Y vs USD", "text": " · ".join(rl) if rl else "ningún diferencial real en extremo de su año"})
     m = st.get("metals", {})
-    ml = ["%s z %+.2f %s%s%s" % (k, v["z"] or 0, v["regime"], " (|z|≥2)" if v.get("zband") else "",
-                                 " [REVIEW]" if (v.get("display_quality") or v.get("quality")) == "REVIEW" else "")
+    ml = ["%s%s%s" % (metal_phrase(k, v), " (|z|≥2)" if v.get("zband") else "",
+                      " [REVIEW]" if (v.get("display_quality") or v.get("quality")) == "REVIEW" else "")
           for k, v in m.items()]
     b["bullets"].append({"sec": "§04/§05 Metales MDP", "text": (" · ".join(ml) if ml else "sin dato") + " — valoración, no timing"})
     cl = []
@@ -1359,9 +1379,9 @@ def build_brief(st, wall_lines):
         uf = read_json("USD_FACTOR.json") or {}
         if uf.get("as_of"):
             f = uf.get("factor") or {}; d = uf.get("dispersion") or {}; p = uf.get("pca") or {}
-            t = "f USD 21 s. %+.2f %% (z %+.2f) · dispersión %s%s p%s · S %.0f %%" % (
-                f.get("cum21") or 0.0, f.get("z21") or 0.0, d.get("band") or "NA",
-                (" UN NOMBRE " + str(d.get("one_name_ccy"))) if d.get("one_name") else "", d.get("D_pct"),
+            t = "f USD 21 s. %+.2f %% (z %+.2f) · dispersión %s%s · S %.0f %%" % (
+                f.get("cum21") or 0.0, f.get("z21") or 0.0, dispersion_phrase(d),
+                (" · UN NOMBRE " + str(d.get("one_name_ccy"))) if d.get("one_name") else "",
                 (p.get("S_pc1") or 0.0) * 100)
             br = read_json("BOOK_RISK.json") or {}
             bk = br.get("book") or {}

@@ -17,7 +17,7 @@
         var R = [
             /* brief */
             [/^Contexto de composición\. La dirección nace en el embudo 7\+1 \(TradingView\); el dashboard informa, no decide\. Ninguna línea es una señal de entrada\.$/, 'Composition context. Direction comes from the 7+1 funnel (TradingView); the dashboard informs, it does not decide. No line is an entry signal.'],
-            [/^COT · fuera de la página$/, 'COT'], [/Metales MDP/g, 'Metals MDP'], [/^§07 Factor USD$/, '§07 USD factor'],
+            [/^COT · fuera de la página$/, 'COT'], [/Metales MDP/g, 'Metals MDP'], [/RÉGIMEN NO VÁLIDO/g, 'REGIME NOT VALID'], [/\(sin cointegración\)/g, '(no cointegration)'], [/solo para análisis/g, 'for analysis only'], [/ confirmada, candidata /g, ' confirmed, candidate '], [/^§07 Factor USD$/, '§07 USD factor'],
             [/TP\/NOM bajo el umbral configurado \((\d+) ?%, heurístico\) y sin salto diario extremo/g, 'TP/NOM below the configured threshold ($1%, heuristic) and no extreme daily jump'],
             [/todos AMPLE — sin presión de reservas/g, 'all AMPLE — no reserve pressure'], [/sin crowding — todo NEUTRAL/g, 'no crowding — all NEUTRAL'],
             [/ningún diferencial real en extremo de su año/g, 'no real spread at a 1-year extreme'], [/ningún diferencial en extremo de su año/g, 'no spread at a 1-year extreme'],
@@ -401,7 +401,7 @@
     <div class="header-inner">
         <div class="header-left">
             <h1 class="brand">G8 MACRO PIPELINE</h1>
-            <span class="brand-sub">Institutional Dashboard v2.9.0 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
+            <span class="brand-sub">Institutional Dashboard v2.9.1 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
             <div class="asof-chips" id="asof-chips"></div>
         </div>
         <div class="header-right">
@@ -3609,7 +3609,8 @@ function ratesTitle(a) {
     return k.length ? ' title="10Y data date by currency: ' + k.map(function (c) { return esc(c + ' ' + m[c] + (c === 'CHF' ? ' (SNB)' : '')); }).join(' · ') + '"' : '';
 }
 /* v2.9.0: an invalid regime is said first. The engine text reads «XAU z +0.98 REVERSION [REVIEW]» even when the regime has
-   no statistical support (regime_valid = false in MFV_G8_state.json): the page puts the z in context, engine unchanged. */
+   no statistical support (regime_valid = false in MFV_G8_state.json): the page puts the z in context, engine unchanged.
+   v2.9.1: the engine now writes it itself (same text in Telegram, brief.json and here); this stays for an older brief. */
 var _metals = null;
 function metalsText(x, t) {
     if (!/MDP/.test(x.sec || '') || !_metals) return t;
