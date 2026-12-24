@@ -34,7 +34,8 @@ class Translator(unittest.TestCase):
                "8 rendimientos válidos del contrato 6EH7 (<21)",
                "8 rendimientos válidos del contrato 6EH7 (<21); día de cambio de contrato excluido",
                "sin historia de settlements", "sin contrato", "sin opciones CME",
-               "La BoE publica su curva hasta 2026-12-17 sin el punto 0.5Y desde 2026-12-07 (9 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://x"]
+               "La BoE publica su curva hasta 2026-12-17 sin el punto 0.5Y desde 2026-12-07 (9 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://x",
+               "Hereda el hueco de GBP_BILL_6M (la BoE no publica el 0.5Y desde 2026-12-07): última salida con las 5 entradas = 2026-12-04; el modelo no añade filas sin el 0.5Y. NO es dato nuevo completo. Regla oficial: https://x"]
         out = _translate(src)
         for a, b in zip(src, out):
             self.assertIsNone(SPANISH.search(b), b)

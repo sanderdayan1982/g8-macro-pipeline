@@ -115,6 +115,17 @@ class AcmInheritsTheGap(Base):
         self.assertEqual(it["have_max"], "2026-12-04")
         self.assertIn("FFILL", it["reason"])
 
+    def test_acm_that_stops_at_the_last_complete_day_inherits(self):
+        # 24-dic-2026: acm_g8 ya no arrastra filas; el CSV termina en el último día con las 5 entradas
+        p = self.root / "data" / "ACM_G8_GBP.csv"
+        lines = p.read_text().splitlines()
+        p.write_text("\n".join(l for l in lines if not l[:8].isdigit() or l[:8] <= "20261204") + "\n")
+        it = self.run_refine(self.itemacm())
+        self.assertEqual((it["status"], it["state"], it["gap_since"]), ("SOURCE_GAP", "INPUT_SOURCE_GAP", "2026-12-07"))
+        self.assertIn("no añade filas", it["reason"])
+        p.write_text("\n".join(l for l in lines if not l[:8].isdigit() or l[:8] <= "20261203") + "\n")
+        self.assertEqual(self.run_refine(self.itemacm())["status"], "LATE")      # le falta un día que sí podía calcular
+
     def test_acm_without_ffill_mark_stays_late(self):
         p = self.root / "data" / "ACM_G8_GBP.csv"
         p.write_text(p.read_text().replace("_FFILL", ""))

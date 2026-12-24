@@ -61,6 +61,7 @@
             [/^CONSULTADA_SIN_NOVEDAD/, 'CHECKED_NO_NEWS'], [/^SIN_PASADA_PROGRAMADA/, 'NO_RUN_SCHEDULED'],
             [/^La BoE publica su curva hasta (\S+) sin el punto 0\.5Y desde (\S+) \((\d+) días hábiles\): no falta ninguna observación exigible\. NO es dato nuevo: último dato oficial (\S+), sin imputar\. Regla oficial: /, 'The BoE publishes its curve to $1 without the 0.5Y point since $2 ($3 business days): no required observation is missing. This is NOT new data: last official value $4, not imputed. Official rule: '],
             [/^Hereda el hueco de GBP_BILL_6M \(la BoE no publica el 0\.5Y desde ([^)]+)\): última salida con las 5 entradas = ([^;]+);/, 'Inherits the GBP_BILL_6M gap (the BoE has not published the 0.5Y since $1): last output with all 5 inputs = $2;'],
+            [/ el modelo no añade filas sin el 0\.5Y\. NO es dato nuevo completo\. Regla oficial: /, ' the model adds no rows without the 0.5Y. NOT complete new data. Official rule: '],
             [/^Publicada; espera la próxima pasada programada \(1 observación, dentro de plazo/, 'Published; waiting for the next scheduled run (1 observation, on time'], [/^SLA superado \(B1\): la observación (\S+) sigue sin llegar 1 día hábil después de ser exigible/, 'SLA exceeded (B1): observation $1 has still not arrived 1 business day after it was due'],
             [/^Fuera del presupuesto del registro \(([\d.]+) días hábiles /, 'Outside the registry budget ($1 business days '], [/ hasta (\d{4}-)/g, ' until $1'],
             [/^Dentro del presupuesto; calendario exacto de publicación sin validar/, 'Within budget; exact publication calendar not validated'], [/^Fecha futura: no es una observación corriente/, 'Future date: not a current observation'], [/^Sin observación legible para un feed del registro/, 'No readable observation for a registered feed'],
@@ -242,6 +243,26 @@
     }
     .attr-ccy{font-weight:700;color:#fdb813;font-size:14px;letter-spacing:.05em}
     .attr-val{font-weight:600;font-size:14px}
+    /* v2.9.3 · §01-b readable board */
+    .s1-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:6px 0 10px}
+    .s1-head b{color:#fdb813;font:700 15px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.05em}
+    .s1-head span{color:#aeb6c6;font-size:12px}
+    .s1-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px}
+    .s1-tile{background:#0e131c;border:1px solid #1c2433;border-radius:4px;padding:10px 12px}
+    .s1-tile span,.s1-tile i{display:block;font-style:normal;font-size:12px;color:#aeb6c6}
+    .s1-tile b{display:block;font:700 20px 'JetBrains Mono',monospace;color:#eef1f6;margin:3px 0}
+    .s1-leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;color:#aeb6c6;margin-bottom:6px}
+    .s1-leg i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:6px}
+    .s1-table td{font-size:15px;vertical-align:middle}
+    .s1-table .s1-mid{text-align:center}.s1-table .s1-l{text-align:left}
+    .s1-table .s1-read{white-space:normal;min-width:230px;font-family:'IBM Plex Sans Condensed',sans-serif}
+    .s1-sub{font-size:12px;color:#aeb6c6;margin-top:2px}
+    .s1-est{color:#ff8c42}.s1-na{color:#8b93a7;font-size:13px}
+    .s1-div{color:#ff8c42}.s1-same{color:#eef1f6}.s1-flat{color:#8b93a7}
+    .s1-hot td{background:#17130f}.s1-hot td:first-child{box-shadow:inset 3px 0 0 #ff8c42}
+    .s1-table td .attr-sub{white-space:nowrap}
+    @media (max-width:1400px){.s1-table td,.s1-table th{padding:8px 6px}.s1-table td{font-size:14px}.s1-table .s1-read{min-width:170px}.s1-table svg{width:140px}}
+    .s1-more{margin-top:6px}.s1-more summary{cursor:pointer;color:#aeb6c6;font-size:13px;padding:8px 0}
     .fxvol-table th,.fxvol-table td{padding-left:7px;padding-right:7px}
     .fxvol-table td .attr-sub{white-space:normal;min-width:130px}
     @media (max-width:1700px){.fxvol-table th,.fxvol-table td{padding-left:5px;padding-right:5px}}
@@ -401,7 +422,7 @@
     <div class="header-inner">
         <div class="header-left">
             <h1 class="brand">G8 MACRO PIPELINE</h1>
-            <span class="brand-sub">Institutional Dashboard v2.9.2 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
+            <span class="brand-sub">Institutional Dashboard v2.9.3 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
             <div class="asof-chips" id="asof-chips"></div>
         </div>
         <div class="header-right">
@@ -452,7 +473,8 @@
                 <div class="attr-err" style="color:#5d6678">Fetching attribution feeds — repo ACM/RY CSVs + ECB / SNB / RBNZ external (resolves to data or explained error)…</div>
             </div>
             <!-- ══ §01-b · lectura a 22 sesiones + CTF (CONTEXT, sin voto) · s01b.py · ACTA_S01B ═══ -->
-            <div id="s01b-panel" style="margin-top:14px">
+            <div id="s01b-board" style="margin-top:14px"></div>
+            <div id="s01b-panel" style="margin-top:4px">
                 <div class="attr-err" style="color:#5d6678">Loading S01B.json (§01-b · 22-session reading) from pipeline repo…</div>
             </div>
             <script>
@@ -550,6 +572,111 @@
                         ' · ΔTP22_local = ΔTP22_i − β·ΔTP22_USD; ρ22 = Pearson(daily ΔTP, Δln FX XXX/USD). No vote.';
                     return '<tr class="a3-row"><td></td><td colspan="12" style="color:' + AMBER + ';font-size:10px;padding-top:0" title="' + esc(tip) + '">' + a3Cell(c) + '</td></tr>';
                 }
+                /* v2.9.3 · readable board: every number comes from S01B.json (GBP and AUD gaps from EST_TAILS.json, marked ᵉ).
+                   It compares the eight currencies with each other. It is context: no vote, no signal, no new threshold in any engine. */
+                var ORDER8 = ['USD', 'EUR', 'JPY', 'GBP', 'CAD', 'AUD', 'NZD', 'CHF'], FLAT_BP = 2, FLAT_FX = 0.3;
+                var C_PATH = '#3987e5', C_TP = '#c98500';
+                function boardRows(j) {
+                    var cur = j.currencies || {}, rows = [];
+                    ORDER8.forEach(function (c) {
+                        var v = cur[c]; if (!v) return;
+                        var m = estTails && (estTails.currencies || {})[c], w = m && m.window22, k = w && Object.keys(w).filter(function (x) { return x <= String(j.as_of); }).sort().pop();
+                        var e = k ? w[k] : null, cl = v.context_last || {}, r = { c: c, v: v, est: {}, err: {}, e: e, m: m };
+                        [['nom', 'd_nom', 'nominal'], ['rny', 'd_rny'], ['tp', 'd_tp'], ['y2', 'd_2y', 'y2'], ['be', 'd_be', 'be']].forEach(function (q) {
+                            r[q[0]] = nz(v[q[1]]) ? v[q[1]] : null;
+                            if (r[q[0]] !== null) { r.est[q[0]] = !!(q[2] && cl[q[2]] && cl[q[2]].estimate); return; }
+                            if (e && nz(e[q[1]])) { r[q[0]] = e[q[1]]; r.est[q[0]] = true; r.err[q[0]] = e[q[1] + '_err']; }
+                        });
+                        r.fx = nz(v.d_fx) ? v.d_fx : null;
+                        rows.push(r);
+                    });
+                    var by = {}; rows.forEach(function (r) { by[r.c] = r; });
+                    /* S01B gives the dollar as the mean of the seven pairs, and six of the seven: the franc is the one left */
+                    var six = ['EUR', 'JPY', 'GBP', 'CAD', 'AUD', 'NZD'];
+                    if (by.CHF && by.CHF.fx === null && by.USD && by.USD.fx !== null && six.every(function (c) { return by[c] && by[c].fx !== null; })) {
+                        by.CHF.fx = -7 * by.USD.fx - six.reduce(function (a, c) { return a + by[c].fx; }, 0); by.CHF.fxDerived = true;
+                    }
+                    function rel(get, put) {                            /* against the mean of the other currencies with data */
+                        var ok = rows.filter(function (r) { return get(r) !== null; }), sum = ok.reduce(function (a, r) { return a + get(r); }, 0);
+                        rows.forEach(function (r) { r[put] = get(r) === null || ok.length < 6 ? null : get(r) - (sum - get(r)) / (ok.length - 1); });
+                    }
+                    rel(function (r) { return r.nom; }, 'yRel');
+                    rel(function (r) { return r.c === 'USD' ? 0 : r.fx; }, 'fxRel');       /* all pairs are against the dollar */
+                    rows.forEach(function (r) {
+                        var y = r.yRel === null ? null : Math.round(r.yRel), f = r.fxRel === null ? null : Math.round(r.fxRel * 10) / 10;   /* the figures on screen */
+                        r.yb = y; r.fb = f; r.est.yRel = r.est.nom;
+                        r.side = y === null || f === null ? 'na' : Math.abs(y) < FLAT_BP || Math.abs(f) < FLAT_FX ? 'flat' : (y > 0) === (f > 0) ? 'same' : 'div';
+                        r.driver = r.rny === null || r.tp === null ? '' :
+                            Math.abs(r.rny) < FLAT_BP && Math.abs(r.tp) < FLAT_BP ? 'neither part moved' :
+                            Math.min(Math.abs(r.rny), Math.abs(r.tp)) >= FLAT_BP && (r.rny > 0) !== (r.tp > 0) ? 'rate path ' + (r.rny > 0 ? 'up' : 'down') + ', term premium ' + (r.tp > 0 ? 'up' : 'down') + ': they pull apart' :
+                            Math.abs(r.rny) >= 2 * Math.abs(r.tp) ? 'moved by the rate path' : Math.abs(r.tp) >= 2 * Math.abs(r.rny) ? 'moved by the term premium' : 'rate path and term premium together';
+                    });
+                    return rows;
+                }
+                function sgn(x, d) { var s = Math.abs(x).toFixed(d); return (+s === 0 ? '' : x > 0 ? '+' : '−') + s; }
+                function bNum(r, k, d, unit) {
+                    if (r[k] === null || r[k] === undefined) return '<span class="s1-na">n/a</span>';
+                    var t = r.est && r.est[k];
+                    return (t ? '<span class="s1-est" title="Estimate between official publications' + (nz(r.err[k]) ? ' · expected error ±' + Math.round(r.err[k]) + ' bp' : '') + '">' : '<span>') + sgn(r[k], d) + (unit || '') + (t ? 'ᵉ' : '') + '</span>';
+                }
+                function bar(r, max) {
+                    if (r.rny === null || r.tp === null) return '<span class="s1-na">n/a</span>';
+                    var W = 190, mid = W / 2, u = (mid - 4) / max, pos = 0, neg = 0, s = '';
+                    [[r.rny, C_PATH], [r.tp, C_TP]].forEach(function (p) {
+                        var w = Math.abs(p[0]) * u; if (w < 0.75) return;
+                        var x = p[0] > 0 ? mid + 1 + pos : mid - 1 - neg - w;
+                        if (p[0] > 0) pos += w + 2; else neg += w + 2;
+                        s += '<rect x="' + x.toFixed(1) + '" y="3" width="' + w.toFixed(1) + '" height="10" rx="2" fill="' + p[1] + '"/>';
+                    });
+                    return '<svg width="' + W + '" height="16" viewBox="0 0 ' + W + ' 16" aria-hidden="true"><line x1="' + mid + '" x2="' + mid + '" y1="0" y2="16" stroke="#3a4254"/>' + s + '</svg>' +
+                        '<div class="s1-sub">path ' + bNum(r, 'rny', 0) + ' · premium ' + bNum(r, 'tp', 0) + '</div>';
+                }
+                function boardRead(r) {
+                    if (r.side === 'na') return '<span class="s1-na">not enough data</span>';
+                    var y = Math.abs(r.yb) < FLAT_BP ? 'yield in line with the G8' : r.yRel > 0 ? 'yield up vs G8' : 'yield down vs G8';
+                    var f = Math.abs(r.fb) < FLAT_FX ? 'currency in line' : r.fxRel > 0 ? 'currency stronger' : 'currency weaker';
+                    return (r.side === 'div' ? '<b class="s1-div">≠ DIVERGENCE</b> ' : r.side === 'same' ? '<b class="s1-same">= ALIGNED</b> ' : '<b class="s1-flat">NO CLEAR GAP</b> ') + y + ', ' + f +
+                        (r.driver ? '<div class="s1-sub">' + r.driver + '</div>' : '');
+                }
+                function boardCtf(r) {
+                    var v = r.v;
+                    if (!v.emitter) return '<span class="s1-na">reading only</span>';
+                    var on = v.signal === 'ON', d = nz(v.d_tp) && nz(v.theta) ? 'premium ' + sgn(v.d_tp, 0) + ' · needs +' + Math.round(v.theta) : 'no official data today';
+                    return '<b style="color:' + (on ? RED : MUTE) + '">' + esc(v.signal) + '</b><div class="s1-sub">' + d + '</div>';
+                }
+                function board(j) {
+                    var rows = boardRows(j); if (!rows.length) return '';
+                    var max = Math.max.apply(null, rows.map(function (r) {
+                        if (r.rny === null || r.tp === null) return 1;
+                        return Math.max(Math.max(r.rny, 0) + Math.max(r.tp, 0), Math.max(-r.rny, 0) + Math.max(-r.tp, 0)); }).concat([5])) * 1.05;
+                    var ys = rows.filter(function (r) { return r.yRel !== null; }).sort(function (a, b) { return b.yRel - a.yRel; });
+                    var fs = rows.filter(function (r) { return r.fxRel !== null; }).sort(function (a, b) { return b.fxRel - a.fxRel; });
+                    var div = rows.filter(function (r) { return r.side === 'div'; }), on = rows.filter(function (r) { return r.v.emitter && r.v.signal === 'ON'; });
+                    var t0 = rows[0].v.t0;
+                    function tile(l, a, b) { return '<div class="s1-tile"><span>' + l + '</span><b>' + a + '</b><i>' + b + '</i></div>'; }
+                    var h = '<div class="s1-head"><b>§01-b · WHAT MOVED EACH 10Y YIELD, AND DID THE CURRENCY FOLLOW?</b><span>22 sessions · ' + esc(t0) + ' → ' + esc(j.as_of) + ' · context, no vote</span></div>';
+                    if (ys.length && fs.length) h += '<div class="s1-tiles">' +
+                        tile('Yield up most vs G8', ys[0].c + ' ' + sgn(ys[0].yRel, 0) + ' bp', ys[0].driver || '') +
+                        tile('Yield down most vs G8', ys[ys.length - 1].c + ' ' + sgn(ys[ys.length - 1].yRel, 0) + ' bp', ys[ys.length - 1].driver || '') +
+                        tile('Currency vs G8', fs[0].c + ' ' + sgn(fs[0].fxRel, 1) + '%', 'weakest ' + fs[fs.length - 1].c + ' ' + sgn(fs[fs.length - 1].fxRel, 1) + '%') +
+                        tile('Yield and currency disagree', div.length ? div.map(function (r) { return r.c; }).join(' · ') : 'none', 'fiscal-stress alert (CTF): ' + (on.length ? on.map(function (r) { return r.c; }).join(' · ') + ' ON' : 'none on')) + '</div>';
+                    h += '<div class="s1-leg"><span><i style="background:' + C_PATH + '"></i>rate path: what the market expects from the central bank</span><span><i style="background:' + C_TP + '"></i>term premium: extra yield asked for holding long debt</span><span class="s1-est">ᵉ estimate</span></div>';
+                    h += '<div class="attr-wrap"><table class="attr-table s1-table"><thead><tr><th>Currency</th><th title="Change of the 10-year yield in 22 sessions, basis points">10Y yield (bp)</th>' +
+                        '<th title="Its change minus the mean of the other currencies">Yield vs G8</th><th class="s1-mid">What moved it (bp)</th><th title="Change of the 2-year yield, bp">2Y (bp)</th>' +
+                        '<th title="Change of the 10-year breakeven inflation, bp">Inflation (bp)</th><th title="Change against the mean of the other seven currencies, 22 sessions">Currency vs G8</th>' +
+                        '<th class="s1-l">Reading</th><th class="s1-l" title="Term premium up by its own threshold and more, while the currency falls 0.5% or more">CTF alert</th></tr></thead><tbody>';
+                    rows.forEach(function (r) {
+                        var cl = (r.v.context_last || {}).nominal || {}, d = nz(r.v.d_nom) ? cl.date : r.e && r.e.date;
+                        h += '<tr' + (r.side === 'div' ? ' class="s1-hot"' : '') + '><td><span class="attr-ccy">' + r.c + '</span><span class="attr-sub">to ' + esc(d || '·') + '</span></td>' +
+                            '<td>' + bNum(r, 'nom', 0) + '</td><td><b>' + bNum(r, 'yRel', 0) + '</b></td><td class="s1-mid">' + bar(r, max) + '</td>' +
+                            '<td>' + (r.c === 'CHF' && r.y2 === null ? '<span class="s1-na" title="The SNB publishes the 2-year yield once a month">monthly</span>' : bNum(r, 'y2', 0)) + '</td>' +
+                            '<td>' + (r.c === 'CHF' && r.be === null ? '<span class="s1-na" title="Switzerland has no inflation-linked bonds">no market</span>' : bNum(r, 'be', 0)) + '</td>' +
+                            '<td title="' + esc(r.c === 'USD' ? 'Dollar against the mean of the other seven' : 'Against the dollar ' + (r.fx === null ? 'n/a' : sgn(r.fx, 2) + '%') + (r.fxDerived ? ' (from the §07 dollar basket)' : '')) + '"><b>' + bNum(r, 'fxRel', 1, '%') + '</b></td>' +
+                            '<td class="s1-l s1-read">' + boardRead(r) + '</td><td class="s1-l">' + boardCtf(r) + '</td></tr>';
+                    });
+                    return h + '</tbody></table></div><div class="attr-sub" style="margin:6px 0 10px">vs G8 = its own change minus the mean of the other seven. Aligned = yield and currency moved to the same side of the G8; divergence = opposite sides. ' +
+                        'Smaller gaps than ' + FLAT_BP + ' bp or ' + FLAT_FX + '% are not read. The bars split the model yield; the part the model does not explain is «RESID» in the technical detail.</div>';
+                }
                 function render(j) {
                     var el = document.getElementById('s01b-panel');
                     if (j.status === 'PENDING_FIRST_SESSION') {
@@ -562,7 +689,8 @@
                     }
                     var cur = j.currencies || {};
                     var order = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
-                    var h = '<div class="section-meta" style="margin-bottom:6px">' +
+                    document.getElementById('s01b-board').innerHTML = board(j);   /* apart: argos_rates.py reads the rows of #s01b-panel */
+                    var h = '<details class="s1-more"><summary>Technical detail of §01-b — model, unexplained part, thresholds, quality, A3 shadow</summary><div class="section-meta" style="margin-bottom:6px">' +
                         '<b style="color:' + GOLD + '">§01-b · 22-SESSION READING · CTF</b> <span style="color:' + MUTE + '">CONTEXT · no vote · ' +
                         'ΔRNY + ΔTP = ΔFIT (ACM model) · RESID = Δnominal − ΔFIT · θ = expanding p80 at t−1 (signed ΔTP, ≥ 252 obs.) · ' +
                         'CTF = ΔTP &gt; 0 and ≥ θ and ΔFX22 ≤ −0.5% (log; USD vs the §07 basket) · hysteresis p60 · CHF reading only · as-of ' + esc(j.as_of) +
@@ -598,7 +726,7 @@
                     else if (a3ok) h += '<div class="section-meta" style="margin-top:4px;color:' + MUTE + '">A3 SHADOW (S01B_shadow_a3.json · t ' + esc(a3Shadow.t) + '): local contagion against USD, no vote · NZD excluded until B5 is closed</div>';
                     var ev = (j.events || []).map(function (e) { return e.ccy + ' ' + (e.baseline ? '(baseline)' : 'ON') + ' ' + e.t; });
                     h += '<div class="section-meta" style="margin-top:6px;color:' + MUTE + '">events this session: ' + (ev.length ? esc(ev.join(' · ')) : 'none') +
-                        ' · reproducible record data/s01b/log + snap · ' + esc(j.version) + ' · run ' + esc(j.run_id) + '</div>';
+                        ' · reproducible record data/s01b/log + snap · ' + esc(j.version) + ' · run ' + esc(j.run_id) + '</div></details>';
                     el.innerHTML = h;
                     if (window.G8DQM && window.G8DQM.report) { try { window.G8DQM.report('S01B', { lastDate: j.as_of, via: 'repo (s01b.py)' }); } catch (e) {} }
                 }
@@ -2796,6 +2924,22 @@ function row(p, s, pol) {
         policyCells(p, pol) + '</tr>';
 }
 
+/* v2.9.3: argos_rates.py reads the painted rows, so a PROXY row stays «NA · NO DATA» there. For the person, this step then
+   shows the last REAL fixing with its own date (s is already free of PROXY rows): never the proxy, never 0, no vote. */
+function floorShowLastReal(el, data) {
+    PAIRS.forEach(function (p) {
+        var k = p.key || p.ccy, s = data[k], m = (s && s._rfrLast) || {}, tr = el.querySelector('tr[data-fls-ccy="' + k + '"]');
+        if (!tr || !s.length || String(m.status || '').toUpperCase() !== 'PROXY') return;
+        var x = s[s.length - 1], v = Math.round(x.v * 10) / 10, d = x.d.slice(0, 4) + '-' + x.d.slice(4, 6) + '-' + x.d.slice(6, 8), c = tr.cells;
+        var state = v > 10 ? 'PRESSURE' : v > 2 ? 'TIGHT' : 'AMPLE', cls = v > 10 ? 'press' : v > 2 ? 'tight' : 'amp';
+        c[0].querySelector('.attr-sub').textContent = 'vs ' + p.ref + ' · last real ' + d;
+        c[1].innerHTML = '<span class="attr-val" style="color:#fdb813" title="last real overnight rate, of ' + d + ', minus the OCR of that day">' + (v > 0 ? '+' : '') + v.toFixed(1) + '</span>';
+        c[2].innerHTML = c[3].innerHTML = '<span class="attr-fl" title="no new fixing to compare">·</span>';
+        c[5].innerHTML = '<span class="fls-badge fls-' + cls + '" style="opacity:.6">' + state + '</span> <span class="fls-badge" style="background:#3a2a08;color:#fdb813" title="The RBNZ leaves this rate blank on many days. Until the next one the feed carries ' +
+            (m.source || '') + (m.proxyDate ? ' of ' + m.proxyDate : '') + ' as a PROXY: it does not vote and is not shown as a 0 spread' + proxyBandTitle() + '">LAST REAL FIXING ' + d.slice(5) + '</span>';
+    });
+}
+
 /* v2.5.8: one currency at a time (same UX as §04 — selector buttons, single filled
    trace, full history), instead of 8 overlapping lines. Table rows also select. */
 var _flsData = null, _flsKey = 'USD';
@@ -2897,7 +3041,7 @@ function floorChart(key) {
         var lastMeta = (s && s._rfrLast) || {};
         var isProxy = String(lastMeta.status || '').toUpperCase() === 'PROXY';
         var lastTxt = isProxy
-            ? '<b style="color:#fdb813">NA</b> (PROXY' + (lastMeta.source ? ' · ' + lastMeta.source : '') + '; the overnight−OCR spread is not drawn as 0)'
+            ? '<b style="color:#fdb813">' + (last > 0 ? '+' : '') + last.toFixed(1) + ' bp</b> (last real fixing ' + lastD + '; PROXY days are not drawn as 0)'
             : '<b style="color:' + color + '">' + (last > 0 ? '+' : '') + last.toFixed(1) + ' bp</b> (' + lastD + ')';
         note.innerHTML = '<b style="color:' + color + '">' + p.ccy + '</b> vs ' + p.ref + ' · last ' +
             lastTxt + ' · ' +
@@ -2979,6 +3123,7 @@ function init() {
             '<th title="Date the current rate came into force (last change within the loaded series)">Last change</th>' +
             '<th title="Next decision in the verified official calendar (data/manual/cb_meetings.csv). While the shadow file is current, amber follows CB_EVENT_48H (0..2 bd on the bank calendar). If its as_of is older than the brief limit (30 h on weekdays, 78 h on Sunday and Monday), the Monday–Friday count is used and amber means ≤ 2 bd.">Next meeting</th>' +
             '</tr></thead><tbody>' + rows + '</tbody></table>';
+        floorShowLastReal(el, data);
         floorWire(); floorSync();
         setTimeout(function () { try { floorChart(_flsKey); } catch (e) { console.warn('[fls] chart', e.message); } }, 0);
     });
@@ -3382,7 +3527,7 @@ function rvCell(d) {
         return 'NA' + why;
     }
     var n = num(d.rv21);
-    return n == null ? 'UNAVAILABLE' : n.toFixed(2);
+    return n == null ? 'UNAVAILABLE' : n.toFixed(2) + (d.rv21_basis ? '<div class="attr-sub">' + esc(d.rv21_basis) + '</div>' : '');
 }
 function vrpCell(d) {
     if (!d || d.vrp == null || d.vrp === 'UNAVAILABLE') return 'UNAVAILABLE';
@@ -3472,10 +3617,10 @@ function render(doc, surface) {
     });
     html += '<tr><td>NZDUSD</td><td>' + gateCell('NA') + '</td>' +
         '<td colspan="9">no CME options (NO_CME_OPTIONS)</td>' +
-        (SHOW_06B_EXT ? '<td>UNAVAILABLE</td><td>UNAVAILABLE</td><td>UNAVAILABLE</td><td>UNAVAILABLE</td><td>UNAVAILABLE</td>' : '') + '</tr>';
+        (SHOW_06B_EXT ? '<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>' : '') + '</tr>';
     html += '</tbody></table></div>' +
         '<div class="attr-sub">IV30-G8 = constant 30-day ATM implied vol (Black-76 on the official CME settlement, Databento). It is not the official CVOL: on 17 Aug 2026 it was between 3.5% and 8.1% below it, in all six currencies. RR25 in pair convention: positive = the market pays more to protect against the pair going UP. SHADOW: no vote, creates no situation, does not change size.</div>' +
-        (SHOW_06B_EXT ? '<div class="attr-sub">Pct 252 = 252-session percentile of its own IV30; with fewer sessions, NA and the days available. ΔRR 5d = 5-session change (same figure as ΔRR 1w), pair convention. RV21 = sample σ (N−1) of 21 log returns of the same future, × √252, in % (same as IV30). The day the contract changes is left out: there is no return between different contracts. VRP = IV30 − RV21, in vol points. Regime (display only, no vote): COMPRESSION if the 252 percentile &lt; 20 and VRP &gt; 0; EXPANSION if the percentile &gt; 80; NEUTRAL otherwise; UNAVAILABLE if the percentile or the VRP is NA.</div>' : '');
+        (SHOW_06B_EXT ? '<div class="attr-sub">Pct 252 = 252-session percentile of its own IV30; with fewer sessions, NA and the days available. ΔRR 5d = 5-session change (same figure as ΔRR 1w), pair convention. RV21 = sample σ (N−1) of 21 log returns of the same future, × √252, in % (same as IV30). The day the contract changes is left out: there is no return between different contracts. For 21 sessions after a change the missing days come from the previous contract, each return inside one contract (shown under the number). VRP = IV30 − RV21, in vol points. Regime (display only, no vote): COMPRESSION if the 252 percentile &lt; 20 and VRP &gt; 0; EXPANSION if the percentile &gt; 80; NEUTRAL otherwise; UNAVAILABLE if the percentile or the VRP is NA.</div>' : '');
     el.innerHTML = html;
     if (window.G8DQM && window.G8DQM.report) {
         try {
@@ -3612,6 +3757,21 @@ function ratesTitle(a) {
    no statistical support (regime_valid = false in MFV_G8_state.json): the page puts the z in context, engine unchanged.
    v2.9.2: the engine now writes it itself (same text in Telegram, brief.json and here); this stays for an older brief. */
 var _metals = null;
+/* v2.9.3: STALE/DEAD counts days. When health.json proves that the official source itself has stopped publishing the point
+   (SOURCE_GAP), nothing is broken here: the chip says so, with the date, in amber. Anything else stays red. */
+var _health = null;
+function dqmSplit(list) {
+    var out = { bad: [], gap: [] }, reg = (window.G8DQM && window.G8DQM.FEED_REGISTRY) || {};
+    (list || []).forEach(function (d) {
+        var url = ((reg[d.feed] || {}).urls || [])[0] || '', file = url.split('/').pop();
+        var g = ((_health && _health.issues) || []).filter(function (x) { return x.status === 'SOURCE_GAP' && x.file === file; })[0];
+        if (!g) { out.bad.push(d); return; }
+        var ccy = d.feed.slice(0, 3), est = /_ACM$/.test(d.feed) && (ccy === 'GBP' || ccy === 'AUD');
+        out.gap.push({ text: ccy + (/_ACM$/.test(d.feed) ? ' term premium' : ' ' + d.feed.slice(4)) + ': official source paused since ' + (g.gap_since || g.have_max) + (est ? ' · estimate in use' : ''),
+            tip: 'Last official ' + g.have_max + '. The source does not publish the point this series needs; nothing to repair here. ' + (g.evidence_source || '') });
+    });
+    return out;
+}
 function metalsText(x, t) {
     if (!/MDP/.test(x.sec || '') || !_metals) return t;
     ['XAU', 'XAG'].forEach(function (m) {
@@ -3624,6 +3784,7 @@ function metalsText(x, t) {
 }
 /* v2.9.0: «dispersion COMMON p87.3» looked like a fault. The band is the confirmed one; the percentile is today's. */
 function factorText(t) {
+    t = t.replace(/\b([A-Z]{3}) NA NA\b/, '$1 no new fixing (last real one in §02)');   /* v2.9.3: a day without an overnight rate */
     return t.replace(/dispersion (COMMON|MIXED|DISPERSED) p([\d.]+)/, function (all, band, p) {
         var today = +p <= 30 ? 'COMMON' : +p >= 70 ? 'DISPERSED' : 'MIXED';
         return today === band ? all : 'dispersion ' + band + ' confirmed, candidate ' + today + ' (p' + p + ')';
@@ -3660,7 +3821,9 @@ function render(b) {
         var st = g.pos_twin.status, cls = st === 'PASSED' ? (twStale ? 'g-warn' : '') : st === 'FAILED' ? 'g-bad' : 'g-warn';
         h += '<span class="brief-gate ' + cls + '" title="' + esc(twLabel) + '">' + esc(twLabel) + '</span>';
     }
-    (b.dqm || []).forEach(function (d) { h += '<span class="brief-gate g-bad">DQM · ' + esc(d.feed) + ' ' + esc(d.status) + '</span>'; });
+    var dq = dqmSplit(b.dqm);
+    dq.bad.forEach(function (d) { h += '<span class="brief-gate g-bad">DQM · ' + esc(d.feed) + ' ' + esc(d.status) + '</span>'; });
+    dq.gap.forEach(function (d) { h += '<span class="brief-gate g-warn" title="' + esc(d.tip) + '">' + esc(d.text) + '</span>'; });
     h += '</div>';
     /* libro G8 — una fila por divisa (server-side, brief.json) */
     if (b.book && b.book.length) {
@@ -3717,7 +3880,8 @@ function render(b) {
             '<span>options <b>' + esc(a.options || '—') + '</b></span><span>metals <b>' + esc(a.metals || '—') + '</b></span>' +
             '<span class="' + cls + '"' + (twAge != null ? ' title="POS twin test window ended ' + esc(pt.to) + '"' : '') + '>twin POS ' + esc(pt.status || '—') + (twAge != null ? ' · ' + twAge + ' d ago' : '') + '</span>' +
             (age.late ? '<span class="g-bad">BRIEF LATE</span>' : '') +
-            ((b.dqm || []).length ? '<span class="g-bad">DQM ' + b.dqm.length + ' feed(s) STALE/DEAD</span>' : '');
+            (dq.bad.length ? '<span class="g-bad">DQM ' + dq.bad.length + ' feed(s) STALE/DEAD</span>' : '') +
+            (dq.gap.length ? '<span class="g-warn" title="' + esc(dq.gap.map(function (d) { return d.text; }).join(' · ')) + '">' + dq.gap.length + ' source paused</span>' : '');
     }
 }
 /* teclas 0–9 → sección; resalta la activa al hacer scroll */
@@ -3762,6 +3926,8 @@ function init(tries) {
         if (!r.ok) throw new Error(r.error || 'unreachable');
         return window.G8NET.fetchChain([RAW_B.replace('alerts/brief.json', 'MFV_G8_state.json')], { corsOk: true, staleOk: true })
             .then(function (m) { if (m.ok) _metals = JSON.parse(m.text).metals || null; }).catch(function () { _metals = null; })
+            .then(function () { return window.G8NET.fetchChain([RAW_B.replace('alerts/brief.json', '_ingest/health.json')], { corsOk: true, noCache: true }); })
+            .then(function (k) { if (k && k.ok) _health = JSON.parse(k.text); }).catch(function () { _health = null; })
             .then(function () { return r; });
     }).then(function (r) {
         render(JSON.parse(r.text));

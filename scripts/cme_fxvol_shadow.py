@@ -312,6 +312,38 @@ def rv21_field(hist):
     return round(math.sqrt(var) * math.sqrt(252) * 100.0, 2), None
 
 
+def rv21_across_roll(hist):
+    """RV21 cuando el contrato nuevo aún no tiene 21 rendimientos (24-dic-2026, orden de Sander).
+
+    rv21_field da NA durante un mes tras cada cambio trimestral. Aquí se completan los 21 rendimientos con los del
+    contrato anterior. Se respeta la regla de siempre: cada rendimiento sale de UN solo contrato (el vigente ese día)
+    en dos sesiones seguidas, y el día del cambio no cuenta. Nunca se unen dos precios de contratos distintos.
+    Devuelve (número, "9 d 6EH7 + 12 d 6EZ6") o (None, None)."""
+    front = [(h.get("fut") or {}).get("px_contract") for h in hist]
+    settles = [(h.get("fut") or {}).get("settles") or {} for h in hist]
+    rets, days = [], []
+    for i in range(len(hist) - 1, 0, -1):
+        if len(rets) == 21:
+            break
+        if not front[i] or not front[i - 1]:
+            return None, None
+        if front[i] != front[i - 1] or (i >= 2 and front[i - 1] != front[i - 2]):
+            continue                                   # el día del cambio, y el rendimiento que parte de él
+        a, b = settles[i - 1].get(front[i]), settles[i].get(front[i])
+        if not a or not b or a <= 0 or b <= 0:
+            return None, None
+        rets.append(math.log(b / a))
+        if days and days[-1][0] == front[i]:
+            days[-1][1] += 1
+        else:
+            days.append([front[i], 1])
+    if len(rets) < 21:
+        return None, None
+    mu = sum(rets) / 21.0
+    sd = math.sqrt(sum((x - mu) ** 2 for x in rets) / 20.0)
+    return round(sd * math.sqrt(252) * 100.0, 2), " + ".join("%d d %s" % (n, c) for c, n in days)
+
+
 def vol_regime_field(pct, vrp):
     """COMPRESSION si pct<20 y VRP>0; EXPANSION si pct>80; NEUTRAL en el resto.
 
@@ -458,6 +490,11 @@ def build(repo, session=None):
             e["note"] = "HIST_SHORT"
         e["rr25_d5"] = e["d_rr"]["1w"]
         rv, why = rv21_field(H)
+        if rv == "NA":
+            alt, basis = rv21_across_roll(H)
+            if alt is not None:
+                rv, why = alt, None
+                e["rv21_basis"] = basis
         e["rv21"] = rv
         if why:
             e["rv21_reason"] = why

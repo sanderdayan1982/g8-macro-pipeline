@@ -257,12 +257,17 @@ def boe_short_end_gap(root, now, item, read_json):
         after = [q for d, q in acm if _parse_date(d) and _parse_date(d) > last_real]
         others = [max(obs_dates_from_bytes((root / ('data/GBP_BILL_%s.csv' % t)).read_bytes()) or {last_real}) for t in ('1Y', '2Y', '5Y', '10Y')]
         acm_max = max(_parse_date(d) for d, _ in acm)
-        if not after or any('FFILL' not in q for q in after) or acm_max < min(others):
+        if not after:
+            # acm_g8 ya no arrastra filas: su última fecha es la última con las 5 entradas (24-dic-2026). No le falta nada.
+            if acm_max != last_real:
+                return
+        elif any('FFILL' not in q for q in after) or acm_max < min(others):
             return      # la salida diaria no cubre lo que sus otras entradas permiten, o no está marcada: sigue LATE
         item.update(status='SOURCE_GAP', state='INPUT_SOURCE_GAP', flags=flags + ['BOE_0_5Y_NOT_PUBLISHED'],
                     reason=('Hereda el hueco de GBP_BILL_6M (la BoE no publica el 0.5Y desde %s): última salida con las 5 entradas = %s; '
-                            'las %d filas posteriores del CSV salen marcadas FFILL. NO es dato nuevo completo. Regla oficial: %s'
-                            % (since, last_real.isoformat(), len(after), ev['doc_url'])))
+                            '%s. NO es dato nuevo completo. Regla oficial: %s'
+                            % (since, last_real.isoformat(), 'las %d filas posteriores del CSV salen marcadas FFILL' % len(after) if after
+                               else 'el modelo no añade filas sin el 0.5Y', ev['doc_url'])))
     else:
         return
     item.update(evidence_source=ev['doc_url'], gap_since=since, last_official_obs=last_real.isoformat(),

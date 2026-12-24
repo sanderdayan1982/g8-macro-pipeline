@@ -59,6 +59,31 @@ class Rv21Vectors(unittest.TestCase):
         # El tramo válido son los 29 precios posteriores al día excluido (new[1:]).
         self.assertEqual(got, _oracle(new[1:]))
 
+    # Orden de Sander, 24-dic-2026 (capturas del privado): «LA SECCION DE IV30-G8 · CME IMPLIED VOL · 25Δ SKEW · FUTURES OI ,
+    # ESTA EN NA UNAVAILABLE TODOS TODOS», y orden permanente «SIEMPRE QUE VEAS ALGUNA MEJORA YA SEA VISUAL O DE MOTOR O
+    # TECNICA APLICALA Y DILO». Las pruebas anteriores de rv21_field no cambian: la vía nueva es rv21_across_roll.
+    def test_after_a_roll_the_missing_days_come_from_the_old_contract(self):
+        old = [1.20 * math.exp(0.0007 * i + (0.0009 if i % 3 else -0.0011)) for i in range(30)]
+        new = [1.30 * math.exp(-0.0005 * i + (0.0012 if i % 2 else 0)) for i in range(11)]
+        hist = [_session("6EU6", {"6EU6": p, "6EZ6": 1.29}) for p in old] + [_session("6EZ6", {"6EZ6": p}) for p in new]
+        self.assertEqual(FX.rv21_field(hist)[0], "NA")
+        got, basis = FX.rv21_across_roll(hist)
+        rets = [math.log(new[i] / new[i - 1]) for i in range(2, 11)] + [math.log(old[i] / old[i - 1]) for i in range(18, 30)]
+        self.assertEqual(len(rets), 21)
+        self.assertEqual(got, round(statistics.stdev(rets) * math.sqrt(252) * 100.0, 2))
+        self.assertEqual(basis, "9 d 6EZ6 + 12 d 6EU6")
+
+    def test_across_roll_never_invents_a_missing_settlement(self):
+        hist = [_session("6EU6", {"6EU6": 1.2 + i * 0.001}) for i in range(30)] + [_session("6EZ6", {"6EZ6": 1.3 + i * 0.001}) for i in range(11)]
+        hist[25]["fut"]["settles"] = {}
+        self.assertEqual(FX.rv21_across_roll(hist), (None, None))
+        self.assertEqual(FX.rv21_across_roll(hist[-20:-5]), (None, None))      # menos de 21 rendimientos
+
+    def test_without_a_roll_both_ways_give_the_same_number(self):
+        prices = [1.10 * math.exp(0.001 * i + (0.0004 if i % 2 else -0.0002)) for i in range(24)]
+        hist = [_session("6EZ6", {"6EZ6": p}) for p in prices]
+        self.assertEqual(FX.rv21_across_roll(hist)[0], FX.rv21_field(hist)[0])
+
     def test_vrp_is_iv30_minus_rv21_in_percent(self):
         self.assertEqual(FX.vol_regime_field("NA", 1.5), "UNAVAILABLE")
         self.assertEqual(FX.vol_regime_field(10, "NA"), "UNAVAILABLE")

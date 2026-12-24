@@ -135,3 +135,14 @@ Si no está instalado antes del **miércoles 30-dic 21:05 UTC**, el informe del 
 **Cada diciembre:** abre el calendario oficial de la CFTC y añade a `sources/release_exceptions.csv` solo las fechas que no sigan la regla (festivo → siguiente día hábil). `published` vacío = ese informe no sale.
 
 **Nunca:** cambiar `WIN` a número de informes. Las ventanas son tiempo de calendario.
+
+## 13. Avisos que no son una avería (desde la página v2.9.3)
+
+| Lo que ves | Qué es | Qué haces |
+|---|---|---|
+| `GBP term premium: official source paused` | El Banco de Inglaterra no publica el punto de 6 meses. Curvas de vuelta el 4-ene-2027 | Nada. El 4 y el 5-ene comprueba que `GBP_BILL_6M` y `ACM_G8_GBP` avanzan |
+| NZD vs OCR con `LAST REAL FIXING` y una fecha vieja | El RBNZ no publica ese tipo todos los días | Nada, salvo que pasen 15 días hábiles: entonces mira la tabla B2 del RBNZ |
+| `ES_10Y_DAILY` esperando a la fuente | La sonda miró el Banco de España y no hay dato nuevo | Nada. Si la sonda falla (`actions__probe_bde_es10y_evidence.json`, `rc` 1), abre la web |
+| RV21 con dos contratos debajo, p. ej. `9 d 6EH7 + 12 d 6EZ6` | Acaba de cambiar el contrato trimestral | Nada. En 21 sesiones queda uno solo |
+
+Si el aviso sigue en rojo (`DQM … STALE/DEAD`), `health.json` **no** ha podido probar la pausa: ahí sí hay que mirar.
