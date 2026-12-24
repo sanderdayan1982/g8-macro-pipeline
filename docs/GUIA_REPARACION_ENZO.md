@@ -110,6 +110,8 @@ La página privada usa una versión fija de la pública. Si no la avanzas, **la 
 
 Textos de la página: siempre en **inglés**. Los datos, los motores y Telegram siguen en español; la página los traduce con `G8EN`. Si un motor estrena una frase nueva, añade su regla ahí.
 
+Telegram, `brief.json` y la página tienen que decir lo mismo. El texto de los metales y del factor nace en `metal_phrase` y `dispersion_phrase` (`scripts/dashboard_alerts.py`); la página solo lo traduce. No lo corrijas en un solo sitio: `tests/test_telegram_alineado.py` compara los tres.
+
 ## 11. Si te atascas
 
 Tras dos intentos sin éxito, para. Deja el último dato bueno con su fecha, escribe en el acta qué viste (fichero, error exacto, web) y sigue con lo demás. Un dato viejo bien marcado es mejor que un arreglo a medias.
