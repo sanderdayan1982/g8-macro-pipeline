@@ -1,24 +1,11 @@
 {
- "deadline_utc": "2026-12-24T06:05:59Z",
+ "deadline_utc": "2026-12-24T21:59:49Z",
  "executor": "actions",
- "failed": [
-  {
-   "name": "acm_g8",
-   "rc": 1,
-   "status": "FAILED"
-  }
- ],
+ "failed": [],
  "job": "daily",
  "reserve_s": "780",
- "restored": [
-  {
-   "action": "restaurado",
-   "file": "ACM_G8_EUR.csv",
-   "reason": "ACM_G8 recorte no limitado a filas _FFILL",
-   "step": "acm_g8"
-  }
- ],
- "run_id": "51519107763",
+ "restored": [],
+ "run_id": "51670351785",
  "steps": [
   {
    "allowed_s": 240.0,
@@ -27,8 +14,8 @@
    "name": "sofr",
    "phase": "fetch",
    "rc": 0,
-   "secs": 1.4,
-   "started_utc": "2026-12-24T05:37:05Z",
+   "secs": 1.5,
+   "started_utc": "2026-12-24T21:30:55Z",
    "status": "OK"
   },
   {
@@ -38,8 +25,8 @@
    "name": "estr",
    "phase": "fetch",
    "rc": 0,
-   "secs": 7.2,
-   "started_utc": "2026-12-24T05:37:06Z",
+   "secs": 19.0,
+   "started_utc": "2026-12-24T21:30:57Z",
    "status": "OK"
   },
   {
@@ -49,8 +36,8 @@
    "name": "sonia",
    "phase": "fetch",
    "rc": 0,
-   "secs": 1.1,
-   "started_utc": "2026-12-24T05:37:13Z",
+   "secs": 1.2,
+   "started_utc": "2026-12-24T21:31:16Z",
    "status": "OK"
   },
   {
@@ -60,8 +47,8 @@
    "name": "aonia",
    "phase": "fetch",
    "rc": 0,
-   "secs": 1.7,
-   "started_utc": "2026-12-24T05:37:14Z",
+   "secs": 1.2,
+   "started_utc": "2026-12-24T21:31:17Z",
    "status": "OK"
   },
   {
@@ -71,8 +58,8 @@
    "name": "tona",
    "phase": "fetch",
    "rc": 0,
-   "secs": 4.1,
-   "started_utc": "2026-12-24T05:37:16Z",
+   "secs": 3.6,
+   "started_utc": "2026-12-24T21:31:18Z",
    "status": "OK"
   },
   {
@@ -82,8 +69,217 @@
    "name": "corra",
    "phase": "fetch",
    "rc": 0,
-   "secs": 0.6,
-   "started_utc": "2026-12-24T05:37:20Z",
+   "secs": 1.0,
+   "started_utc": "2026-12-24T21:31:22Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 240.0,
+   "cap_s": 240.0,
+   "cmd": "python scripts/fetch_us_bills.py",
+   "name": "us_bills",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 2.1,
+   "started_utc": "2026-12-24T21:31:23Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 240.0,
+   "cap_s": 240.0,
+   "cmd": "python scripts/fetch_cad_bills.py",
+   "name": "cad_bills",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 0.9,
+   "started_utc": "2026-12-24T21:31:25Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 240.0,
+   "cap_s": 240.0,
+   "cmd": "python scripts/fetch_aud_bills.py",
+   "name": "aud_bills",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 1.5,
+   "started_utc": "2026-12-24T21:31:26Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 420.0,
+   "cap_s": 420.0,
+   "cmd": "python scripts/fetch_eur_bills.py",
+   "name": "eur_bills",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 169.5,
+   "started_utc": "2026-12-24T21:31:28Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 240.0,
+   "cap_s": 240.0,
+   "cmd": "python scripts/fetch_gbp_bills.py",
+   "name": "gbp_bills",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 2.6,
+   "started_utc": "2026-12-24T21:34:17Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 240.0,
+   "cap_s": 240.0,
+   "cmd": "python scripts/fetch_jpy_bills.py",
+   "name": "jpy_bills",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 3.5,
+   "started_utc": "2026-12-24T21:34:20Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 240.0,
+   "cap_s": 240.0,
+   "cmd": "python scripts/fetch_floor_spreads.py",
+   "name": "floors",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 30.9,
+   "started_utc": "2026-12-24T21:34:23Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 240.0,
+   "cap_s": 240.0,
+   "cmd": "python scripts/fetch_acm.py",
+   "name": "acm_tp",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 1.6,
+   "started_utc": "2026-12-24T21:34:54Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 660.0,
+   "cap_s": 660.0,
+   "cmd": "python scripts/acm_g8.py USD EUR JPY GBP CAD AUD",
+   "name": "acm_g8",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 150.0,
+   "started_utc": "2026-12-24T21:34:56Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 90.0,
+   "cap_s": 90.0,
+   "cmd": "python scripts/probe_boc_valet_evidence.py",
+   "name": "probe_boc_valet",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 1.2,
+   "started_utc": "2026-12-24T21:37:26Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 300.0,
+   "cap_s": 300.0,
+   "cmd": "python scripts/acm_g8.py NZD",
+   "name": "acm_nzd",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 0.8,
+   "started_utc": "2026-12-24T21:37:27Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 300.0,
+   "cap_s": 300.0,
+   "cmd": "python scripts/acm_g8.py CHF",
+   "name": "acm_chf",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 1.0,
+   "started_utc": "2026-12-24T21:37:28Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 120.0,
+   "cap_s": 120.0,
+   "cmd": "python scripts/nzd_tp_synth.py",
+   "name": "nzd_tp_synth",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 0.4,
+   "started_utc": "2026-12-24T21:37:29Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 300.0,
+   "cap_s": 300.0,
+   "cmd": "python scripts/real_yields_g8.py",
+   "name": "real_yields",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 13.9,
+   "started_utc": "2026-12-24T21:37:30Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 180.0,
+   "cap_s": 180.0,
+   "cmd": "python scripts/fetch_eur_real.py",
+   "name": "eur_real",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 2.4,
+   "started_utc": "2026-12-24T21:37:44Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 180.0,
+   "cap_s": 180.0,
+   "cmd": "python scripts/fetch_jpy_real.py",
+   "name": "jpy_real",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 1.2,
+   "started_utc": "2026-12-24T21:37:46Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 120.0,
+   "cap_s": 120.0,
+   "cmd": "python scripts/fetch_chf_cpi.py",
+   "name": "chf_cpi",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 3.3,
+   "started_utc": "2026-12-24T21:37:47Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 60.0,
+   "cap_s": 60.0,
+   "cmd": "python scripts/aud_nowcast.py",
+   "name": "aud_nowcast",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 0.7,
+   "started_utc": "2026-12-24T21:37:51Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 60.0,
+   "cap_s": 60.0,
+   "cmd": "python scripts/est_tails.py",
+   "name": "est_tails",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 1.1,
+   "started_utc": "2026-12-24T21:37:51Z",
    "status": "OK"
   },
   {
@@ -93,8 +289,8 @@
    "name": "bis_ocr",
    "phase": "fetch",
    "rc": 0,
-   "secs": 151.2,
-   "started_utc": "2026-12-24T05:37:21Z",
+   "secs": 149.7,
+   "started_utc": "2026-12-24T21:37:53Z",
    "status": "OK"
   },
   {
@@ -104,8 +300,8 @@
    "name": "bis_gb",
    "phase": "fetch",
    "rc": 0,
-   "secs": 149.6,
-   "started_utc": "2026-12-24T05:39:52Z",
+   "secs": 13.6,
+   "started_utc": "2026-12-24T21:40:22Z",
    "status": "OK"
   },
   {
@@ -115,8 +311,8 @@
    "name": "bis_jp",
    "phase": "fetch",
    "rc": 0,
-   "secs": 150.3,
-   "started_utc": "2026-12-24T05:42:22Z",
+   "secs": 7.1,
+   "started_utc": "2026-12-24T21:40:36Z",
    "status": "OK"
   },
   {
@@ -126,8 +322,8 @@
    "name": "bis_ch",
    "phase": "fetch",
    "rc": 0,
-   "secs": 148.5,
-   "started_utc": "2026-12-24T05:44:52Z",
+   "secs": 6.8,
+   "started_utc": "2026-12-24T21:40:43Z",
    "status": "OK"
   },
   {
@@ -137,275 +333,12 @@
    "name": "bis_au",
    "phase": "fetch",
    "rc": 0,
-   "secs": 149.8,
-   "started_utc": "2026-12-24T05:47:21Z",
+   "secs": 7.5,
+   "started_utc": "2026-12-24T21:40:50Z",
    "status": "OK"
-  },
-  {
-   "allowed_s": 188.0,
-   "cap_s": 240.0,
-   "cmd": "python scripts/fetch_us_bills.py",
-   "name": "us_bills",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 1.7,
-   "started_utc": "2026-12-24T05:49:51Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 186.2,
-   "cap_s": 240.0,
-   "cmd": "python scripts/fetch_cad_bills.py",
-   "name": "cad_bills",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 0.6,
-   "started_utc": "2026-12-24T05:49:52Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 185.5,
-   "cap_s": 240.0,
-   "cmd": "python scripts/fetch_aud_bills.py",
-   "name": "aud_bills",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 1.6,
-   "started_utc": "2026-12-24T05:49:53Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 183.9,
-   "cap_s": 420.0,
-   "cmd": "python scripts/fetch_eur_bills.py",
-   "name": "eur_bills",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 109.8,
-   "started_utc": "2026-12-24T05:49:55Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 74.0,
-   "cap_s": 240.0,
-   "cmd": "python scripts/fetch_gbp_bills.py",
-   "name": "gbp_bills",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 2.7,
-   "started_utc": "2026-12-24T05:51:44Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 71.3,
-   "cap_s": 240.0,
-   "cmd": "python scripts/fetch_jpy_bills.py",
-   "name": "jpy_bills",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 3.3,
-   "started_utc": "2026-12-24T05:51:47Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 68.0,
-   "cap_s": 240.0,
-   "cmd": "python scripts/fetch_floor_spreads.py",
-   "name": "floors",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 9.2,
-   "started_utc": "2026-12-24T05:51:51Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 58.7,
-   "cap_s": 240.0,
-   "cmd": "python scripts/fetch_acm.py",
-   "name": "acm_tp",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 1.8,
-   "started_utc": "2026-12-24T05:52:00Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 56.9,
-   "cap_s": 660.0,
-   "cmd": "python scripts/acm_g8.py USD EUR JPY GBP CAD AUD",
-   "kept_valid_outputs": [
-    "ACM_G8_USD.csv"
-   ],
-   "name": "acm_g8",
-   "phase": "fetch",
-   "rc": 1,
-   "restored": [
-    {
-     "action": "restaurado",
-     "file": "ACM_G8_EUR.csv",
-     "reason": "ACM_G8 recorte no limitado a filas _FFILL"
-    }
-   ],
-   "secs": 51.6,
-   "started_utc": "2026-12-24T05:52:02Z",
-   "status": "FAILED"
-  },
-  {
-   "allowed_s": 5.3,
-   "cap_s": 90.0,
-   "cmd": "python scripts/probe_boc_valet_evidence.py",
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "probe_boc_valet",
-   "phase": "fetch",
-   "rc": 3,
-   "secs": 0.0,
-   "started_utc": "2026-12-24T05:52:53Z",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "allowed_s": 5.2,
-   "cap_s": 300.0,
-   "cmd": "python scripts/acm_g8.py NZD",
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "acm_nzd",
-   "phase": "fetch",
-   "rc": 3,
-   "secs": 0.0,
-   "started_utc": "2026-12-24T05:52:53Z",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "allowed_s": 5.2,
-   "cap_s": 300.0,
-   "cmd": "python scripts/acm_g8.py CHF",
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "acm_chf",
-   "phase": "fetch",
-   "rc": 3,
-   "secs": 0.0,
-   "started_utc": "2026-12-24T05:52:53Z",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "allowed_s": 5.1,
-   "cap_s": 120.0,
-   "cmd": "python scripts/nzd_tp_synth.py",
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "nzd_tp_synth",
-   "phase": "fetch",
-   "rc": 3,
-   "secs": 0.0,
-   "started_utc": "2026-12-24T05:52:53Z",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "allowed_s": 5.1,
-   "cap_s": 300.0,
-   "cmd": "python scripts/real_yields_g8.py",
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "real_yields",
-   "phase": "fetch",
-   "rc": 3,
-   "secs": 0.0,
-   "started_utc": "2026-12-24T05:52:53Z",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "allowed_s": 5.1,
-   "cap_s": 180.0,
-   "cmd": "python scripts/fetch_eur_real.py",
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "eur_real",
-   "phase": "fetch",
-   "rc": 3,
-   "secs": 0.0,
-   "started_utc": "2026-12-24T05:52:53Z",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "allowed_s": 5.0,
-   "cap_s": 180.0,
-   "cmd": "python scripts/fetch_jpy_real.py",
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "jpy_real",
-   "phase": "fetch",
-   "rc": 3,
-   "secs": 0.0,
-   "started_utc": "2026-12-24T05:52:53Z",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "allowed_s": 5.0,
-   "cap_s": 120.0,
-   "cmd": "python scripts/fetch_chf_cpi.py",
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "chf_cpi",
-   "phase": "fetch",
-   "rc": 3,
-   "secs": 0.0,
-   "started_utc": "2026-12-24T05:52:54Z",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "allowed_s": 4.9,
-   "cap_s": 60.0,
-   "cmd": "python scripts/aud_nowcast.py",
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "aud_nowcast",
-   "phase": "fetch",
-   "rc": 3,
-   "secs": 0.0,
-   "started_utc": "2026-12-24T05:52:54Z",
-   "status": "SKIPPED_NO_TIME"
   }
  ],
- "time_limited": [
-  {
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "probe_boc_valet",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "acm_nzd",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "acm_chf",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "nzd_tp_synth",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "real_yields",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "eur_real",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "jpy_real",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "chf_cpi",
-   "status": "SKIPPED_NO_TIME"
-  },
-  {
-   "detail": "sin tiempo: quedan 5 s del plazo de la fase fetch (mínimo 20 s)",
-   "name": "aud_nowcast",
-   "status": "SKIPPED_NO_TIME"
-  }
- ],
+ "time_limited": [],
  "unrestorable": [],
- "written_utc": "2026-12-24T05:52:54Z"
+ "written_utc": "2026-12-24T21:40:57Z"
 }
