@@ -5,6 +5,7 @@ sustituyendo cualquier fuente que se caiga o que la institución cambie (URL mov
 discontinuada, bloqueo de IPs).
 
 Lee primero `CLAUDE.md`: sus reglas mandan sobre todo lo demás.
+Después lee `docs/GUIA_REPARACION_ENZO.md` y ejecuta `python3 scripts/tools/enzo_triage.py` (solo lee): dice qué hacer con cada incidencia. Lo marcado DEJAR no se toca.
 
 ## Límites (no negociables)
 - **Nunca metodología.** No toques fórmulas, calibraciones, umbrales, ventanas de z, presupuestos de frescura, ACM, s01b,
