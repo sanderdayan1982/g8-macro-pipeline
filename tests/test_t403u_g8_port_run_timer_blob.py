@@ -5,7 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # Blob de infra/vps/systemd/g8-port-run.timer en g8-macro-data #81, head 44dce435.
-BLOB_G8_MACRO_DATA_81 = "cfa0a8c132f494dee8eb6570a3be392d50416895"
+# COT-2X · orden expresa de Sander 24-dic-2026 («SI, ARREGLALO Y PON AL DIA EL COT»): dos informes por semana, se añaden mié 21:05 y jue 09:05. Blob cfa0a8c1 → 17df7e2a.
+BLOB_G8_MACRO_DATA_81 = "17df7e2a44bb7276ae15d3d0024404b2e0af4c91"
 
 
 class PortRunTimerBlob(unittest.TestCase):

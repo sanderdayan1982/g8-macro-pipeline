@@ -294,6 +294,8 @@ class DealerShadow(unittest.TestCase):
         self.assertIn("lev_money_positions_long", calls[0])
         self.assertNotIn("lev_money_positions_long_all", calls[0])
 
+    # COT-2X · orden expresa de Sander 24-dic-2026 («SI, ARREGLALO Y PON AL DIA EL COT»): la foto se renueva porque las
+    # ventanas pasan de informes a días de calendario; mismas claves y mismos umbrales.
     def test_existing_keys_match_the_prechange_snapshot(self):
         golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
         got = _without_shadow(C.build_ccy("EUR", synth_tff_rows()))

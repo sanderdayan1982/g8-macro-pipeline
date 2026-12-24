@@ -401,7 +401,7 @@
     <div class="header-inner">
         <div class="header-left">
             <h1 class="brand">G8 MACRO PIPELINE</h1>
-            <span class="brand-sub">Institutional Dashboard v2.9.1 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
+            <span class="brand-sub">Institutional Dashboard v2.9.2 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
             <div class="asof-chips" id="asof-chips"></div>
         </div>
         <div class="header-right">
@@ -1401,7 +1401,7 @@ var FEED_REGISTRY = {
         { externalReport: true }),
 
     /* ── 00 COT positioning — repo (pos_g8_cot_collector.py). Fuera de la página. ──
-       Weekly (COT W-TUE), published Friday; budget 10bd spans a week + slack.
+       Twice a week since 16-dic-2026 (Mon data on Wed, Wed data on Fri); class weekly, budget 10bd.
        externalReport: the COT collector parses the JSON date and reports its own
        freshness (extractLastDate can't read a JSON), same as OPTIONS_SURFACE. */
     POS_COT: Object.assign(
@@ -3610,7 +3610,7 @@ function ratesTitle(a) {
 }
 /* v2.9.0: an invalid regime is said first. The engine text reads «XAU z +0.98 REVERSION [REVIEW]» even when the regime has
    no statistical support (regime_valid = false in MFV_G8_state.json): the page puts the z in context, engine unchanged.
-   v2.9.1: the engine now writes it itself (same text in Telegram, brief.json and here); this stays for an older brief. */
+   v2.9.2: the engine now writes it itself (same text in Telegram, brief.json and here); this stays for an older brief. */
 var _metals = null;
 function metalsText(x, t) {
     if (!/MDP/.test(x.sec || '') || !_metals) return t;
@@ -4344,7 +4344,7 @@ function drawCot(id, cot) {
         ' · percentile ' + (isFinite(p) ? p.toFixed(1) : '—') +
         ' · window ' + (cot.row.window_weeks || '—') + 'w</div>' +
         '<div>report ' + (cot.date || '—') + ' (COT CFTC)</div>' +
-        '<div class="mfv-cot-note">Weekly speculative positioning pressure, descriptive only. ' +
+        '<div class="mfv-cot-note">Speculative positioning pressure, two reports a week since 16 Dec 2026, descriptive only. ' +
         'It does not enter the MDP signal (signal = z × risk_w).</div>';
 }
 

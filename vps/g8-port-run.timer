@@ -1,11 +1,13 @@
 [Unit]
-Description=G8 VPS · g8_port_run lun/vie 21:05 UTC (22:05 WAT) y mar/sáb 09:05 UTC (10:05 WAT) · orden Sander t400u · timer sin habilitar
+Description=G8 VPS · g8_port_run lun/mié/vie 21:05 UTC (22:05 WAT) y mar/jue/sáb 09:05 UTC (10:05 WAT) · orden Sander t400u · timer sin habilitar
 
 [Timer]
-# Mismo calendario que el cron de GitHub que el PR hermano apaga en g8-macro-pipeline (g8_port_run.yml).
-# No se habilita sin el OK de Sander (t371u). Fusionar ese PR en el mismo momento que se habilite.
+# COT-2X · orden expresa de Sander 24-dic-2026 («SI, ARREGLALO Y PON AL DIA EL COT»): la CFTC publica miércoles y
+# viernes 15:30 ET desde el 16-dic-2026. Se añaden mié 21:05 y jue 09:05. Lun/mar quedan para el viernes festivo.
 OnCalendar=Mon *-*-* 21:05:00
 OnCalendar=Tue *-*-* 09:05:00
+OnCalendar=Wed *-*-* 21:05:00
+OnCalendar=Thu *-*-* 09:05:00
 OnCalendar=Fri *-*-* 21:05:00
 OnCalendar=Sat *-*-* 09:05:00
 Persistent=true

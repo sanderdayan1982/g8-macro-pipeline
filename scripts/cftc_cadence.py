@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""CFTC position date (Tuesday) and biweekly flag (t331u B4).
+"""CFTC position date and twice-a-week flag (t331u B4; COT-2X 24-dic-2026).
 
-report_date of the collector is already the CFTC as-of / position date
-(typically Tuesday). Publication is Friday 15:30 ET. The biweekly cadence
-announced on 27-oct-2026 stays disabled until TFF FX files confirm two
-distinct position dates in the same ISO week and the flag is turned on.
+report_date of the collector is already the CFTC as-of / position date.
+Since 16-dic-2026: Monday positions are published on Wednesday and Wednesday
+positions on Friday, 15:30 ET (CFTC release 9336-26). The TFF files confirmed
+two position dates in one ISO week (14 and 16 dic) and Sander ordered it, so
+sources/cftc_cadence.json is enabled. Without that file: weekly, as before.
 
 This module does not change windows, thresholds or existing COT fields.
 """

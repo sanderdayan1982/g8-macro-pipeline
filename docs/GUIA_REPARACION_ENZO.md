@@ -115,3 +115,23 @@ Telegram, `brief.json` y la página tienen que decir lo mismo. El texto de los m
 ## 11. Si te atascas
 
 Tras dos intentos sin éxito, para. Deja el último dato bueno con su fecha, escribe en el acta qué viste (fichero, error exacto, web) y sigue con lo demás. Un dato viejo bien marcado es mejor que un arreglo a medias.
+
+## 12. COT: dos informes por semana (desde el 16-dic-2026)
+
+La CFTC publica el **miércoles** (posiciones del lunes) y el **viernes** (posiciones del miércoles), 15:30 ET. Acta: `docs/actas/ACTA_COT_DOS_POR_SEMANA.md`.
+
+**Instalar una vez en el VPS** (los ficheros ya están en `main` de `g8-macro-data`):
+
+1. Instala `infra/vps/bin/g8_port_run_vps.py` con tu camino normal de despliegue (`deploy.sh --only-files`).
+2. Instala `infra/vps/systemd/g8-port-run.timer`. Ojo: `--only-files` **no toca timers**; cópialo aparte a `/etc/systemd/system/`, con copia previa del que hay.
+3. `systemctl daemon-reload` y `systemctl restart g8-port-run.timer`.
+4. `systemctl list-timers g8-port-run.timer`: el siguiente turno debe caer en el día correcto. Tienen que existir los seis: lun, mié y vie 21:05; mar, jue y sáb 09:05 UTC.
+5. Anota la hora de instalación en el acta.
+
+Si no está instalado antes del **miércoles 30-dic 21:05 UTC**, el informe del lunes entrará con el turno del viernes. No se pierde ningún dato.
+
+**Qué es normal:** `COT_RESULT wrote=0` cuando no hay informe nuevo. El **25-dic no hay informe**: el siguiente es el 30-dic.
+
+**Cada diciembre:** abre el calendario oficial de la CFTC y añade a `sources/release_exceptions.csv` solo las fechas que no sigan la regla (festivo → siguiente día hábil). `published` vacío = ese informe no sale.
+
+**Nunca:** cambiar `WIN` a número de informes. Las ventanas son tiempo de calendario.

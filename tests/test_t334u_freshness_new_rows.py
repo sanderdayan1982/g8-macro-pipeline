@@ -24,6 +24,12 @@ def _rows(name):
         return list(csv.DictReader(fh))
 
 
+def _swap(raw, new, old):
+    new, old = new.encode("utf-8"), old.encode("utf-8")
+    assert raw.count(new) == 1, "la fila COT no es la esperada"
+    return raw.replace(new, old)
+
+
 def _prefix_without_new(name, new_ids):
     raw = open(os.path.join(ROOT, "sources", name), "rb").read()
     kept = []
@@ -64,8 +70,14 @@ class NewFreshnessRows(unittest.TestCase):
         # orden Sander 23-nov: huellas actualizadas por la división CAD_CURVE en BILLS/BONDS, PR #125
         prefix = _prefix_without_new("freshness_rules.csv", set(NEW) | {"SWPT", "CHF_CURVE_MONTH_END"})
         prefix = prefix.replace(b"NOT_INGESTED,RRPONTSYD,,", b"NOT_INGESTED,RRPONTSYD;SWPT,,", 1)
+        # COT-2X · orden expresa de Sander 24-dic-2026 («SI, ARREGLALO Y PON AL DIA EL COT»): solo cambia la fila COT.
+        # Se devuelve a como estaba y la huella de siempre debe salir igual: ninguna otra regla se tocó.
+        prefix = _swap(prefix, "weekly:WED+FRI,15:30,0,\"OFICIAL_GENERAL (CFTC 15:30 ET: miércoles con datos del lunes y viernes con datos del miércoles, desde 16-dic-2026)\"",
+                       "weekly:FRI,15:30,0,\"OFICIAL_GENERAL (CFTC viernes 15:30 ET, datos del martes)\"")
         self.assertEqual(hashlib.sha256(prefix).hexdigest(), MAIN_RULES_SHA256)
         pfx = _prefix_without_new("freshness_params.csv", set(NEW) | {"SWPT", "CHF_CURVE_MONTH_END"})
+        pfx = _swap(pfx, "COT,weekly_before:2,60,Hora oficial CFTC (mié y vie 15:30 ET) con datos de dos días antes;",
+                    "COT,weekly_before:3,60,Hora oficial CFTC (vie 15:30 ET) con datos del martes;")
         self.assertEqual(hashlib.sha256(pfx).hexdigest(), MAIN_PARAMS_SHA256)
 
     def test_swpt_has_weekly_rule_and_left_not_ingested(self):

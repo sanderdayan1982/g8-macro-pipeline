@@ -94,8 +94,8 @@ def publication_days(rule, cals, start, end):
         if freq == "daily" and is_bd(cals, cal, d):
             out.append(d)
         elif freq.startswith("weekly:"):
-            wd = {"MON": 0, "TUE": 1, "WED": 2, "THU": 3, "FRI": 4, "SAT": 5}[freq.split(":")[1]]
-            if d.weekday() == wd:
+            wd = {"MON": 0, "TUE": 1, "WED": 2, "THU": 3, "FRI": 4, "SAT": 5}
+            if d.weekday() in {wd[x] for x in freq.split(":")[1].split("+")}:      # weekly:WED+FRI = dos por semana
                 out.append(d)
         elif freq == "monthly:BD1" and d.day <= 7 and is_bd(cals, cal, d):
             first = date(d.year, d.month, 1)

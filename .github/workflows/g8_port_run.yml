@@ -1,9 +1,10 @@
 # .github/workflows/g8_port_run.yml
 # G8 PORT — pipeline run (D6): Telegram only on change.
-# Phase 2: POS only. COT is a WEEKLY release (CFTC 15:30 ET, which is 20:30 UTC in winter
-# and 19:30 UTC in summer, report as of Tue) — the 4-hourly cadence belonged to the
-# (paused) FFVA generators. Cadence: Fri 21:05 UTC + Sat 09:05 UTC retry, plus
-# Mon 21:05 UTC + Tue 09:05 UTC retry for a Monday CFTC release.
+# Phase 2: POS only. COT release: CFTC 15:30 ET, which is 20:30 UTC in winter and 19:30 UTC
+# in summer. Until 11-dic-2026 it was weekly, report as of Tue. Since 16-dic-2026 it is
+# twice a week: Wed with Monday positions and Fri with Wednesday positions.
+# Cadence: Wed 21:05 + Thu 09:05 UTC and Fri 21:05 + Sat 09:05 UTC, plus
+# Mon 21:05 UTC + Tue 09:05 UTC retry for a Friday report delayed by a US holiday.
 # The collector writes nothing unless the report date is new. The weekly metals MDP
 # is recomputed only after that new report was written on the Monday or Tuesday pass.
 #
