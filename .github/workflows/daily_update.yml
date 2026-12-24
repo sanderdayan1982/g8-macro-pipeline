@@ -215,6 +215,12 @@ jobs:
         timeout-minutes: 3
         run: python scripts/tools/g8step.py --name probe_boc_valet --cap 90 -- python scripts/probe_boc_valet_evidence.py
 
+      # Constancia de lo que tiene publicado el Banco de España (el escritor es el VPS). No escribe el CSV.
+      - name: BdE evidence (ES_10Y_DAILY, sin publicar)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python scripts/tools/g8step.py --name probe_bde_es10y --cap 90 -- python scripts/probe_bde_es10y_evidence.py
+
       # ── 5b-bis. NZD real ACM (K=3 on RBNZ B2 1985+ spliced by the Mac fetch v1.4).
       #    Refuses (exit 1, tolerated) while the history splice hasn't landed; the next
       #    step then writes the AUD-anchored proxy (nzd_tp_synth.py v1.1 = fallback only) ──

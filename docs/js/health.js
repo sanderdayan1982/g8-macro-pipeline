@@ -25,6 +25,9 @@
     function isWaiting(x) {
         if ((x.flags || []).indexOf('LAST_FETCH_FAILED') >= 0) return false;
         if (x.status === 'SOURCE_GAP') return true;
+        /* v2.9.3: a derived series already on the last date its inputs allow has nothing to repair itself. The input that
+           is late is listed on its own line, so nothing is hidden. */
+        if (x.publication_frequency === 'derived' && x.state === 'OVERDUE' && !!x.have_max && x.have_max === x.expected_obs) return true;
         return x.state === 'OVERDUE' && x.cause === 'CONSULTADA_SIN_NOVEDAD' && !!x.have_max && !!x.expected_obs &&
             weekdays(x.have_max, x.expected_obs) === 1;
     }

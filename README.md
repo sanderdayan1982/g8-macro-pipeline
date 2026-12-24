@@ -3,7 +3,7 @@
 Dashboard de **composición macro** del Sistema Institucional G8 de Sander: atribución del tramo largo, fontanería monetaria doméstica, metales, opciones y exposición al factor USD.
 
 - **Dashboard:** [g8-institutional.netlify.app](https://g8-institutional.netlify.app/)
-- **Interfaz actual:** `docs/index.html`, **v2.9.2**.
+- **Interfaz actual:** `docs/index.html`, **v2.9.3**.
 - **Documentación revisada:** 24-dic-2026. La numeración de esta página sigue los títulos visibles del dashboard, no los identificadores históricos de las actas.
 - **Universo:** USD, EUR, GBP, JPY, AUD, NZD, CAD y CHF; oro y plata en sus bloques propios.
 
