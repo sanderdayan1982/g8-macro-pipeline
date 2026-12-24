@@ -87,6 +87,10 @@ Completa el mandato t683u/t687u (`docs/MANTENIMIENTO_ENZO_t683u.md`), que sigue 
 | Antes del 1 de diciembre | Calendarios del año siguiente en `sources/calendars.csv` | Festivos desde la web oficial de cada uno. Añade también 24 y 31-dic a `BBK_PAR_CLOSED` (un test lo recuerda) |
 | 4-ene-2027 | GBP 0.5Y del BoE | Si vuelve a publicarse, entra solo. Comprueba que `GBP_BILL_6M` avanza |
 
+### Error de las estimaciones GBP y AUD (desde v2.9.0)
+
+`data/est/EST_LOG.csv` solo crece: **no lo edites, no lo ordenes y no lo borres**. El marcador está en `EST_TAILS.json`, campo `score`. Lunes y viernes, copia en el informe `n`, `mae_bp` y `carry_mae_bp` de `TP10` y `NOM10`. Con `n` de 10 o más, avisa a Sander si `mae_bp` es mayor que `carry_mae_bp`: estimar sería peor que repetir el último dato. No cambies el modelo.
+
 ## 8. Antes de decir «la fuente no ha publicado»
 
 Compara la fuente con nuestro fichero **ese mismo momento**. Un `200 OK` no prueba que el dato sea el último: puede ser una copia vieja (caso BCE, 24-dic). Pide de nuevo con una ventana corta de fechas y mira la última fila.

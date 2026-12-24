@@ -8,6 +8,9 @@ Nada más cambia: el resto del JSON se reescribe con el mismo formato que
 usd_factor.py (json.dumps indent=1, ensure_ascii=False). Idempotente.
 usd_factor.py no se toca (hash congelado).
 
+v2.9.0 (24-dic-2026): de paso añade dispersion.candidate (usd_factor_candidate.py), la zona a la que podría cambiar
+la banda y cuántas sesiones lleva. Solo se muestra en §07; no cambia la banda ni ningún cálculo.
+
     python3 scripts/tools/strip_usd_factor_public.py [--path data/USD_FACTOR.json]
 
 No imprime valores: solo si cambió o no.
@@ -16,6 +19,9 @@ import argparse
 import json
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from usd_factor_candidate import add_candidate  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DEFAULT = os.path.join(ROOT, "data", "USD_FACTOR.json")
@@ -44,7 +50,12 @@ def main(argv=None):
     with open(args.path, encoding="utf-8") as fh:
         data = json.load(fh)
     data, changed = strip(data)
-    if changed:
+    try:
+        added = add_candidate(data, os.path.join(os.path.dirname(os.path.abspath(args.path)), "usd_factor", "canonical.csv"))
+    except Exception as e:          # adorno de pantalla: nunca puede impedir que se retire el bloque con licencia
+        print("strip_usd_factor_public: candidata no disponible (%s)" % type(e).__name__)
+        added = False
+    if changed or added:
         with open(args.path, "w", encoding="utf-8") as fh:
             fh.write(json.dumps(data, indent=1, ensure_ascii=False))
     print("strip_usd_factor_public: %s" % ("futures twin retirado" if changed else "sin cambios"))

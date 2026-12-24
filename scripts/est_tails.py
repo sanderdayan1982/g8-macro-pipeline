@@ -13,7 +13,8 @@ estima lo que falta; (3) un día sin ningún driver del mismo día no se estima;
 (5) la señal de §01-b no lee estos ficheros: solo los pinta la página, en ámbar y con su error.
 
 Salidas: data/est/EST_TAIL_GBP.csv, EST_TAIL_AUD.csv (historial que solo crece: lo ya superado por el dato oficial queda como
-registro para medir el error real) y data/est/EST_TAILS.json (estado, bases, error y ventana de 22 sesiones para §01-b).
+registro para medir el error real), data/est/EST_TAILS.json (estado, bases, error, ventana de 22 sesiones para §01-b y
+marcador) y data/est/EST_LOG.csv (est_track.py: cada estimación tal como se publicó, para compararla con el dato oficial).
 rc 0 = al día; 1 = falta algún insumo (se publica lo válido).
 """
 import bisect
@@ -27,6 +28,7 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import est_track as TRACK  # noqa: E402
 from aud_nowcast import parse_date, read_series  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -335,6 +337,30 @@ def windows(calendar, rows, acm, off):
     return out
 
 
+def archive(root, run_utc, cfg, g, a, acm, legs):
+    """Guarda lo estimado hoy y mide lo ya publicado (est_track.py). AUD 2Y/10Y/BE vienen del nowcast P-8."""
+    G, A = legs["GBP"], legs["AUD"]
+    ry = {c: {k: dict(read_series(os.path.join(root, "data", "RY_G8_%s.csv" % c), k)) for k in ("BE10", "REAL10")} for c in ("GBP", "AUD")}
+    off = {"GBP": {"NOM2Y": G["Y2"].map, "NOM10": G["Y10"].map, "BE10": G["BE"].map, "REAL10": ry["GBP"]["REAL10"]},
+           "AUD": {"NOM2Y": A["Y2"].map, "NOM10": A["Y10"].map, "BE10": ry["AUD"]["BE10"]}}
+    nan, tp = float("nan"), (("RNY10", "ERR_RNY10"), ("TP10", "ERR_TP10"))
+    est = {"GBP": {}, "AUD": {}}
+    for c, rows, cols in (("GBP", g, tp + (("NOM2Y", "ERR2Y"), ("NOM10", "ERR10"), ("BE10", "ERRBE"), ("REAL10", "ERRREAL"))), ("AUD", a, tp)):
+        need = [legs[c][n].map for n in (("Y05", "Y1", "Y2", "Y5", "Y10") if c == "GBP" else ("B3", "B6", "Y2", "Y10"))]
+        # una fila ACM con la curva arrastrada no es un dato oficial nuevo: no sirve para medir
+        off[c].update({k: {d: v for d, v in acm[c][k].map.items() if all(d in m for m in need)} for k, _ in tp})
+        for d, r in rows.items():
+            est[c][d] = dict({k: (r[k], r.get(e, nan)) for k, e in cols if k in r}, H_BD=r["H_BD"])
+    now = os.path.join(root, "data", "AUD_NOWCAST.csv")
+    cols = {k: dict(read_series(now, k)) for k in ("NOM2Y", "NOM10", "BE10", "H_BD", "ERR2Y_BP", "ERR10_BP", "ERRBE_BP")}
+    by = {c: TRACK.candidates(est[c], off[c], {k: (m[max(m)], max(m)) for k, m in off[c].items() if m}, cfg["model"]) for c in est}
+    p8 = {d: {"H_BD": int(cols["H_BD"].get(d, 0)), "NOM2Y": (cols["NOM2Y"][d], cols["ERR2Y_BP"].get(d, nan)), "NOM10": (v, cols["ERR10_BP"].get(d, nan)),
+              "BE10": (cols["BE10"].get(d, nan), cols["ERRBE_BP"].get(d, nan))}
+          for d, v in cols["NOM10"].items() if d in cols["NOM2Y"] and off["AUD"]["NOM10"] and d > max(off["AUD"]["NOM10"])}
+    by["AUD"] += TRACK.candidates(p8, off["AUD"], {k: (m[max(m)], max(m)) for k, m in off["AUD"].items() if m}, "EST_AUD")
+    return TRACK.score(TRACK.append(root, run_utc, by), off)
+
+
 def run(root=ROOT, write=True):
     with open(os.path.join(root, CONFIG), encoding="utf-8") as fh:
         cfg = json.load(fh)
@@ -362,6 +388,10 @@ def run(root=ROOT, write=True):
         if write:
             write_csv(root, c, rows, cfg["model"])
     if write:
+        try:
+            meta["score"] = archive(root, meta["generated_utc"], cfg, g, a, acm, legs)
+        except Exception as e:                       # medir nunca puede dejar la página sin estimación
+            print("AVISO est_track: %s: %s" % (type(e).__name__, e))
         tmp = os.path.join(root, OUT_JSON + ".tmp")
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(meta, fh, ensure_ascii=False, indent=1)
