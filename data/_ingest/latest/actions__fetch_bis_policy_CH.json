@@ -11,21 +11,22 @@
   "CH_POLICY.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261223T213822Z_actions_fetch-bis-policy-ch_25b8:2eac772cb1fe",
-   "dropped_by_source": 0,
+   "download_id": "20261224T015329Z_actions_fetch-bis-policy-ch_33b2:8cec7b287f42",
+   "dropped_by_source": 1,
    "file": "CH_POLICY.csv",
    "held": [],
    "new": 0,
    "repo_max": "20261221",
    "revised": [],
    "src_max": "20261221",
-   "status": "NOOP"
+   "status": "PUBLISH",
+   "written": true
   }
  },
- "finished_utc": "2026-12-23T21:40:48Z",
- "gh_run_id": "51442575589",
+ "finished_utc": "2026-12-24T01:55:59Z",
+ "gh_run_id": "51485062575",
  "job": "fetch_bis_policy_CH",
- "last_ok_utc": "2026-12-23T21:40:48Z",
+ "last_ok_utc": "2026-12-24T01:55:59Z",
  "not_before": {},
  "rc": 0,
  "requests": [
@@ -35,28 +36,28 @@
      "cls": "FAIL_TRANSIENT",
      "detail": "HTTP 503",
      "n": 1,
-     "secs": 0.37,
+     "secs": 0.51,
      "status": 503
     },
     {
      "cls": "FAIL_TRANSIENT",
      "detail": "HTTP 503",
      "n": 2,
-     "secs": 0.3,
+     "secs": 0.48,
      "status": 503
     },
     {
      "cls": "FAIL_TRANSIENT",
      "detail": "HTTP 503",
      "n": 3,
-     "secs": 0.32,
+     "secs": 0.48,
      "status": 503
     },
     {
      "cls": "FAIL_TRANSIENT",
      "detail": "HTTP 503",
      "n": 4,
-     "secs": 1.11,
+     "secs": 0.48,
      "status": 503
     }
    ],
@@ -67,7 +68,7 @@
    "not_before_epoch": null,
    "redirects": [],
    "status": 503,
-   "url": "https://stats.bis.org/api/v1/data/WS_CBPOL/D.CH/all?format=csv&startPeriod=2021-12-24"
+   "url": "https://stats.bis.org/api/v1/data/WS_CBPOL/D.CH/all?format=csv&startPeriod=2021-12-25"
   },
   {
    "attempts": [
@@ -75,12 +76,12 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 1.3,
+     "secs": 2.25,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Wed, 23 Dec 2026 21:40:44 GMT",
+   "date_header": "Thu, 24 Dec 2026 01:55:52 GMT",
    "detail": "",
    "last_modified": "Tue, 22 Dec 2026 16:12:34 GMT",
    "not_before_epoch": null,
@@ -89,7 +90,7 @@
    "url": "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"
   }
  ],
- "run_id": "20261223T213822Z_actions_fetch-bis-policy-ch_25b8",
- "started_utc": "2026-12-23T21:38:22Z",
+ "run_id": "20261224T015329Z_actions_fetch-bis-policy-ch_33b2",
+ "started_utc": "2026-12-24T01:53:29Z",
  "step": "bis_ch"
 }
