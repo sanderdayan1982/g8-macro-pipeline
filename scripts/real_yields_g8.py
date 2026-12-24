@@ -282,11 +282,76 @@ RBA_F2_DAILY = ["https://www.rba.gov.au/statistics/tables/xls/f02d.xlsx",
                 "https://www.rba.gov.au/statistics/tables/xls/f02d.xls"]
 
 
+# p24dic0500: FRED DGS10/DFII10 puede ir un día por detrás de la curva oficial
+# home.treasury.gov (p. ej. 24-dic: FRED hasta 22-dic, Tesoro ya con 23-dic).
+# Mismo criterio que PR #201 para US_BILL_*: se conserva el histórico FRED y solo se
+# añaden observaciones del Tesoro estrictamente posteriores, y únicamente si ese día
+# tiene a la vez nominal 10Y y real 10Y oficiales (nunca se rellena ni se interpola).
+TREASURY_CSV = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+                "daily-treasury-rates.csv/{year}/all?type={kind}&field_tdr_date_value={year}&page&_format=csv")
+
+
+def _treasury_curve(kind, column, year):
+    import csv as _csv
+    from datetime import datetime as _dt
+    url = TREASURY_CSV.format(year=year, kind=kind)
+    raw = _http_get(url)
+    lines = raw.splitlines()
+    if not lines or "Date" not in lines[0]:
+        raise ValueError("Treasury CSV vacío o sin cabecera Date")
+    reader = _csv.DictReader(lines)
+    if column not in (reader.fieldnames or []):
+        raise ValueError("Treasury CSV sin columna %s" % column)
+    out = {}
+    for row in reader:
+        d = (row.get("Date") or "").strip()
+        v = (row.get(column) or "").strip()
+        if not d or not v or v.upper() in {"N/A", "NA", "."}:
+            continue
+        try:
+            ts = pd.Timestamp(_dt.strptime(d, "%m/%d/%Y"))
+            val = float(v)
+        except ValueError:
+            continue
+        if np.isfinite(val) and -4.0 <= val <= 20.0:
+            out[ts] = val
+    return pd.Series(out, dtype=float).sort_index()
+
+
+def supplement_usd_with_treasury(nom, real, today=None):
+    """Añade a nom/real solo fechas del Tesoro posteriores al último día común FRED."""
+    today = pd.Timestamp(today) if today is not None else pd.Timestamp.today().normalize()
+    common = nom.index.intersection(real.index)
+    if len(common) == 0:
+        return nom, real
+    fred_max = common.max()
+    years = sorted({fred_max.year, today.year})
+    t_nom, t_real = {}, {}
+    for y in years:
+        t_nom.update(_treasury_curve("daily_treasury_yield_curve", "10 Yr", y).to_dict())
+        t_real.update(_treasury_curve("daily_treasury_real_yield_curve", "10 YR", y).to_dict())
+    add = sorted(d for d in (set(t_nom) & set(t_real)) if fred_max < d <= today)
+    if not add:
+        print(f"    [USD] FRED hasta {fred_max.date()}; Tesoro sin observación posterior")
+        return nom, real
+    nom = pd.concat([nom, pd.Series({d: t_nom[d] for d in add})]).sort_index()
+    real = pd.concat([real, pd.Series({d: t_real[d] for d in add})]).sort_index()
+    nom = nom[~nom.index.duplicated(keep="first")]
+    real = real[~real.index.duplicated(keep="first")]
+    print(f"    [USD] FRED hasta {fred_max.date()}; suplemento oficial Tesoro 10Y: "
+          + ", ".join(f"{d.date()} nom={t_nom[d]:.2f} real={t_real[d]:.2f}" for d in add))
+    return nom, real
+
+
 def build_usd():
     nom = fetch_fred("DGS10")
     real = fetch_fred("DFII10")
     xchk = fetch_fred("T10YIE")
-    return nom, real, xchk, "CLEAN", "TIPS constant-maturity (FRED)"
+    try:
+        nom, real = supplement_usd_with_treasury(nom, real)
+    except Exception as e:                                         # noqa: BLE001
+        print(f"    [USD] suplemento Tesoro no disponible ({type(e).__name__}: {e}); se mantiene FRED")
+    return nom, real, xchk, "CLEAN", "TIPS constant-maturity (FRED; suplemento Tesoro si FRED va por detrás)"
 
 
 def build_gbp():
