@@ -74,12 +74,13 @@ jobs:
           JSDA_BASE: ${{ vars.JSDA_BASE }}
           G8_STEP_LOG: ${{ runner.temp }}/intraday_steps.jsonl
         run: python scripts/tools/refresh_feeds.py "${{ steps.feeds.outputs.group }}" --cap 360
-      # Orden de Sander (25-dic-2026): un cambio de tipo entra el mismo día, sin esperar al Daily ni a una aprobación.
+      # Orden de Sander (25-dic-2026): un cambio de tipo entra el mismo día, sin esperar al Daily ni a una
+      # aprobación. --intraday: solo mira los bancos con reunión hoy o en los tres días anteriores; el resto, una vez al día en el Daily.
       - name: Tipos oficiales leidos en la web de cada banco central
         if: always()
         continue-on-error: true
         timeout-minutes: 3
-        run: python scripts/policy_daily_check.py
+        run: python scripts/policy_daily_check.py --intraday
       # Lote 2: rehace la cola ESTIMADA GBP/AUD con lo recién descargado (solo lee el repo; escribe EST_TAIL*). Un fallo aquí no
       # bloquea la publicación: la página sigue con el dato oficial y la última estimación válida.
       - name: Refresh daily estimate tails GBP/AUD (acta LOTE2)

@@ -88,9 +88,9 @@ class Base(unittest.TestCase):
                 return status, {"content-type": "text/html; charset=utf-8"}, text.encode()
         raise AssertionError("consulta no prevista: " + url)
 
-    def run_check(self):
+    def run_check(self, **kw):
         with redirect_stdout(io.StringIO()):
-            rc = P.run(self.tmp)
+            rc = P.run(self.tmp, **kw)
         return rc, json.loads((self.tmp / P.STATE_REL).read_text())["checks"]
 
     def health(self, name, now=None):
@@ -238,6 +238,41 @@ class RateChange(Base):
         self.assertEqual((rows[-1], rows[-2]), (("20261224", 1.75), ("20261223", 1.5)))
 
 
+class Calendar(Base):
+    """«NO TODOS LOS DIAS CAMBIAN TIPO»: en intradía solo se mira lo que el calendario justifica."""
+
+    def test_quiet_day_makes_no_intraday_query(self):
+        self.run_check()
+        before = {f: f.read_bytes() for f in (self.tmp / "data/_ingest").rglob("*") if f.is_file()}
+        self.asked.clear()
+        self.clock(NOW + timedelta(hours=6))
+        self.assertEqual(self.run_check(intraday=True)[0], 0)
+        self.assertEqual(self.asked, [])
+        self.assertEqual(before, {f: f.read_bytes() for f in (self.tmp / "data/_ingest").rglob("*") if f.is_file()})
+
+    def test_meeting_day_asks_only_that_bank_and_takes_the_change(self):
+        first = self.run_check()[1]
+        (self.tmp / "data/manual/cb_meetings.csv").write_text(MEETINGS + "GB,2026-12-28,x,,\n")
+        self.asked.clear()
+        self.clock(datetime(2026, 12, 28, 13, 20, tzinfo=timezone.utc))
+        self.pages["bankofengland"] = (200, BOE.replace("4%", "3.75%"))
+        checks = self.run_check(intraday=True)[1]
+        self.assertEqual(self.asked, [P.URLS["GB_POLICY.csv"]])
+        self.assertEqual((checks["GB_POLICY.csv"]["result"], self.last("GB_POLICY.csv")), ("CHANGED", ("20261228", 3.75)))
+        self.assertEqual(checks["JP_POLICY.csv"], first["JP_POLICY.csv"])
+        self.asked.clear()
+        self.clock(datetime(2026, 12, 28, 15, 50, tzinfo=timezone.utc))
+        self.run_check(intraday=True)
+        self.assertEqual(self.asked, [], "ya ha entrado: no se vuelve a preguntar")
+
+    def test_window_and_open_issues(self):
+        ok = {"result": "MATCH", "checked_at": "2026-12-24T21:40:00Z"}
+        d = date(2027, 1, 22)
+        self.assertEqual([P.due(ok, [d], d + timedelta(days=n)) for n in (-1, 0, 3, 4)], [False, True, True, False])
+        for r in ("UNREADABLE", "CONFIRMING", "ANNOUNCED", "WAIT_DECISION"):
+            self.assertTrue(P.due(dict(ok, result=r), [], d))
+
+
 class NoRenewal(Base):
     def assert_warns(self, name):
         rec = json.loads((self.tmp / "data/_ingest/latest/actions__policy_daily_check.json").read_text())
@@ -297,12 +332,12 @@ class Parsers(unittest.TestCase):
 
 
 class Wiring(unittest.TestCase):
-    def test_it_runs_before_the_policy_series_daily_and_five_times_intraday(self):
+    def test_it_runs_before_the_policy_series_daily_and_by_calendar_intraday(self):
         t = (ROOT / ".github/workflows/daily_update.yml").read_text(encoding="utf-8")
         i = t.index("python scripts/policy_daily_check.py")
         self.assertLess(i, t.index("scripts/fetch_bis_ocr.py"))
         intraday = (ROOT / ".github/workflows/intraday_fetch.yml").read_text(encoding="utf-8")
-        self.assertLess(intraday.index("python scripts/policy_daily_check.py"), intraday.index("python scripts/dashboard_alerts.py"))
+        self.assertLess(intraday.index("python scripts/policy_daily_check.py --intraday"), intraday.index("python scripts/dashboard_alerts.py"))
         self.assertLess(i, t.index("g8step.py --ledger daily"))
         self.assertLess(i, t.index("- name: Ingest watch"))
         with (ROOT / "sources/ingest_inventory.csv").open(encoding="utf-8") as fh:

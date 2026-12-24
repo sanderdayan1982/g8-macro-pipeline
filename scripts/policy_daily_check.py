@@ -26,6 +26,9 @@ Protección contra una lectura equivocada (automática, nunca una aprobación hu
 pasos de 0,05 y con una reunión en los últimos 10 días) entra a la primera. Uno raro necesita que una SEGUNDA consulta,
 al menos 30 minutos después, lea lo mismo; entonces entra solo.
 
+Cuándo mira: una vez al día (pasada diaria), por si hay un movimiento de urgencia. Con --intraday (pasadas de
+intradía) solo consulta los bancos que se han reunido hoy o en los tres días anteriores, o que tienen algo sin cerrar.
+
 Vigencia: máximo 7 días y nunca más allá de la próxima reunión. En día de decisión, un tipo que no cambia no se renueva
 antes de las 21:00 UTC; uno que cambia entra en cuanto la web lo publica.
 """
@@ -40,6 +43,7 @@ import math
 import os
 import re
 import sys
+import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -60,6 +64,7 @@ MAX_DAYS = 7
 DECISION_HOUR_UTC = 21
 NORMAL_STEP, NORMAL_MOVE, NORMAL_DAYS = 0.05, 0.50, 10
 CONFIRM_AFTER = timedelta(minutes=30)
+MEETING_WINDOW_DAYS = 3             # día de la reunión y los tres siguientes: también en intradía
 WAIT_DAYS = 5                       # margen para que la fuente oficial refleje la reunión
 AUTO_HEADER = ["country", "effective_date", "rate", "announced_date", "source", "verified"]
 URLS = {
@@ -224,12 +229,28 @@ def apply_to_series(ctx, root, name, country, rate, effective, today):
     return ctx.publish(name, render(fixed))
 
 
+def due(old, days, today):
+    """¿Hace falta mirar este banco en una pasada de intradía? Solo si hay reunión reciente o algo sin cerrar."""
+    if not old or old.get("result") not in ("MATCH", "CHANGED"):
+        return True
+    recent = [d for d in days if 0 <= (today - d).days <= MEETING_WINDOW_DAYS]
+    return bool(recent) and not (old["result"] == "CHANGED" and old["checked_at"][:10] >= str(max(recent)))
+
+
 def iso(t):
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def run(root=None):
+def run(root=None, intraday=False):
     root = Path(root or ING.ROOT)
+    skip = set()
+    if intraday:
+        today = datetime.fromtimestamp((ING.TEST_CLOCK or time.time)(), tz=timezone.utc).date()
+        state = HE.read_json(root / STATE_REL).get("checks") or {}
+        skip = {n for n in URLS if not due(state.get(n), HE._calendar_dates(root, HE.POLICY_CB[n]) or [], today)}
+        if len(skip) == len(URLS):
+            print("[%s] sin reuniones recientes ni nada pendiente: basta la consulta diaria" % JOB)
+            return 0
     ctx = ING.Ingest(JOB, root=str(root), budget_s=100)
     now = datetime.fromtimestamp(ctx.now(), tz=timezone.utc).replace(microsecond=0)
     today = now.date()
@@ -237,6 +258,9 @@ def run(root=None):
     prev = HE.read_json(root / STATE_REL).get("checks") or {}
     checks, lines, rc = {}, [], 0
     for name in sorted(policies):
+        if name in skip:
+            checks[name] = prev[name]
+            continue
         note, url, cc = policies[name], URLS.get(name), HE.POLICY_CB[name]
         old = prev.get(name) or {}
         entry = {k: old.get(k) for k in ("rate", "effective_on_or_before", "verified_at", "expires_at", "source")}
@@ -338,4 +362,4 @@ def run(root=None):
 
 
 if __name__ == "__main__":
-    sys.exit(run())
+    sys.exit(run(intraday="--intraday" in sys.argv[1:]))

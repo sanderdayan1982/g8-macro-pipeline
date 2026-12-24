@@ -151,7 +151,7 @@ Si el aviso sigue en rojo (`DQM … STALE/DEAD`), `health.json` **no** ha podido
 
 Orden de Sander: «todos los cambios que hagan ellos deberían entrar en los dashboards automáticamente». **Nadie aprueba un dato oficial.**
 
-`scripts/policy_daily_check.py` corre en la pasada diaria y en las cinco de intradía (lun–vie). Mira la web oficial del BoE, BoJ, SNB y RBA. Del RBNZ lee su libro B2, que ya descarga el VPS: su página bloquea programas (403). **Ese bloqueo se respeta: no lo rodees.** Dólar, euro y Canadá ya entraban solos por FRED, BCE y Banco de Canadá.
+`scripts/policy_daily_check.py` corre una vez al día (lun–vie). Las pasadas de intradía solo miran un banco si se ha reunido hoy o en los tres días anteriores, o si quedó algo pendiente. Mira la web oficial del BoE, BoJ, SNB y RBA. Del RBNZ lee su libro B2, que ya descarga el VPS: su página bloquea programas (403). **Ese bloqueo se respeta: no lo rodees.** Dólar, euro y Canadá ya entraban solos por FRED, BCE y Banco de Canadá.
 
 | Resultado en `data/_ingest/policy_check.json` | Qué significa | Qué haces |
 |---|---|---|
