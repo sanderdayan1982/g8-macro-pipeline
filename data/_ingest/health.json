@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-24T19:34:05.860593Z",
+ "generated_utc": "2026-12-24T21:00:55.796341Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -21,6 +21,24 @@
  "source_priority": "daily > weekly > monthly as last resort; quarterly and slower prohibited",
  "needs_repair": true,
  "issues": [
+  {
+   "file": "GB_POLICY.csv",
+   "state": "EVIDENCE_EXPIRED",
+   "have_max": "2026-12-23",
+   "expected_obs": null,
+   "calendar": "",
+   "basis": "PROVISIONAL",
+   "reason": "Verificación oficial caducada (2026-12-24T20:30:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
+   "cause": null,
+   "flags": [],
+   "status": "LATE",
+   "age_business_days": 1,
+   "publication_frequency": "event",
+   "slow_fallback": false,
+   "evidence_source": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026",
+   "evidence_expires_utc": "2026-12-24T20:30:00+00:00",
+   "next_decision": "2027-02-04"
+  },
   {
    "file": "GBP_BILL_6M.csv",
    "state": "SOURCE_RANGE_GAP",
@@ -44,21 +62,36 @@
   },
   {
    "file": "CAD_NOM_2Y.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-22",
+   "state": "CURRENT",
+   "have_max": "2026-12-23",
    "expected_obs": "2026-12-23",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "cause": null,
    "flags": [
-    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
-    "RULE_PROVISIONAL",
     "LAST_FETCH_FAILED"
    ],
    "status": "ERROR",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "RY_G8_AUD.csv",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-16",
+   "expected_obs": "2026-12-16",
+   "calendar": "AU",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": null,
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
+   "age_business_days": 6,
+   "publication_frequency": "weekly:FRI",
    "slow_fallback": false
   },
   {
@@ -76,6 +109,40 @@
    "status": "ERROR",
    "age_business_days": 6,
    "publication_frequency": "weekly:FRI",
+   "slow_fallback": false
+  },
+  {
+   "file": "RY_G8_USD.csv",
+   "state": "CURRENT",
+   "have_max": "2026-12-23",
+   "expected_obs": "2026-12-22",
+   "calendar": "US",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": null,
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
+   "age_business_days": 1,
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "RY_G8_CAD.csv",
+   "state": "PENDING_TIME_UNKNOWN",
+   "have_max": "2026-12-22",
+   "expected_obs": "2026-12-22",
+   "calendar": "CA",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": null,
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
+   "age_business_days": 2,
+   "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
@@ -226,6 +293,24 @@
    "publication_frequency": "derived",
    "slow_fallback": false,
    "frequency_note": "Salida diaria estimada; curva oficial mensual + nominal 10Y diario (NOWCAST)"
+  },
+  {
+   "file": "RY_G8_NZD.csv",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-22",
+   "expected_obs": "2026-12-22",
+   "calendar": "NZ",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": null,
+   "flags": [
+    "INPUT_VERSION_UNKNOWN",
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
+   "age_business_days": 2,
+   "publication_frequency": "derived",
+   "slow_fallback": false
   },
   {
    "file": "AUD_NOWCAST.csv",
@@ -443,15 +528,15 @@
   },
   {
    "file": "GB_POLICY.csv",
-   "state": "VERIFIED_POLICY",
+   "state": "EVIDENCE_EXPIRED",
    "have_max": "2026-12-23",
    "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
-   "reason": "Tipo vigente contrastado con decisión oficial; verificación limitada a siete días y a la próxima reunión. No es una nueva observación diaria.",
+   "reason": "Verificación oficial caducada (2026-12-24T20:30:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "LATE",
    "age_business_days": 1,
    "publication_frequency": "event",
    "slow_fallback": false,
@@ -516,7 +601,7 @@
   {
    "file": "NZD_OCR.csv",
    "state": "VERIFIED_POLICY",
-   "have_max": "2026-12-22",
+   "have_max": "2026-12-23",
    "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
@@ -524,7 +609,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.rbnz.govt.nz/en/news-and-events/news/2026/12/ocr-increased-by-25-basis-points-to-3-percent",
@@ -877,20 +962,18 @@
   },
   {
    "file": "CAD_NOM_2Y.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-22",
+   "state": "CURRENT",
+   "have_max": "2026-12-23",
    "expected_obs": "2026-12-23",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "cause": null,
    "flags": [
-    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
-    "RULE_PROVISIONAL",
     "LAST_FETCH_FAILED"
    ],
    "status": "ERROR",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -945,8 +1028,10 @@
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
-   "flags": [],
-   "status": "CURRENT",
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
    "age_business_days": 6,
    "publication_frequency": "weekly:FRI",
    "slow_fallback": false
@@ -977,8 +1062,10 @@
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
-   "flags": [],
-   "status": "CURRENT",
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
    "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -1007,8 +1094,10 @@
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
-   "flags": [],
-   "status": "PENDING",
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
    "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -1045,16 +1134,16 @@
   },
   {
    "file": "ACM_TP_10Y.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-22",
+   "state": "CURRENT",
+   "have_max": "2026-12-23",
    "expected_obs": "2026-12-22",
    "calendar": "US",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
-   "age_business_days": 2,
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1230,7 +1319,7 @@
    "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false,
-   "verified_download_utc": "2026-12-24T18:30:16Z",
+   "verified_download_utc": "2026-12-24T20:00:14Z",
    "expected_resolution_utc": "2026-12-29T18:30:00Z"
   },
   {
@@ -1605,9 +1694,10 @@
    "reason": null,
    "cause": null,
    "flags": [
-    "INPUT_VERSION_UNKNOWN"
+    "INPUT_VERSION_UNKNOWN",
+    "LAST_FETCH_FAILED"
    ],
-   "status": "CURRENT",
+   "status": "ERROR",
    "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
@@ -2661,7 +2751,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-24T19:34:05Z",
+   "have_max": "2026-12-24T21:00:55Z",
    "flags": []
   },
   {
