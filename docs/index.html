@@ -366,6 +366,7 @@
                 var GREEN = '#2fbf71', RED = '#e0485a', GOLD = '#fdb813', AMBER = '#ff8c42', WHITE = '#eef1f6', MUTE = '#aeb6c6';
                 var chfNowcast = null;
                 var a3Shadow = null;
+                var estTails = null;
                 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
                 function nz(x) { return x != null && isFinite(x); }
                 function bp(x) { if (!nz(x)) return '·'; var r = Math.round(x); return r === 0 ? '0' : (r > 0 ? '+' : '') + r; }   /* E2: sign after rounding */
@@ -425,6 +426,24 @@
                     var rho = nz(a.rho_tp_fx_22) ? (a.rho_tp_fx_22 >= 0 ? '+' : '') + a.rho_tp_fx_22.toFixed(2) : '·';
                     return 'A3 · local: ' + loc + ' pb (β ' + beta + ') · ρ22: ' + rho + (a.status !== 'OK' ? ' · ' + esc(a.status) : '');
                 }
+                /* Lot 2: 22-session change with the estimated end (EST_TAILS.json, est_tails.py) under the official row.
+                   It fills only what the official data cannot give for this session. Never read by the CTF signal. */
+                function estRow(c, asOf) {
+                    var m = estTails && (estTails.currencies || {})[c], w = m && m.window22;
+                    if (!w) return '';
+                    var k = Object.keys(w).filter(function (x) { return x <= asOf; }).sort().pop();
+                    if (!k) return '';
+                    var e = w[k];
+                    function est(f) {
+                        return '<td class="attr-val" style="color:' + AMBER + '">' + (nz(e[f]) ? bp(e[f]) + (nz(e[f + '_err']) ? ' <span style="font-size:10px">±' + Math.round(e[f + '_err']) + '</span>' : '') : '') + '</td>';
+                    }
+                    var resid = nz(e.d_nom) && nz(e.d_fit) ? bp(e.d_nom - e.d_fit) : '';
+                    var tip = 'ESTIMATE ' + estTails.model + ' to ' + e.date + ' · last official ACM ' + m.base_acm + (m.base_curve ? ', last official curve ' + m.base_curve : '') +
+                        ' · source ' + m.source + ' · ± = expected error, 1 sigma, bp. Reading only: the CTF signal uses official data.';
+                    return '<tr class="est-row" title="' + esc(tip) + '"><td style="color:' + AMBER + ';font-size:10px"><b>' + c + ' EST</b></td>' + est('d_rny') + est('d_tp') + est('d_fit') +
+                        '<td class="attr-val" style="color:' + AMBER + '">' + resid + '</td>' + est('d_2y') + est('d_be') +
+                        '<td colspan="6" style="color:' + AMBER + ';font-size:10px">estimate to ' + esc(e.date) + ' · official ACM ' + esc(m.base_acm) + ' · no signal</td></tr>';
+                }
                 function a3Row(c) {
                     var a = (a3Shadow.currencies || {})[c] || {};
                     var tip = 'S01B_shadow_a3.json · SHADOW · t ' + a3Shadow.t + ' · t0 ' + a3Shadow.t0 +
@@ -473,7 +492,7 @@
                             '<td style="color:' + ((v.flags || []).indexOf('ACM_FFILL') >= 0 ? AMBER : MUTE) + '">' + esc(flags || 'OK') + '</td>' +
                             '<td style="color:' + MUTE + '">' + esc(v.acm_asof_t || '·') +
                             ((v.flags || []).indexOf('ACM_FFILL') >= 0 && v.acm_input_asof_t ? ' <span style="color:' + AMBER + '" title="ACM_FFILL: la curva larga (' + esc(v.acm_input_asof_t) + ') va detrás de la fila ACM (' + esc(v.acm_asof_t) + '); acm_g8.py arrastra hasta 8 sesiones. Solo lectura, no gatea.">· curva ' + esc(v.acm_input_asof_t) + '</span>' : '') + '</td></tr>' +
-                            (a3ok ? a3Row(c) : '');
+                            estRow(c, String(j.as_of)) + (a3ok ? a3Row(c) : '');
                     });
                     h += '</tbody></table></div>';
                     if (a3Shadow && !a3ok) h += '<div class="section-meta" style="margin-top:4px;color:' + MUTE + '">A3 SHADOW omitida · S01B_shadow_a3.json t ' + esc(a3Shadow.t) + ' ≠ as-of ' + esc(j.as_of) + '</div>';
@@ -490,12 +509,14 @@
                         var pair = await Promise.all([
                             window.G8NET.fetchChain([RAW + 'S01B.json'], { corsOk: true }),
                             window.G8NET.fetchChain([RAW + 'CHF_NOWCAST_shadow.json'], { corsOk: true }).catch(function () { return { ok: false }; }),
-                            window.G8NET.fetchChain([RAW + 'S01B_shadow_a3.json'], { corsOk: true }).catch(function () { return { ok: false }; })
+                            window.G8NET.fetchChain([RAW + 'S01B_shadow_a3.json'], { corsOk: true }).catch(function () { return { ok: false }; }),
+                            window.G8NET.fetchChain([RAW + 'est/EST_TAILS.json'], { corsOk: true }).catch(function () { return { ok: false }; })
                         ]);
                         var r = pair[0];
                         if (!r.ok) throw new Error(r.error || 'fetch failed');
                         if (pair[1] && pair[1].ok) { try { chfNowcast = JSON.parse(pair[1].text); } catch (e2) { chfNowcast = null; } }
                         if (pair[2] && pair[2].ok) { try { a3Shadow = JSON.parse(pair[2].text); } catch (e4) { a3Shadow = null; } }
+                        if (pair[3] && pair[3].ok) { try { estTails = JSON.parse(pair[3].text); } catch (e5) { estTails = null; } }
                         render(JSON.parse(r.text));
                     } catch (e) {
                         el.innerHTML = '<div class="attr-err">S01B.json unreachable — ' + esc(e.message) + ' · run scripts/s01b.py (workflow daily_update.yml) to publish data/S01B.json</div>';
@@ -1150,6 +1171,8 @@ var FEED_REGISTRY = {
     /* P-8: estimación diaria AUD 2Y/10Y (EST_AUD_V1) — se recalcula cada día; si se para, §01/§01-b vuelven al dato RBA */
     /* P-10: IPC suizo oficial (BFS, mensual): base del REAL ex post CHF; presupuesto 25 d.h. (publicación mensual + margen) */
     CHF_CPI_YOY: repo('CHF_CPI_YOY.csv', 'CHF IPC interanual (BFS · real ex post CHF, no breakeven · acta P-10)', 'monthly', 25, '01'),
+    EST_TAIL_GBP: repo('est/EST_TAIL_GBP.csv', 'GBP 2Y/10Y/BE/TP/RNY daily ESTIMATE (EST_G8_V1, est_tails.py)', 'daily', 3, '01'),
+    EST_TAIL_AUD: repo('est/EST_TAIL_AUD.csv', 'AUD TP/RNY daily ESTIMATE (EST_G8_V1, est_tails.py)', 'daily', 3, '01'),
     AUD_NOWCAST: repo('AUD_NOWCAST.csv', 'AUD Nominal 2Y/10Y ESTIMADO diario (EST_AUD_V1, aud_nowcast.py, acta P-8)', 'daily', 3, '01'),
     CAD_NOM_2Y: repo('CAD_NOM_2Y.csv', 'CAD Nominal 2Y (BoC Valet, via acm_g8)', 'daily', 5, '01'),
     /* v2.5.7: NZD TP proxy materialised by nzd_tp_synth.py (SYNTH, AUD-anchored). Budget 7bd:
@@ -1792,12 +1815,63 @@ function lagTag(ccy, iso, maxStale) {
     return '<span class="attr-z ' + cls + '" title="' + title + '">⧗ ' + iso.slice(5) + ' · ' + bd + 'd' +
         (st === 'LIVE' ? '' : ' ' + st) + '</span>';
 }
+/* ── Lot 2: daily estimate of the unpublished tail (est_tails.py · EST_G8_V1) ───────────────────────────────── */
+function parseEstTail(t) {
+    var L = t.trim().split('\n'), h = L[0].trim().split(','), out = [];
+    for (var i = 1; i < L.length; i++) {
+        var v = L[i].trim().split(','), o = {};
+        h.forEach(function (k, j) { o[k] = k === 'MODEL' ? v[j] : (v[j] === '' || v[j] === undefined ? NaN : Number(v[j])); });
+        if (/^\d{8}$/.test(String(o.DATE)) && isFinite(o.TP10) && isFinite(o.RNY10)) out.push(o);
+    }
+    return out;
+}
+/* Appends the estimate AFTER the last official row, on copies. Returns per currency: official stats and the labels. */
+function applyEstTails(raw) {
+    var out = {};
+    ['GBP', 'AUD'].forEach(function (c) {
+        var tail = (raw.estTail || {})[c], d = raw[c];
+        if (!tail || !tail.length || !d || !d.acm || !d.acm.length) return;
+        var acmLast = Number(d.acm[d.acm.length - 1].DATE);
+        var ext = tail.filter(function (o) { return o.DATE > acmLast; });
+        if (!ext.length) return;
+        var e = ext[ext.length - 1], src = c === 'GBP' ? 'BoE' : 'RBA';
+        var r = { acmLast: acmLast, acmN: d.acm.length, official: { tp: statsCol(d.acm, 'TP10'), rny: statsCol(d.acm, 'RNY10') } };
+        r.acm = { date: isoNorm(e.DATE), base: isoNorm(acmLast), src: src, model: e.MODEL, tp: e.ERRTP_BP, rny: e.ERRRNY_BP };
+        raw[c] = Object.assign({}, d, { acm: d.acm.concat(ext.map(function (o) {
+            return { DATE: o.DATE, Y10_FIT: o.Y10_FIT, RNY10: o.RNY10, TP10: o.TP10, QUALITY: 'EST' };
+        })) });
+        if (c === 'GBP' && d.ry && d.ry.rows && d.ry.rows.length) {
+            var ryLast = Number(d.ry.rows[d.ry.rows.length - 1].DATE);
+            var nx = tail.filter(function (o) { return o.DATE > ryLast && isFinite(o.NOM10Y); });
+            if (nx.length) {
+                var n = nx[nx.length - 1];
+                ['NOM10', 'REAL10', 'BE10'].forEach(function (k, i) { r.official[['nom', 'real', 'be'][i]] = statsCol(d.ry.rows, k); });
+                r.nom = { date: isoNorm(n.DATE), rba: isoNorm(ryLast), src: src, h: n.H_BD, model: n.MODEL,
+                          err: n.ERR10_BP, errBe: n.ERRBE_BP, errReal: n.ERRREAL_BP,
+                          title: 'Nominal, breakeven and real 10Y ESTIMATED: last BoE curve (' + isoNorm(ryLast) + ') + daily changes from the EUR AAA curve and US Treasuries. Expected error after ' +
+                                 n.H_BD + ' sessions (1 sigma): nominal ±' + n.ERR10_BP + ' bp, breakeven ±' + n.ERRBE_BP + ' bp. The official BoE value replaces it as soon as it is published.' };
+                raw[c].ry = Object.assign({}, d.ry, { rows: d.ry.rows.concat(nx.map(function (o) {
+                    return { DATE: o.DATE, NOM10: o.NOM10Y, REAL10: o.REAL10, BE10: o.BE10 };
+                })) });
+            }
+        }
+        out[c] = r;
+    });
+    return out;
+}
+/* Amber badge next to an estimated number: «EST ±5.5 bp». */
+function estTag(err, e, what) {
+    if (!e || !isFinite(err)) return '';
+    return ' <span class="attr-z" style="color:#fdb813" title="' + escAttr(what + ' ESTIMATED to ' + e.date + '. Last official value: ' + (e.base || e.rba) + ' (' + e.src +
+        '). Expected error (1 sigma): ±' + err + ' bp. Model ' + (e.model || 'EST') + '. Spreads, alerts and the §01-b signal use official data only.') + '">EST ±' + Number(err).toFixed(1) + ' bp</span>';
+}
 function asOfLine(d) {
     var nom = d.nomAsOf, acm = d.acmAsOf;
     if (!nom) return acm || '';
     var h = 'dato ' + nom;
     if (d.est) {   /* P-8: nominal estimado (EST_AUD_V1) por delante del último dato RBA */
-        h += ' <span style="color:#fdb813" title="Nominal, breakeven y real 10Y ESTIMADOS (modelo ' + String(d.est.model || 'EST_AUD').replace(/[<"&]/g, '') + ', acta P-8): último dato RBA (' + d.est.rba +
+        if (d.est.title) h += ' <span style="color:#fdb813" title="' + escAttr(d.est.title) + '">EST ±' + Math.round(d.est.err) + ' bp · ' + d.est.src + ' ' + d.est.rba.slice(5) + '</span>';
+        else h += ' <span style="color:#fdb813" title="Nominal, breakeven y real 10Y ESTIMADOS (modelo ' + String(d.est.model || 'EST_AUD').replace(/[<"&]/g, '') + ', acta P-8): último dato RBA (' + d.est.rba +
              ') + variaciones diarias estimadas con la letra a 6 meses (RBA F1) y el Treasury 10Y / breakeven de EE. UU. del día anterior (Fed). Real = nominal − breakeven. Error esperado a ' +
              d.est.h + ' días: nominal ±' + d.est.err + ' pb, breakeven ±' + d.est.errBe + ' pb (1σ). El viernes la RBA sustituye la estimación y las siguientes parten del dato nuevo.">EST ±' +
              (isFinite(d.est.err) ? Math.round(d.est.err) : '?') + ' pb · RBA ' + d.est.rba.slice(5) + '</span>';
@@ -1911,10 +1985,10 @@ function build(data) {
             '<span class="attr-sub">' + (d.lagMax ? asOfLine(d) : escAttr(/^\d{8}$/.test(String(d.asOf || '')) ? isoNorm(d.asOf) : (d.asOf || ''))) + '</span>' +
             (d.formula ? '<span class="attr-formula">' + escAttr(d.formula) + '</span>' : '') + '</td>' +
             nomCell +
-            cell(fmtVal(d.tp) + tpFlag(d), fmtDelta(d.tp), fmtZ(d.tp)) +
-            cell(fmtVal(d.rny), fmtDelta(d.rny)) +
-            cell(fmtVal(d.real), fmtDelta(d.real), d.cpiMonth ? cpiTag('REAL ex post', d.cpiMonth) : staleTag(d.real)) +
-            cell(fmtVal(d.be), fmtDelta(d.be), d.cpiMonth ? cpiTag('IPC a/a', d.cpiMonth) : staleTag(d.be)) +
+            cell(fmtVal(d.tp) + tpFlag(d), fmtDelta(d.tp), fmtZ(d.tp) + (d.estAcm ? estTag(d.estAcm.tp, d.estAcm, 'Term premium 10Y') : '')) +
+            cell(fmtVal(d.rny), fmtDelta(d.rny), d.estAcm ? estTag(d.estAcm.rny, d.estAcm, 'Risk-neutral yield 10Y') : '') +
+            cell(fmtVal(d.real), fmtDelta(d.real), d.estNom ? estTag(d.estNom.errReal, d.estNom, 'Real 10Y') : d.cpiMonth ? cpiTag('REAL ex post', d.cpiMonth) : staleTag(d.real)) +
+            cell(fmtVal(d.be), fmtDelta(d.be), d.estNom ? estTag(d.estNom.errBe, d.estNom, 'Breakeven 10Y') : d.cpiMonth ? cpiTag('IPC a/a', d.cpiMonth) : staleTag(d.be)) +
             '<td>' + ryBadge(c, d.quality, d.qkind) + '</td></tr>';
     });
 
@@ -2057,6 +2131,19 @@ function init() {
         })
         .catch(function (e) { console.warn('[attr] AUD_NOWCAST', e.message); }));
 
+    /* Lot 2 (acta LOTE2): daily ESTIMATE of what the BoE / RBA have not published yet (est_tails.py). Optional:
+       without the files §01 shows the official rows only, as before. */
+    raw.estTail = {};
+    ['GBP', 'AUD'].forEach(function (c) {
+        jobs.push(fetchCsv(RAW + 'est/EST_TAIL_' + c + '.csv')
+            .then(function (t) {
+                raw.estTail[c] = parseEstTail(t);
+                var e = raw.estTail[c][raw.estTail[c].length - 1];
+                if (e && window.G8DQM) window.G8DQM.report('EST_TAIL_' + c, { lastDate: isoNorm(e.DATE), via: 'repo (est_tails.py)' });
+            })
+            .catch(function (e) { console.warn('[attr] EST_TAIL', c, e.message); }));
+    });
+
     /* v2.5.8: NZD real ACM (acm_g8.py NZD on B2 1985+) and real linker BE (RY_G8_NZD.csv from
        NZ inflation-indexed bonds). Both optional: 404 → proxy TP / manual BE as before. */
     jobs.push(fetchCsv(RAW + 'ACM_G8_NZD.csv')
@@ -2155,6 +2242,8 @@ function assemble(raw) {
     }
 
     /* 6 repo currencies */
+    /* Lot 2: GBP nominal/real/breakeven and GBP/AUD TP/RNY continue with the daily estimate after the last official row */
+    var tails = applyEstTails(raw);
     Object.keys(REPO_ACM).forEach(function (c) {
         var d = raw[c];
         if (!d || !d.acm || !d.acm.length) return;
@@ -2166,7 +2255,7 @@ function assemble(raw) {
             real: ry ? statsCol(ry, 'REAL10') : null,
             be: ry ? statsCol(ry, 'BE10') : null,
             quality: d.ry ? d.ry.quality : null,
-            asOf: d.acm[d.acm.length - 1].DATE
+            asOf: tails[c] ? tails[c].acmLast : d.acm[d.acm.length - 1].DATE
         };
         /* P-3: real market date (last NOM10 row) vs ACM row date; budget = §05 registry */
         var regRy = ((window.G8DQM && G8DQM.FEED_REGISTRY) || {})[c + '_RY'];
@@ -2182,11 +2271,16 @@ function assemble(raw) {
                 be: statsCol(audOfficial, 'BE10')
             };
         }
+        if (tails[c]) {
+            data[c].estAcm = tails[c].acm;
+            if (tails[c].nom) { data[c].est = tails[c].nom; data[c].estNom = tails[c].nom; }
+            data[c].official = Object.assign({}, data[c].official, tails[c].official);
+        }
         /* C2: level-confidence flag for the ACM term premium. The TP LEVEL (not its
            shape) is biased when (a) the sample is short — finite-sample bias,
            Bauer-Rudebusch-Wu 2012 — or (b) the gaussian model is misspecified under
            a prolonged ZLB/YCC regime (JPY). Shape/dynamics remain informative. */
-        var nAcm = d.acm.length;
+        var nAcm = tails[c] ? tails[c].acmN : d.acm.length;
         if (c === 'JPY') {
             data[c].tpConf = { lo: true, why: 'ZLB/YCC — gaussian ACM misspecified: level ~plausible, monthly dynamics unreliable. Shadow-rate (Krippner/Wu-Xia) pending.' };
         } else if (nAcm < 150) {

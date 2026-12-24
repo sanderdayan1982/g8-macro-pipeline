@@ -110,6 +110,17 @@ si está en la lista permitida; si no, informe con la propuesta.
      NOM2Y/NOM10/BE10 estimados con el dato RBA de esa fecha. Pon en el informe el error medio en pb de las últimas 4 semanas
      frente al esperado (`err_bp_by_h` del JSON). Si durante 2 semanas seguidas el error real es más del doble del
      esperado, escribe `ESTADO: REQUIERE OK` y propón la recalibración o el cambio de drivers (no lo apliques).
+   **4-bis. Estimación diaria GBP y AUD de TP/RNY (EST_G8_V1, acta LOTE2) — misma revisión.**
+   - Qué es: `scripts/est_tails.py` completa lo que el BoE y la RBA aún no han publicado. Salidas en `data/est/`:
+     `EST_TAIL_GBP.csv`, `EST_TAIL_AUD.csv` (historial que solo crece) y `EST_TAILS.json` (estado, bases, error).
+     Solo la usa la página (§01 y §01-b, en ámbar «EST»); la señal de §01-b, el ACM y el Brief no la leen.
+   - Comprueba: `status` = `OK` en las dos divisas y `last_estimate` = último día de `RY_G8_USD.csv` (GBP) y de
+     `AUD_BILL_6M.csv` (AUD).
+   - `INPUT_MISSING`: arregla el **descargador** del insumo (curvas BCE, BoE, Treasury, letras RBA). `MAP_NOT_EXACT` o
+     `CALIBRATION_FAILED`: no lo toques; escribe `ESTADO: REQUIERE OK` con el valor `map_worst_bp`.
+   - **Nunca** cambies `sources/nowcast_tails.json` ni copies una estimación a `ACM_G8_*.csv` o `RY_G8_*.csv`.
+   - **Error real** (lunes y viernes): para las fechas que ya son oficiales compara NOM10Y y TP10 estimados con el dato
+     publicado, frente a `ERR10_BP` y `ERRTP_BP` de esa fila. Mismo criterio de aviso que en el punto 4.
 5. **Pruebas.** `python -m unittest discover -s tests -p 'test_*.py'` en verde antes de cada commit.
 6. **Acta** `docs/actas/ACTA_AGENTE_<AAAAMMDD>.md` (hallazgo · decisión · sin cambios · pruebas · pendiente de OK) si
    cambiaste algo.

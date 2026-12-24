@@ -267,6 +267,13 @@ jobs:
         timeout-minutes: 2
         run: python scripts/tools/g8step.py --name aud_nowcast --cap 60 -- python scripts/aud_nowcast.py
 
+      # ── Lote 2: cola diaria ESTIMADA de GBP (nominal, BE, TP, RNY) y AUD (TP, RNY) entre publicaciones BoE/RBA. Solo lee
+      # el repo; después de ACM, reales y aud_nowcast. La señal de §01-b no la lee.
+      - name: Daily estimate tails GBP/AUD (EST_G8_V1 · acta LOTE2)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python scripts/tools/g8step.py --name est_tails --cap 60 -- python scripts/est_tails.py
+
       # ── Tipos oficiales (BIS) AL FINAL de la descarga (lote 1, 24-dic-2026). Cambian ~8 veces al año y ya tienen
       # banco central directo + decisiones verificadas. Con stats.bis.org caído (503 desde el 23-dic) sus cinco pasos
       # gastaban ~750 s y dejaban SIN TIEMPO a ACM, reales y estimación AUD (§01 / §01-b): 9-14 pasos omitidos.
