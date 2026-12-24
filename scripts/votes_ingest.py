@@ -185,6 +185,19 @@ MODULES = (
 )
 MODULE = {row[0]: {"version": row[1], "parts": row[2], "monolithic": row[3]} for row in MODULES}
 MONOLITHIC = {name for name, spec in MODULE.items() if spec["monolithic"]}
+# Módulos retirados de la suite: última sesión en la que se espera su correo. XCCY_OIS_SHADOW se integró en
+# XCCY_G8 v3.1.0 el 23-dic-2026. No se borra del catálogo: el historial y las filas anteriores siguen valiendo.
+RETIRED_AFTER = {"XCCY_OIS_SHADOW": "2026-12-22"}
+
+
+def is_retired(name, session):
+    """True si el módulo ya no se espera en esa sesión (fecha ISO o date)."""
+    last = RETIRED_AFTER.get(name)
+    return bool(last) and str(session)[:10] > last
+
+
+def _is_parts_mail(kv):
+    return kv.get("TRANSPORT") == "G8_PARTS_V1"
 
 # Public votes.csv: valor stays empty unless the module is listed here.
 # Orden Sander 17-nov-2026 t234u. A module enters only when its number comes
@@ -1085,6 +1098,8 @@ def missing_rows(session, names=None):
     for name, _version, parts, _mono in MODULES:
         if names is not None and name not in names:
             continue
+        if is_retired(name, session):
+            continue
         for ccy in _ccys_for(name):
             rows.append(_with_hash(_blank_row(
                 session, name, ccy, "MISSING", "NA", False, "", "", "",
@@ -1199,7 +1214,9 @@ def _snapshot_incomplete_reason(name, part_items):
     """
     spec = MODULE[name]
     empty = {"missing": [], "extra": [], "reason": ""}
-    if spec["monolithic"]:
+    # CRD_G8 v1.1.0+ (23-dic-2026) viene en partes G8_PARTS_V1. Un correo que declara partes se une por partes
+    # aunque el catálogo lo tenga por monolítico: leer solo la última dejaba el estado vacío en las 8 divisas.
+    if spec["monolithic"] and not any(_is_parts_mail(kv) for _m, kv, _l in part_items):
         kv = part_items[-1][1]
         # El parte único de CRD_G8 puede llegar con BATCH_STATUS=ERROR
         # (límite de tamaño). Mismo desenlace que el resto de módulos. Orden t235u.
@@ -1334,7 +1351,7 @@ def rows_from_messages(messages, session, write_missing, first_rtf10_v4_session=
         mail_id = str(mail.get("id") or "")
         when = parse_when(mail.get("date"))
         item = ({"id": mail_id, "date": when}, kv, _payload_line(mail.get("body") or ""))
-        if name in MONOLITHIC:
+        if name in MONOLITHIC and not _is_parts_mail(kv):
             key = (name, bar_ms)
             prev = mono.get(key)
             if prev is None or _sent_ms(kv) >= _sent_ms(prev[1]):
@@ -1443,15 +1460,15 @@ def rows_from_messages(messages, session, write_missing, first_rtf10_v4_session=
                 ffva_vol_params_fixed(merged, ccy)
             rows.append(_with_hash(_blank_row(
                 session, name, ccy, estado, voto, stale, snap_id, received_at, mail_ids,
-                bar_ms, parts_n, received if name not in MONOLITHIC else 1, version, valor,
+                bar_ms, parts_n, received if name not in MONOLITHIC or _is_parts_mail(merged) else 1, version, valor,
             ), "mail", version=version, snapshot_id=snap_id, bar_close_ms=bar_ms,
-                parts_expected=parts_n, parts_received=received if name not in MONOLITHIC else 1,
+                parts_expected=parts_n, parts_received=received if name not in MONOLITHIC or _is_parts_mail(merged) else 1,
                 payload_kv=merged))
         if name == "CURVA_G8":
             # {CCY}_MOTION viaja en el mismo correo. No es otro módulo de partes.
             # Orden Sander 17-nov t239u.
             present.add("CURVA_MOTION")
-            got_n = received if name not in MONOLITHIC else 1
+            got_n = received if name not in MONOLITHIC or _is_parts_mail(merged) else 1
             for ccy in _ccys_for("CURVA_MOTION"):
                 motion = _with_hash(_blank_row(
                     session, "CURVA_MOTION", ccy, merged.get("%s_MOTION" % ccy, ""),
@@ -1462,7 +1479,7 @@ def rows_from_messages(messages, session, write_missing, first_rtf10_v4_session=
                 motion["report_date"] = ""
                 rows.append(motion)
     if write_missing:
-        missing_names = [n for n, *_ in MODULES if n not in present]
+        missing_names = [n for n, *_ in MODULES if n not in present and not is_retired(n, session)]
         if v4_regime and "RTF10_G8" in missing_names:
             missing_names = [n for n in missing_names if n != "RTF10_G8"]
             rows.extend(_rtf10_stale_rows(session))
@@ -1812,12 +1829,12 @@ def weekly_report(rows, generated_utc):
         bad = False
         for row in by_day[day]:
             # CRD_G8 es sombra: no entra en el cierre de los 13 módulos. Orden t235u.
-            if row["script"] == "CRD_G8":
+            if row["script"] == "CRD_G8" or is_retired(row["script"], day):
                 continue
             got.setdefault(row["script"], set()).add(row["ccy"])
             if row["estado"] in ("MISSING", "INGEST_INCOMPLETE"):
                 bad = True
-        gate = [row for row in MODULES if row[0] != "CRD_G8"]
+        gate = [row for row in MODULES if row[0] != "CRD_G8" and not is_retired(row[0], day)]
         scripts_ok = all(name in got and set(_ccys_for(name)) <= got[name] for name, *_ in gate)
         e21_ok = bool(got.get("E21"))
         # E21 has no fixed USD row. Complete means every currency that the file

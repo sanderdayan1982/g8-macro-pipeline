@@ -216,7 +216,7 @@ def alert_unreflected(root, official_rows, decisions, today, cals, now_ts=None):
 def main() -> int:
     global requests
     _ctx = _ingest.Ingest('fetch_bis_ocr')
-    requests = _ctx.requests(provider='bis')
+    requests = _bulk.api_requests(_ctx)
     today = datetime.utcnow()
     date_from = today - timedelta(days=365 * HISTORY_YEARS)
 
@@ -244,6 +244,8 @@ def main() -> int:
         print(f"ERROR: NZD OCR fetch failed: {exc}", file=sys.stderr)
         rows, bis_rc = None, 1
 
+    if rows is None:
+        _bulk.mark_api_down()                 # los demás pasos BIS del job harán un solo intento
     published = _pd.read_published(os.path.join(_ctx.root, 'data', OUTPUT_PATH.name))
     if rows is None or (published and rows[-1][0] < published[-1][0]):
         try:

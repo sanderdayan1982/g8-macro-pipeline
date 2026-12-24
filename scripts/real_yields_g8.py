@@ -376,10 +376,18 @@ def build_eur():
     return nom, real, None, "PROXY_DE_CORE", "Indexed Bunds (Bundesbank; DE core, not EA)"
 
 
+# Pata nominal propia del breakeven cuando el linker no es de 10 años (CAD). NOM10 queda comparable con las demás
+# divisas; REAL10 y BE10 siguen siendo de la misma curva larga (LONG − RRB) y así se etiquetan.
+BE_NOMINAL_LEG = {}
+
+
 def build_cad():
-    nom = fetch_valet_group("bond_yields_benchmark", "BD.CDN.LONG.DQ.YLD")
+    # Hasta el 24-dic-2026 NOM10 era BD.CDN.LONG (~30 años, 4.17) comparado con el 10Y de EE. UU.; el 10Y oficial
+    # era 3.73. Mismo grupo Valet, vencimiento correcto: el que ya usa acm_g8.py.
+    nom = fetch_valet_group("bond_yields_benchmark", "BD.CDN.10YR.DQ.YLD")
+    BE_NOMINAL_LEG["CAD"] = fetch_valet_group("bond_yields_benchmark", "BD.CDN.LONG.DQ.YLD")
     real = fetch_valet_group("bond_yields_benchmark", "BD.CDN.RRB.DQ.YLD")
-    return nom, real, None, "PROXY_LT_TENOR", "RRB long-term ~30Y, not 10Y (BoC)"
+    return nom, real, None, "PROXY_LT_TENOR", "NOM10 = 10Y benchmark; REAL10/BE10 = RRB long-term ~30Y, not 10Y (BoC)"
 
 
 def build_aud():
@@ -450,7 +458,11 @@ def run_currency(ccy):
     print(f"\n[{ccy}] ============================================================")
     nom, real, xchk, quality, desc = BUILDERS[ccy]()
     df = pd.concat([nom, real], axis=1, keys=["NOM10", "REAL10"]).dropna()
-    df["BE10"] = df["NOM10"] - df["REAL10"]
+    if ccy in BE_NOMINAL_LEG:
+        df["BE10"] = BE_NOMINAL_LEG[ccy].reindex(df.index) - df["REAL10"]
+        df = df.dropna()
+    else:
+        df["BE10"] = df["NOM10"] - df["REAL10"]
 
     # --- sanity gates
     issues = []

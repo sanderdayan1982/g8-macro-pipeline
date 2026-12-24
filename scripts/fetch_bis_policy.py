@@ -185,7 +185,7 @@ def render_csv(rows) -> bytes:
 def main() -> int:
     global requests
     _ctx = _ingest.Ingest('fetch_bis_policy')
-    requests = _ctx.requests(provider='bis')
+    requests = _bulk.api_requests(_ctx)
     if len(sys.argv) != 2:
         print("Usage: python fetch_bis_policy.py <COUNTRY_CODE>", file=sys.stderr)
         print(f"Supported codes: {', '.join(SUPPORTED_COUNTRIES.keys())}", file=sys.stderr)
@@ -232,6 +232,8 @@ def main() -> int:
         print(f"ERROR: {country} policy fetch failed: {exc}", file=sys.stderr)
         rows, bis_rc = None, 1
 
+    if rows is None:
+        _bulk.mark_api_down()                 # los demás pasos BIS del job harán un solo intento
     published = _pd.read_published(os.path.join(_ctx.root, 'data', output_path.name))
     # t374u: el CSV publicado mezcla filas del BIS con filas del banco central directo (Acta P-4: RBA F1 / BoE
     # IADB) y decisiones verificadas (Acta P-1), que van por delante del BIS. Que lo publicado sea más reciente
