@@ -26,3 +26,5 @@ Tienen que coincidir tres cosas: la web oficial, la nota y la serie publicada.
 
 ## Prueba
 Ejecutado en la máquina de GitHub el 24-dic-2026 (UTC), run 51685424179: los cinco `MATCH`. Es el primer registro de `data/_ingest/policy_check_log.jsonl`. Tests: `tests/test_policy_daily_check.py` (13). Ningún test existente se ha cambiado.
+
+> **Ampliada el mismo día por `ACTA_TIPOS_ENTRAN_SOLOS.md`:** los cambios de tipo también entran solos.

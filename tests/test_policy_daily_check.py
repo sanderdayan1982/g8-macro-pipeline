@@ -1,7 +1,9 @@
-"""Comprobación diaria de los cinco tipos oficiales (orden de Sander 25-dic-2026). Sin red: transporte inyectado."""
+"""Tipos oficiales leídos en el banco central: si coinciden se renuevan y si cambian ENTRAN SOLOS (órdenes de Sander,
+25-dic-2026). Sin red: transporte inyectado."""
 import csv
 import io
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -9,6 +11,7 @@ import unittest
 from contextlib import redirect_stdout
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -17,6 +20,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import health_evidence as HE  # noqa: E402
 import policy_daily_check as P  # noqa: E402
 from g8common import ingest as ING  # noqa: E402
+from g8common import policy_decisions as PD  # noqa: E402
 from g8fakes import Clock  # noqa: E402
 
 NOW = datetime(2026, 12, 24, 21, 40, tzinfo=timezone.utc)
@@ -25,8 +29,9 @@ BOJ = ('<td>Interest Rate Applied to the <b>Complementary Deposit Facility</b></
        '<h3>Next Monetary Policy Meeting Date</h3><p>January 21 and 22, 2027</p>')
 SNB = ('<item><title>CH: 0.25 SNBLZ 2026-12-21 SNB SNB policy rate</title></item>'
        '<item><title>CH: 0.00 SNBLZ 2026-12-24 SNB SNB policy rate</title></item>')
-RBA = ('<table><tr><td>10 Feb 2027</td><td>+0.25</td><td>5.10</td></tr><tr><td>9 Dec 2026</td><td>0.00</td><td>4.85</td></tr>'
+RBA = ('<table><tr><td>9 Dec 2026</td><td>0.00</td><td>4.85</td></tr>'
        '<tr><td>4 Nov 2026</td><td>+0.25</td><td>4.85</td></tr><tr><td>30 Sep 2026</td><td>+0.25</td><td>4.60</td></tr></table>')
+RBA_AHEAD = RBA.replace('<table>', '<table><tr><td>10 Feb 2027</td><td>+0.25</td><td>5.10</td></tr>')
 MEETINGS = ("# fixture\ncountry,decision_date,source,note,verified\nGB,2027-02-04,x,,\nGB,2027-03-18,x,,\nJP,2027-01-22,x,,\n"
             "CH,2027-03-18,x,,\nAU,2027-02-09,x,,\nNZ,2027-02-10,x,,\n")
 NOTE = {"GB_POLICY.csv": 4.0, "JP_POLICY.csv": 1.5, "AU_POLICY.csv": 4.85, "NZD_OCR.csv": 3.0, "CH_POLICY.csv": 0.0}
@@ -34,11 +39,17 @@ NOTE = {"GB_POLICY.csv": 4.0, "JP_POLICY.csv": 1.5, "AU_POLICY.csv": 4.85, "NZD_
 
 class Base(unittest.TestCase):
     def setUp(self):
+        # Otros tests del mismo proceso dejan G8_JOB_* en el entorno (plazo del job real); aquí el reloj es simulado.
+        clean = {k: v for k, v in os.environ.items() if not k.startswith("G8_")}
+        env = mock.patch.dict(os.environ, clean, clear=True)
+        env.start()
+        self.addCleanup(env.stop)
         self.tmp = Path(tempfile.mkdtemp())
         (self.tmp / "data/manual").mkdir(parents=True)
         (self.tmp / "data/_ingest").mkdir()
         (self.tmp / "sources").mkdir()
-        shutil.copy(ROOT / "sources/calendars.csv", self.tmp / "sources/calendars.csv")
+        for f in ("calendars.csv", "registry.csv"):
+            shutil.copy(ROOT / "sources" / f, self.tmp / "sources" / f)
         (self.tmp / "data/manual/cb_meetings.csv").write_text(MEETINGS)
         self.note = {"policies": {n: {"rate": r, "effective_on_or_before": "2026-11-01", "verified_at": "2026-12-15T00:00:00Z",
                                       "expires_at": "2026-12-22T00:00:00Z", "next_review_at": "2027-02-04T00:00:00Z",
@@ -60,9 +71,15 @@ class Base(unittest.TestCase):
     def clock(self, when):
         ING.TEST_CLOCK = Clock(when.timestamp())
 
-    def series(self, name, rate):
-        head, row = ("DATE,CLOSE", "20261222,%s") if name != "NZD_OCR.csv" else ("Date,Value", "2026-12-22,%s")
-        (self.tmp / "data" / name).write_text(head + "\n" + row % rate + "\n")
+    def series(self, name, rate, last="20261222"):
+        rows = "".join("%s,%.4f,%.4f,%.4f,%.4f,0\r\n" % (d, rate, rate, rate, rate) for d in ("20261218", "20261221", last))
+        (self.tmp / "data" / name).write_bytes(("DATE,OPEN,HIGH,LOW,CLOSE,VOLUME\r\n" + rows).encode())
+
+    def last(self, name):
+        return PD.read_published(str(self.tmp / "data" / name))[-1]
+
+    def auto(self):
+        return [(d["country"], str(d["effective"]), d["rate"]) for d in PD._load(str(self.tmp), PD.AUTO_FILE)]
 
     def transport(self, method, url, headers, body, ct, rt, tt):
         self.asked.append(url)
@@ -121,39 +138,126 @@ class Match(Base):
         self.assertEqual(self.run_check()[1]["GB_POLICY.csv"]["result"], "MATCH")
 
 
+class RateChange(Base):
+    """«TODOS LOS CAMBIOS QUE HAGAN ELLOS DEBERIAN ENTRAR EN LOS DASHBOARDS AUTOMATICAMENTE.»"""
+
+    def meeting(self, country, day):
+        (self.tmp / "data/manual/cb_meetings.csv").write_text(MEETINGS + "%s,%s,x,,\n" % (country, day))
+
+    def test_boe_cut_enters_the_same_day_without_approval(self):
+        self.meeting("GB", "2026-12-24")
+        self.clock(NOW.replace(hour=13))
+        self.pages["bankofengland"] = (200, BOE.replace("4%", "3.75%"))
+        rc, checks = self.run_check()
+        c = checks["GB_POLICY.csv"]
+        self.assertEqual((rc, c["result"], c["rate"], c["effective_on_or_before"]), (0, "CHANGED", 3.75, "2026-12-24"))
+        self.assertEqual(self.auto(), [("GB", "2026-12-24", 3.75)])
+        self.assertEqual(self.last("GB_POLICY.csv"), ("20261224", 3.75))
+        self.assertEqual(dict(PD.read_published(str(self.tmp / "data/GB_POLICY.csv")))["20261223"], 4.0)
+        item = self.health("GB_POLICY.csv", NOW.replace(hour=14))
+        self.assertEqual((item["status"], item["state"]), ("CURRENT", "VERIFIED_POLICY"))
+        self.clock(NOW)
+        rc, checks = self.run_check()
+        self.assertEqual((rc, checks["GB_POLICY.csv"]["result"], len(self.auto())), (0, "MATCH", 1))
+
+    def test_boj_hike_announced_enters_on_its_effective_day(self):
+        self.meeting("JP", "2026-12-24")
+        self.pages["boj.or.jp"] = (200, BOJ.replace("1.5 %", "1.75 %").replace("December 21, 2026", "December 28, 2026"))
+        rc, checks = self.run_check()
+        self.assertEqual((rc, checks["JP_POLICY.csv"]["result"]), (0, "ANNOUNCED"))
+        self.assertEqual(self.auto(), [("JP", "2026-12-28", 1.75)])
+        self.assertEqual(self.last("JP_POLICY.csv")[1], 1.5, "todavía no es efectivo")
+        self.clock(datetime(2026, 12, 28, 3, 20, tzinfo=timezone.utc))
+        checks = self.run_check()[1]
+        self.assertEqual((checks["JP_POLICY.csv"]["result"], checks["JP_POLICY.csv"]["rate"]), ("MATCH", 1.75))
+        self.assertEqual(self.last("JP_POLICY.csv"), ("20261228", 1.75))
+        self.assertEqual(self.health("JP_POLICY.csv", datetime(2026, 12, 28, 4, tzinfo=timezone.utc))["status"], "CURRENT")
+
+    def test_rba_next_day_row_is_taken_and_applied_next_day(self):
+        self.meeting("AU", "2026-12-24")
+        self.pages["rba.gov.au"] = (200, RBA_AHEAD.replace("10 Feb 2027", "25 Dec 2026"))
+        self.run_check()
+        self.assertEqual(self.auto(), [("AU", "2026-12-25", 5.10)])
+        self.assertEqual(self.last("AU_POLICY.csv")[1], 4.85)
+        self.clock(NOW + timedelta(days=1))
+        self.run_check()
+        self.assertEqual(self.last("AU_POLICY.csv"), ("20261225", 5.10))
+
+    def test_snb_and_rbnz_wait_until_their_table_can_show_the_meeting(self):
+        (self.tmp / "data/manual/cb_meetings.csv").write_text(MEETINGS + "CH,2026-12-24,x,,\nNZ,2026-12-24,x,,\n")
+        checks = self.run_check()[1]
+        self.assertEqual({checks[n]["result"] for n in ("CH_POLICY.csv", "NZD_OCR.csv")}, {"WAIT_DECISION"})
+        for n in ("CH_POLICY.csv", "NZD_OCR.csv"):
+            self.assertEqual((self.health(n)["status"], self.health(n)["state"]), ("PENDING", "WAIT_DECISION"))
+        self.clock(NOW + timedelta(days=4))
+        self.pages["snb.ch"] = (200, SNB + "<title>CH: 0.25 SNBLZ 2026-12-28 SNB x</title><title>CH: 0.25 SNBLZ 2026-12-25 SNB x</title>")
+        (self.tmp / "data/NZD_OCR_RBNZ.csv").write_text("Date,Value\n2026-12-23,3.0\n2026-12-24,3.0\n2026-12-28,3.25\n")
+        checks = self.run_check()[1]
+        self.assertEqual({checks[n]["result"] for n in ("CH_POLICY.csv", "NZD_OCR.csv")}, {"CHANGED"})
+        self.assertEqual(self.auto(), [("CH", "2026-12-25", 0.25), ("NZ", "2026-12-28", 3.25)])
+        self.assertEqual(self.last("CH_POLICY.csv"), ("20261228", 0.25))
+        self.assertEqual(self.last("NZD_OCR.csv"), ("20261228", 3.25))
+
+    def test_unusual_change_enters_alone_after_a_second_reading(self):
+        self.pages["bankofengland"] = (200, BOE.replace("4%", "3.75%"))        # sin reunión: movimiento de urgencia
+        checks = self.run_check()[1]
+        self.assertEqual((checks["GB_POLICY.csv"]["result"], self.auto()), ("CONFIRMING", []))
+        self.clock(NOW + timedelta(minutes=5))
+        self.assertEqual(self.run_check()[1]["GB_POLICY.csv"]["result"], "CONFIRMING")
+        self.clock(NOW + timedelta(hours=2))
+        checks = self.run_check()[1]
+        self.assertEqual((checks["GB_POLICY.csv"]["result"], self.last("GB_POLICY.csv")[1]), ("CHANGED", 3.75))
+
+    def test_a_single_wrong_reading_never_enters(self):
+        self.run_check()
+        self.clock(NOW + timedelta(hours=2))
+        self.pages["bankofengland"] = (200, BOE.replace("4%", "3.6%"))
+        self.run_check()
+        self.assertEqual(self.health("GB_POLICY.csv", NOW + timedelta(hours=3))["status"], "PENDING")
+        self.clock(NOW + timedelta(hours=4))
+        self.pages["bankofengland"] = (200, BOE)
+        checks = self.run_check()[1]
+        self.assertEqual((checks["GB_POLICY.csv"]["result"], self.auto()), ("MATCH", []))
+        self.assertNotIn("seen", checks["GB_POLICY.csv"])
+        self.assertEqual(self.last("GB_POLICY.csv")[1], 4.0)
+
+    def test_big_move_reaches_the_series_with_two_readings(self):
+        self.meeting("GB", "2026-12-24")
+        self.pages["bankofengland"] = (200, BOE.replace("4%", "3%"))
+        for h in (0, 2, 4):
+            self.clock(NOW + timedelta(hours=h))
+            self.run_check()
+        self.assertEqual(self.auto(), [("GB", "2026-12-24", 3.0)])
+        self.assertEqual(self.last("GB_POLICY.csv")[1], 3.0)
+
+    def test_bis_fetchers_use_the_automatic_change(self):
+        self.meeting("JP", "2026-12-24")
+        self.pages["boj.or.jp"] = (200, BOJ.replace("1.5 %", "1.75 %").replace("December 21, 2026", "December 24, 2026"))
+        self.run_check()
+        rows, added, _ = PD.apply([("20261218", 1.5)], "JP", PD.load(str(self.tmp)), date(2026, 12, 24))
+        self.assertEqual((rows[-1], rows[-2]), (("20261224", 1.75), ("20261223", 1.5)))
+
+
 class NoRenewal(Base):
     def assert_warns(self, name):
         rec = json.loads((self.tmp / "data/_ingest/latest/actions__policy_daily_check.json").read_text())
-        self.assertEqual(rec["rc"], 1)
         self.assertTrue(any(name in e["detail"] for e in rec["errors"]), rec["errors"])
 
-    def test_other_rate_does_not_renew_warns_and_cancels_previous_green(self):
-        self.run_check()
-        self.assertEqual(self.health("GB_POLICY.csv")["status"], "CURRENT")
-        self.clock(NOW + timedelta(days=1))
-        self.pages["bankofengland"] = (200, BOE.replace("4%", "3.75%"))
-        rc, checks = self.run_check()
-        self.assertEqual((rc, checks["GB_POLICY.csv"]["result"]), (1, "MISMATCH"))
-        self.assertNotIn("expires_at", checks["GB_POLICY.csv"])
+    def test_moved_meeting_warns_and_never_outlives_the_earlier_date(self):
+        self.pages["bankofengland"] = (200, BOE.replace("4 February 2027", "29 December 2026"))
+        c = self.run_check()[1]["GB_POLICY.csv"]
+        self.assertEqual((c["result"], c["expires_at"]), ("MATCH", "2026-12-29T00:00:00Z"))
         self.assert_warns("GB_POLICY.csv")
-        item = self.health("GB_POLICY.csv", NOW + timedelta(days=1, hours=1))
-        self.assertEqual((item["status"], item["state"]), ("ERROR", "POLICY_MISMATCH"))
-        self.assertEqual(self.health("JP_POLICY.csv", NOW + timedelta(days=1, hours=1))["status"], "CURRENT")
 
-    def test_our_series_differs_from_official(self):
-        self.series("AU_POLICY.csv", 4.6)
-        self.assertEqual(self.run_check()[1]["AU_POLICY.csv"]["result"], "MISMATCH")
-
-    def test_moved_meeting_is_a_mismatch(self):
-        self.pages["bankofengland"] = (200, BOE.replace("4 February", "11 February"))
-        self.assertEqual(self.run_check()[1]["GB_POLICY.csv"]["result"], "MISMATCH")
-
-    def test_silent_site_keeps_previous_expiry_without_extending_it(self):
+    def test_silent_site_never_extends_and_warns_at_the_second_failure(self):
         first = self.run_check()[1]["CH_POLICY.csv"]
-        self.clock(NOW + timedelta(days=2))
         self.pages["snb.ch"] = (403, "blocked")
+        self.clock(NOW + timedelta(hours=3))
         rc, checks = self.run_check()
-        self.assertEqual((rc, checks["CH_POLICY.csv"]["result"]), (1, "UNREADABLE"))
+        self.assertEqual((rc, checks["CH_POLICY.csv"]["result"], checks["CH_POLICY.csv"]["fails"]), (0, "UNREADABLE", 1))
+        self.clock(NOW + timedelta(days=2))
+        rc, checks = self.run_check()
+        self.assertEqual((rc, checks["CH_POLICY.csv"]["fails"]), (1, 2))
         self.assertEqual(checks["CH_POLICY.csv"]["expires_at"], first["expires_at"])
         self.assert_warns("CH_POLICY.csv")
         self.assertEqual(self.health("CH_POLICY.csv", NOW + timedelta(days=3))["status"], "CURRENT")
@@ -162,16 +266,16 @@ class NoRenewal(Base):
     def test_redesigned_page_is_unreadable_not_a_match(self):
         for host in list(self.pages):
             self.pages[host] = (200, "<html><body>Welcome 4% 1.5 % 4.85</body></html>")
-        rc, checks = self.run_check()
-        self.assertEqual(rc, 1)
+        checks = self.run_check()[1]
         self.assertEqual({n: c["result"] for n, c in checks.items() if n != "NZD_OCR.csv"},
                          dict.fromkeys(["GB_POLICY.csv", "JP_POLICY.csv", "CH_POLICY.csv", "AU_POLICY.csv"], "UNREADABLE"))
+        self.assertEqual(self.auto(), [])
 
     def test_late_rbnz_table_does_not_renew(self):
         (self.tmp / "data/NZD_OCR_RBNZ.csv").write_text("Date,Value\n2026-12-10,3.0\n")
         self.assertEqual(self.run_check()[1]["NZD_OCR.csv"]["result"], "UNREADABLE")
 
-    def test_owner_change_of_rate_voids_automatic_renewal(self):
+    def test_newer_note_wins_over_an_older_reading(self):
         self.run_check()
         self.note["policies"]["GB_POLICY.csv"].update(rate=3.75, effective_on_or_before="2026-12-23")
         pol = HE.with_daily_checks(self.note["policies"], json.loads((self.tmp / P.STATE_REL).read_text()))
@@ -182,7 +286,8 @@ class Parsers(unittest.TestCase):
     def test_values(self):
         d = date(2026, 12, 24)
         self.assertEqual(P.parse_rba(RBA, d)["rate"], 4.85)
-        self.assertEqual(P.parse_rba(RBA, date(2027, 2, 10))["rate"], 5.10)
+        self.assertEqual(P.parse_rba(RBA_AHEAD, d)["effective"], date(2026, 11, 4))
+        self.assertEqual(P.parse_rba(RBA_AHEAD, date(2027, 2, 10))["rate"], 5.10)
         self.assertEqual((P.parse_boj(BOJ, d)["rate"], P.parse_boj(BOJ, d)["next"]), (1.5, date(2027, 1, 22)))
         self.assertEqual(P.parse_boj(BOJ.replace("January 21 and 22", "April 30 and May 1"), d)["next"], date(2027, 5, 1))
         self.assertEqual(P.parse_snb(SNB, d)["rate"], 0.0)
@@ -192,10 +297,12 @@ class Parsers(unittest.TestCase):
 
 
 class Wiring(unittest.TestCase):
-    def test_daily_runs_it_after_the_policy_series_and_before_the_alerts(self):
+    def test_it_runs_before_the_policy_series_daily_and_five_times_intraday(self):
         t = (ROOT / ".github/workflows/daily_update.yml").read_text(encoding="utf-8")
         i = t.index("python scripts/policy_daily_check.py")
-        self.assertGreater(i, t.index("fetch_bis_policy.py AU"))
+        self.assertLess(i, t.index("scripts/fetch_bis_ocr.py"))
+        intraday = (ROOT / ".github/workflows/intraday_fetch.yml").read_text(encoding="utf-8")
+        self.assertLess(intraday.index("python scripts/policy_daily_check.py"), intraday.index("python scripts/dashboard_alerts.py"))
         self.assertLess(i, t.index("g8step.py --ledger daily"))
         self.assertLess(i, t.index("- name: Ingest watch"))
         with (ROOT / "sources/ingest_inventory.csv").open(encoding="utf-8") as fh:

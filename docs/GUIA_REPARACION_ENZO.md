@@ -83,7 +83,7 @@ Completa el mandato t683u/t687u (`docs/MANTENIMIENTO_ENZO_t683u.md`), que sigue 
 
 | Cuándo | Qué | Cómo |
 |---|---|---|
-| Cada pasada | Tipos oficiales: **se comprueban solos** cada día (sección 14) | No renueves nada a mano si `data/_ingest/policy_check.json` dice `MATCH`. Actúa solo si dice `MISMATCH` o `UNREADABLE` |
+| Cada pasada | Tipos oficiales: **se comprueban solos** cada día (sección 14) | No escribas tipos a mano: los cambios de los bancos **entran solos**. Actúa solo con `UNREADABLE` repetido |
 | Antes del 1 de diciembre | Calendarios del año siguiente en `sources/calendars.csv` | Festivos desde la web oficial de cada uno. Añade también 24 y 31-dic a `BBK_PAR_CLOSED` (un test lo recuerda) |
 | 4-ene-2027 | GBP 0.5Y del BoE | Si vuelve a publicarse, entra solo. Comprueba que `GBP_BILL_6M` avanza |
 
@@ -147,17 +147,21 @@ Si no está instalado antes del **miércoles 30-dic 21:05 UTC**, el informe del 
 
 Si el aviso sigue en rojo (`DQM … STALE/DEAD`), `health.json` **no** ha podido probar la pausa: ahí sí hay que mirar.
 
-## 14. Tipos de los cinco bancos: comprobación diaria automática (desde el 25-dic-2026)
+## 14. Tipos de los cinco bancos: entran solos (desde el 25-dic-2026)
 
-Orden de Sander. `scripts/policy_daily_check.py` corre en la pasada diaria (lun–vie, 21:30 UTC). Mira la web oficial del BoE, BoJ, SNB y RBA. Del RBNZ lee su libro B2, que ya descarga el VPS: su página bloquea programas (403). **Ese bloqueo se respeta: no lo rodees.**
+Orden de Sander: «todos los cambios que hagan ellos deberían entrar en los dashboards automáticamente». **Nadie aprueba un dato oficial.**
+
+`scripts/policy_daily_check.py` corre en la pasada diaria y en las cinco de intradía (lun–vie). Mira la web oficial del BoE, BoJ, SNB y RBA. Del RBNZ lee su libro B2, que ya descarga el VPS: su página bloquea programas (403). **Ese bloqueo se respeta: no lo rodees.** Dólar, euro y Canadá ya entraban solos por FRED, BCE y Banco de Canadá.
 
 | Resultado en `data/_ingest/policy_check.json` | Qué significa | Qué haces |
 |---|---|---|
-| `MATCH` | La web oficial y nuestro tipo coinciden. Vigencia renovada (máx. 7 días y nunca más allá de la próxima reunión) | Nada |
-| `WAIT_DECISION` | Hoy hay reunión y aún no son las 21:00 UTC | Nada |
-| `UNREADABLE` | La web no respondió o cambió de diseño. No se renueva; la anterior vale hasta su caducidad | Un día suelto: espera. Dos días seguidos: abre la web a mano. Si cambió el diseño, arregla el lector con un extracto real como test |
-| `MISMATCH` | La web oficial dice otro tipo u otra fecha de reunión | **El mismo día.** Abre el comunicado oficial. Si hubo decisión, prepara el cambio de `sources/policy_evidence.json` (tipo, fecha efectiva, fuente) y su fila en `data/manual/policy_decisions.csv` para que Sander lo apruebe |
+| `MATCH` | Mismo tipo. Vigencia renovada (máx. 7 días y nunca más allá de la próxima reunión) | Nada |
+| `CHANGED` | El banco cambió el tipo y **ya ha entrado** en la serie | Nada. Copia el cambio en tu informe |
+| `ANNOUNCED` | Tipo nuevo publicado, con fecha efectiva futura | Nada. Entra solo ese día |
+| `WAIT_DECISION` | Hubo reunión y la fuente aún no puede mostrar el resultado | Nada. El RBNZ tarda uno o dos días |
+| `CONFIRMING` | Cambio raro (más de 0,50, o sin reunión reciente) | Nada. Entra solo si la segunda consulta lee lo mismo |
+| `UNREADABLE` | La web no respondió o cambió de diseño. Avisa a la segunda vez seguida | Abre la web a mano. Si cambió el diseño, arregla el lector con un extracto real como test |
 
-La prueba de cada consulta (URL, hora, texto leído, huella) está en `data/_ingest/policy_check_log.jsonl`. Solo crece: no lo edites ni lo borres.
+Los cambios leídos están en `data/_ingest/policy_decisions_auto.csv` y la prueba de cada consulta en `data/_ingest/policy_check_log.jsonl`. Solo crecen: no los edites ni los borres.
 
-**Nunca:** escribir `MATCH` a mano, alargar una caducidad, ni dejar que un programa cambie el tipo de `policy_evidence.json`.
+**Regla para todos los dashboards:** si encuentras un dato oficial que espera a que alguien lo escriba o lo apruebe, dilo en el informe: hay que automatizarlo.
