@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-24T21:41:03Z",
+ "generated_utc": "2026-12-24T21:51:12Z",
  "section_numbering": "00-07",
  "doctrine": "Contexto de composición. La dirección nace en el embudo 7+1 (TradingView); el dashboard informa, no decide. Ninguna línea es una señal de entrada.",
  "as_of": {
@@ -17,7 +17,7 @@
    "AUD": "2026-12-16",
    "NZD": "2026-12-23"
   },
-  "cot": "2026-12-16",
+  "cot": "2026-12-21",
   "options": "2026-12-23",
   "metals": "2026-12-22",
   "s01b": "2026-12-24",
@@ -26,7 +26,7 @@
  "gates": {
   "pos_twin": {
    "status": "PASSED",
-   "label": "POS twin-test: PASSED (60 barras, 17.0 sem)",
+   "label": "POS twin-test: PASSED (60 barras, 17.3 sem)",
    "bars": 60,
    "from": "2026-08-25",
    "to": "2026-09-29"
@@ -55,7 +55,7 @@
   },
   {
    "sec": "COT · fuera de la página",
-   "text": "EUR CROWD SHORT (LF z -2.31) · GBP STRETCH- (LF z -1.62)"
+   "text": "EUR CROWD SHORT (LF z -2.40) · GBP CROWD SHORT (LF z -2.08) · JPY divergencia LF/AM"
   },
   {
    "sec": "§01-b CTF",
@@ -91,7 +91,7 @@
    "vs_usd_bp": null,
    "real_vs_usd_bp": null,
    "real_vs_usd_z": null,
-   "lf_z": 0.75,
+   "lf_z": 0.76,
    "cot_state": "NEUTRAL"
   },
   {
@@ -112,7 +112,7 @@
    "vs_usd_bp": -177.1,
    "real_vs_usd_bp": -157.3,
    "real_vs_usd_z": -1.33,
-   "lf_z": -2.31,
+   "lf_z": -2.4,
    "cot_state": "CROWD SHORT"
   },
   {
@@ -135,12 +135,14 @@
    "vs_usd_bp": 5.0,
    "real_vs_usd_bp": -93.2,
    "real_vs_usd_z": -2.26,
-   "lf_z": -1.62,
-   "cot_state": "STRETCH-"
+   "lf_z": -2.08,
+   "cot_state": "CROWD SHORT"
   },
   {
    "ccy": "JPY",
-   "flags": [],
+   "flags": [
+    "COT DIV LF/AM"
+   ],
    "nom": 2.7733,
    "real": 0.9378,
    "be": 1.8355,
@@ -154,7 +156,7 @@
    "vs_usd_bp": -226.7,
    "real_vs_usd_bp": -193.2,
    "real_vs_usd_z": -1.28,
-   "lf_z": 0.4,
+   "lf_z": 0.66,
    "cot_state": "NEUTRAL"
   },
   {
@@ -180,7 +182,7 @@
    "vs_usd_bp": -23.2,
    "real_vs_usd_bp": -26.9,
    "real_vs_usd_z": -2.41,
-   "lf_z": 0.43,
+   "lf_z": 0.46,
    "cot_state": "NEUTRAL"
   },
   {
@@ -205,7 +207,7 @@
    "vs_usd_bp": -31.0,
    "real_vs_usd_bp": -26.4,
    "real_vs_usd_z": -1.67,
-   "lf_z": -1.31,
+   "lf_z": -1.19,
    "cot_state": "NEUTRAL"
   },
   {
@@ -224,7 +226,7 @@
    "vs_usd_bp": -130.0,
    "real_vs_usd_bp": -84.0,
    "real_vs_usd_z": -1.32,
-   "lf_z": 0.04,
+   "lf_z": 0.23,
    "cot_state": "NEUTRAL"
   },
   {
@@ -248,18 +250,18 @@
    "vs_usd_bp": -443.8,
    "real_vs_usd_bp": null,
    "real_vs_usd_z": null,
-   "lf_z": -0.91,
+   "lf_z": -0.99,
    "cot_state": "NEUTRAL"
   }
  ],
  "doctor_summary": {
   "priority_counts": {
-   "daily": 22,
+   "daily": 16,
    "weekly": 1,
    "monthly": 0,
    "prohibited": 0
   },
-  "incidents_count": 23,
-  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 22 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 4 publicaciones, cabían 1,\n• [1º/WARNING] actions:fetch_bis_ocr:degraded: Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallba\n• [1º/WARNING] actions:fetch_bis_policy_AU:degraded: Actions fetch_bis_policy_AU: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk \n• [1º/WARNING] actions:fetch_bis_policy_CH:degraded: Actions fetch_bis_policy_CH: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk \n• [1º/WARNING] actions:fetch_bis_policy_GB:degraded: Actions fetch_bis_policy_GB: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk \n• [1º/WARNING] actions:fetch_bis_policy_JP:degraded: Actions fetch_bis_policy_JP: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk "
+  "incidents_count": 17,
+  "telegram_summary": "⚡ <b>Frescura G8</b> (1º Diaria: 16 · 2º Semanal: 1 · 3º Mensual: 0):\n• [1º/WARNING] actions:daily_update:duplicate_turn: mismo feed publicado dos veces en el mismo turno (daily_update: 4 publicaciones, cabían 1,\n• [1º/WARNING] actions:fetch_bis_ocr:degraded: Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallba\n• [1º/WARNING] actions:fetch_bis_policy_AU:degraded: Actions fetch_bis_policy_AU: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk \n• [1º/WARNING] actions:fetch_bis_policy_CH:degraded: Actions fetch_bis_policy_CH: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk \n• [1º/WARNING] actions:fetch_bis_policy_GB:degraded: Actions fetch_bis_policy_GB: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk \n• [1º/WARNING] actions:fetch_bis_policy_JP:degraded: Actions fetch_bis_policy_JP: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk "
  }
 }
