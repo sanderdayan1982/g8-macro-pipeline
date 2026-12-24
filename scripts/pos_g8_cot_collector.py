@@ -75,6 +75,7 @@
 # =============================================================================
 
 import json
+import math
 import re
 import subprocess
 import sys
@@ -388,7 +389,7 @@ def delta_days(days, values, n):
 
 def mean(xs):
     xs = [x for x in xs if x is not None]
-    return sum(xs) / len(xs) if xs else None
+    return math.fsum(xs) / len(xs) if xs else None
 
 
 def stdev(xs):
@@ -396,8 +397,8 @@ def stdev(xs):
     n = len(xs)
     if n < 2:
         return None
-    m = sum(xs) / n
-    return (sum((x - m) ** 2 for x in xs) / n) ** 0.5      # population, like ta.stdev in the Pine script
+    m = math.fsum(xs) / n                                  # fsum: same digits on every Python version
+    return (math.fsum((x - m) ** 2 for x in xs) / n) ** 0.5      # population, like ta.stdev in the Pine script
 
 
 def z_capped(series, win):
