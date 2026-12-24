@@ -67,9 +67,9 @@ def js_functions(text, names):
 DENY = [
     "scripts/acm_g8.py", "scripts/s01b.py", "scripts/dashboard_alerts.py", "scripts/usd_factor.py",
     "scripts/book_risk.py", "scripts/metals_fairvalue_g8.py", "scripts/nzd_tp_synth.py", "scripts/real_yields_g8.py",
-    "scripts/aud_nowcast.py", "scripts/tools/*", "scripts/health_monitor.py", "docs/js/health.js",
+    "scripts/aud_nowcast.py", "scripts/est_tails.py", "scripts/tools/*", "scripts/health_monitor.py", "docs/js/health.js",
     "sources/policy_evidence.json",  # F1: renewals are packaged for OWNER, never silently discarded/AUTO.
-    "sources/freshness_*.csv", "sources/nowcast_aud.json", "tests/test_p8_aud_nowcast.py", "tests/test_exclusions.py", "tests/test_f3_freshness.py", "tests/frozen_data.py",
+    "sources/freshness_*.csv", "sources/nowcast_aud.json", "sources/nowcast_tails.json", "tests/test_p8_aud_nowcast.py", "tests/test_exclusions.py", "tests/test_f3_freshness.py", "tests/frozen_data.py",
     ".github/*",
 ]
 

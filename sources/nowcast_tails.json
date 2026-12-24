@@ -1,0 +1,44 @@
+{
+  "model": "EST_G8_V1",
+  "acta": "docs/actas/ACTA_LOTE2_EST_DIARIA.md",
+  "approved": "Owner, 24 Dec 2026: «SI , TE DOY PERMISO PARA LOS 4 PERMISOS» (4: daily estimate of what is missing for GBP and AUD in §01 and §01-b, labelled EST with its error; the §01-b signal stays on official data)",
+  "description": "Daily estimate of the official series that are not published every day. Last official value + sum of daily changes estimated by OLS without constant on official public drivers. TP10/RNY10 use the exact linear map of the published ACM file, so acm_g8.py is neither changed nor re-estimated. An official observation replaces the estimate as soon as it exists.",
+  "calibration_years": 3,
+  "min_obs": 250,
+  "max_horizon_bd": 15,
+  "GBP": {
+    "source": "BoE yield curves (GBP_BILL_*, RY_G8_GBP)",
+    "gap_6m": ["GB_1Y", "GB_2Y"],
+    "legs": {
+      "Y05": {"file": "GBP_BILL_6M.csv", "col": "CLOSE", "drivers": ["EU_6M", "EU_1Y", "US_2Y", "US_2Y_L1"]},
+      "Y1": {"file": "GBP_BILL_1Y.csv", "col": "CLOSE", "drivers": ["EU_1Y", "EU_2Y", "US_2Y", "US_2Y_L1"]},
+      "Y2": {"file": "GBP_BILL_2Y.csv", "col": "CLOSE", "drivers": ["EU_2Y", "US_2Y", "US_2Y_L1"]},
+      "Y5": {"file": "GBP_BILL_5Y.csv", "col": "CLOSE", "drivers": ["EU_5Y", "EU_2Y", "US_10Y", "US_10Y_L1"]},
+      "Y10": {"file": "GBP_BILL_10Y.csv", "col": "CLOSE", "drivers": ["EU_10Y", "US_10Y", "US_10Y_L1"]},
+      "BE": {"file": "RY_G8_GBP.csv", "col": "BE10", "drivers": ["US_BE", "US_BE_L1", "EU_10Y"]}
+    }
+  },
+  "AUD": {
+    "source": "RBA F2 (weekly) + RBA F1 bills (daily)",
+    "note": "NOM2Y/NOM10/BE10 stay in AUD_NOWCAST.csv (P-8). Here only TP10/RNY10, from the 3M/6M bills and the estimated 2Y/10Y.",
+    "legs": {
+      "B3": {"file": "AUD_BILL_3M.csv", "col": "CLOSE"},
+      "B6": {"file": "AUD_BILL_6M.csv", "col": "CLOSE"},
+      "Y2": {"file": "AUD_NOM_2Y.csv", "col": "Value"},
+      "Y10": {"file": "RY_G8_AUD.csv", "col": "NOM10"}
+    }
+  },
+  "drivers": {
+    "EU_6M": {"file": "EUR_BILL_6M.csv", "col": "CLOSE", "lag_bd": 0},
+    "EU_1Y": {"file": "EUR_BILL_1Y.csv", "col": "CLOSE", "lag_bd": 0},
+    "EU_2Y": {"file": "EUR_BILL_2Y.csv", "col": "CLOSE", "lag_bd": 0},
+    "EU_5Y": {"file": "EUR_BILL_5Y.csv", "col": "CLOSE", "lag_bd": 0},
+    "EU_10Y": {"file": "EUR_BILL_10Y.csv", "col": "CLOSE", "lag_bd": 0},
+    "US_2Y": {"file": "US_BILL_2Y.csv", "col": "CLOSE", "lag_bd": 0},
+    "US_2Y_L1": {"file": "US_BILL_2Y.csv", "col": "CLOSE", "lag_bd": 1},
+    "US_10Y": {"file": "RY_G8_USD.csv", "col": "NOM10", "lag_bd": 0},
+    "US_10Y_L1": {"file": "RY_G8_USD.csv", "col": "NOM10", "lag_bd": 1},
+    "US_BE": {"file": "RY_G8_USD.csv", "col": "BE10", "lag_bd": 0},
+    "US_BE_L1": {"file": "RY_G8_USD.csv", "col": "BE10", "lag_bd": 1}
+  }
+}
