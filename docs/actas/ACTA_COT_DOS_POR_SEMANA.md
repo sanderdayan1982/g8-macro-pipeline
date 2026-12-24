@@ -37,3 +37,13 @@ GBP pasa de STRETCH− a **CROWD SHORT**: es el informe nuevo, no un cambio de u
 ## Queda fuera
 - `time_in_state` sigue contando **informes**, no semanas.
 - El timer del VPS lo instala ENZO (ver la guía, apartado 12).
+
+## Instalación en el VPS (ENZO, orden t764u de Sander, 24-dic-2026)
+
+- Hora de instalación: **24-dic-2026 22:00:12 UTC = 23:00:12 WAT**, antes del plazo (mié 30-dic 21:05 UTC).
+- Vía: `enzo_ops_deploy.py --admin c9f5ba00` (merge del PR #127 de g8-macro-data). El «deploy» normal se rechazó por Check B (cambia `systemd/g8-port-run.timer`, va con g8-admin). Dry-run previo: solo diferían `bin/g8_port_run_vps.py` y `systemd/g8-port-run.timer`; protegido 0. Resultado: ok, 81/81 iguales a main, `g8-port-run.timer` reiniciado.
+- Copia previa del timer y del script anteriores en `/srv/g8/archive/cot2x-20261224/`.
+- `g8_port_run_vps.py` instalado: sha256 `22f829504a4682d6aaf715f25eb1ed3b82710ede5198e4e27b4fc976d8c3812b`, igual a `origin/main` de g8-macro-data; `py_compile` OK.
+- `g8-port-run.timer` instalado: sha256 `95c0721b24984838384a00a743227829e4a0460390e5390f44b08a3bd190977c`, igual a `origin/main`; `daemon-reload` hecho; `enabled` y `active (waiting)`.
+- Seis turnos: lun 21:05 UTC (22:05 WAT), mar 09:05 UTC (10:05 WAT), mié 21:05 UTC (22:05 WAT), jue 09:05 UTC (10:05 WAT), vie 21:05 UTC (22:05 WAT), sáb 09:05 UTC (10:05 WAT). Siguiente disparo: vie 25-dic-2026 21:05 UTC (22:05 WAT).
+- El reinicio disparó una ejecución de recuperación (`Persistent=true`) a las 22:00:11 UTC, por el turno nuevo del mié 23-dic que aún no existía. Terminó bien a las 22:01:36 UTC: `COT_RESULT wrote=0`, todos los pasos rc=0.
