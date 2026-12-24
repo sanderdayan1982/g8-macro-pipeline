@@ -50,3 +50,37 @@ def verify_overlap(rows, published):
     if len(common) < 20 or any(abs(candidate[d]-old[d]) > 0.00005 for d in common):
         raise ValueError('BIS bulk: 20 matching observations required before fallback publication')
     return len(common)
+
+
+# ── Cortacircuitos del BIS entre pasos del mismo job (lote 1, 24-dic-2026) ─────────────────────────────────────
+# Cinco pasos piden la misma API. Si el primero agota sus reintentos, los demás no repiten la espera completa:
+# hacen UN intento y siguen con bulk / banco central directo / decisiones, igual que antes. Solo actúa donde el
+# workflow lo pide (G8_BIS_BREAKER=1 en daily_update.yml). Sin esa variable (ejecución manual, tests) o sin fichero
+# de marca (primer paso) el comportamiento es el de siempre.
+DOWN_FLAG = 'g8_bis_api_down'
+
+
+def _flag_path():
+    import os
+    base = os.environ.get('RUNNER_TEMP')
+    return os.path.join(base, DOWN_FLAG) if base and os.environ.get('G8_BIS_BREAKER') == '1' else None
+
+
+def api_is_down():
+    import os
+    p = _flag_path()
+    return bool(p) and os.path.exists(p)
+
+
+def mark_api_down():
+    p = _flag_path()
+    if p:
+        with open(p, 'w', encoding='utf-8') as fh:
+            fh.write('down\n')
+
+
+def api_requests(ctx):
+    if api_is_down():
+        print('BIS API marcada caída por un paso anterior del job: un solo intento')
+        return ctx.requests(provider='bis', max_attempts=1)
+    return ctx.requests(provider='bis')

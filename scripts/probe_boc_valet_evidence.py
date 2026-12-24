@@ -39,7 +39,7 @@ VALET_URL = (
     "https://www.bankofcanada.ca/valet/observations/%s/csv?recent=30" % SERIES
 )
 RY_FNAME = "RY_G8_CAD.csv"
-RY_SERIES = ("BD.CDN.LONG.DQ.YLD", "BD.CDN.RRB.DQ.YLD")
+RY_SERIES = ("BD.CDN.10YR.DQ.YLD", "BD.CDN.LONG.DQ.YLD", "BD.CDN.RRB.DQ.YLD")
 RY_VALET_URL = (
     "https://www.bankofcanada.ca/valet/observations/group/bond_yields_benchmark/csv?recent=30"
 )

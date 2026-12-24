@@ -32,6 +32,7 @@ jobs:
     env:
       G8_JOB: daily
       G8_JOB_RESERVE_S: '780'
+      G8_BIS_BREAKER: '1'   # lote 1: si la API del BIS agota sus reintentos, los demás pasos BIS hacen un solo intento
       # R2-1: cada paso g8step copia data/ antes de ejecutarse y, al terminar, restaura al último válido lo que
       # quede vacío, ilegible, retrocedido o escrito por un paso cortado → «git add data/» solo ve salidas válidas.
       G8_STEP_GUARD: data
@@ -111,39 +112,6 @@ jobs:
         run: python scripts/tools/g8step.py --name corra --cap 240 -- python scripts/fetch_corra.py
         continue-on-error: true
         id: corra
-
-      - name: Fetch NZD OCR via BIS (NZD reference)
-        timeout-minutes: 6
-        run: python scripts/tools/g8step.py --name bis_ocr --cap 240 -- python scripts/fetch_bis_ocr.py
-        continue-on-error: true
-        id: ocr
-        env:  # t655u: aviso Telegram si una decisión verificada no se refleja en la serie oficial
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-
-      - name: Fetch BoE Bank Rate via BIS (GBP policy)
-        timeout-minutes: 6
-        run: python scripts/tools/g8step.py --name bis_gb --cap 240 -- python scripts/fetch_bis_policy.py GB
-        continue-on-error: true
-        id: gb_policy
-
-      - name: Fetch BoJ Policy Rate via BIS (JPY policy)
-        timeout-minutes: 6
-        run: python scripts/tools/g8step.py --name bis_jp --cap 240 -- python scripts/fetch_bis_policy.py JP
-        continue-on-error: true
-        id: jp_policy
-
-      - name: Fetch SNB Policy Rate via BIS (CHF policy)
-        timeout-minutes: 6
-        run: python scripts/tools/g8step.py --name bis_ch --cap 240 -- python scripts/fetch_bis_policy.py CH
-        continue-on-error: true
-        id: ch_policy
-
-      - name: Fetch RBA Cash Rate via BIS (AUD policy)
-        timeout-minutes: 6
-        run: python scripts/tools/g8step.py --name bis_au --cap 240 -- python scripts/fetch_bis_policy.py AU
-        continue-on-error: true
-        id: au_policy
 
       - name: Fetch US Bills (3M/6M/1Y/2Y)
         timeout-minutes: 6
@@ -298,6 +266,42 @@ jobs:
         continue-on-error: true
         timeout-minutes: 2
         run: python scripts/tools/g8step.py --name aud_nowcast --cap 60 -- python scripts/aud_nowcast.py
+
+      # ── Tipos oficiales (BIS) AL FINAL de la descarga (lote 1, 24-dic-2026). Cambian ~8 veces al año y ya tienen
+      # banco central directo + decisiones verificadas. Con stats.bis.org caído (503 desde el 23-dic) sus cinco pasos
+      # gastaban ~750 s y dejaban SIN TIEMPO a ACM, reales y estimación AUD (§01 / §01-b): 9-14 pasos omitidos.
+      - name: Fetch NZD OCR via BIS (NZD reference)
+        timeout-minutes: 6
+        run: python scripts/tools/g8step.py --name bis_ocr --cap 240 -- python scripts/fetch_bis_ocr.py
+        continue-on-error: true
+        id: ocr
+        env:  # t655u: aviso Telegram si una decisión verificada no se refleja en la serie oficial
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Fetch BoE Bank Rate via BIS (GBP policy)
+        timeout-minutes: 6
+        run: python scripts/tools/g8step.py --name bis_gb --cap 240 -- python scripts/fetch_bis_policy.py GB
+        continue-on-error: true
+        id: gb_policy
+
+      - name: Fetch BoJ Policy Rate via BIS (JPY policy)
+        timeout-minutes: 6
+        run: python scripts/tools/g8step.py --name bis_jp --cap 240 -- python scripts/fetch_bis_policy.py JP
+        continue-on-error: true
+        id: jp_policy
+
+      - name: Fetch SNB Policy Rate via BIS (CHF policy)
+        timeout-minutes: 6
+        run: python scripts/tools/g8step.py --name bis_ch --cap 240 -- python scripts/fetch_bis_policy.py CH
+        continue-on-error: true
+        id: ch_policy
+
+      - name: Fetch RBA Cash Rate via BIS (AUD policy)
+        timeout-minutes: 6
+        run: python scripts/tools/g8step.py --name bis_au --cap 240 -- python scripts/fetch_bis_policy.py AU
+        continue-on-error: true
+        id: au_policy
 
       # ── 5c. Dashboard alerts (Telegram, one message/day only on change) ───
       # v1.0 2026-09-12: reads repo data only (no downloads, $0). State lives in

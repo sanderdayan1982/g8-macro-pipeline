@@ -299,6 +299,9 @@ FLOORS = [("USD", "SOFR.csv", "FLOOR_USD.csv", "IORB"),
 
 
 def floor_badge(bp):
+    # (2.77 - 2.75) * 100 = 2.0000000000000018: se quita el ruido binario antes de comparar con el umbral.
+    # 4 decimales de pb: un +2.01 real sigue siendo TIGHT. Misma regla en docs/index.html (row).
+    bp = round(bp, 4)
     return "PRESSURE" if bp > FLOOR_PRESS_BP else "TIGHT" if bp > FLOOR_TIGHT_BP else "AMPLE"
 
 
@@ -1275,6 +1278,15 @@ def build_brief(st, wall_lines):
     # as-of por capa
     rates = [d for d in (_last_date("RY_G8_%s.csv" % c, "NOM10") for c in ("USD", "EUR", "GBP", "JPY", "CAD", "AUD")) if d]
     b["as_of"]["rates"] = max(rates) if rates else None
+    # La fecha más nueva tapaba la pata más vieja (24-dic: «rates 24» con GBP del 17). Se publica también la más
+    # antigua y la fecha de cada divisa; «rates» no cambia de significado para no romper lectores.
+    by_ccy = {c: _last_date("RY_G8_%s.csv" % c, "NOM10") for c in ("USD", "EUR", "GBP", "JPY", "CAD", "AUD", "NZD")}
+    by_ccy = {c: d for c, d in by_ccy.items() if d}
+    if by_ccy:
+        oldest = min(by_ccy.values())
+        b["as_of"]["rates_oldest"] = oldest
+        b["as_of"]["rates_oldest_ccy"] = [c for c, d in by_ccy.items() if d == oldest]
+        b["as_of"]["rates_by_ccy"] = by_ccy
     js = read_json("pos_g8_cot.json") or {}
     b["as_of"]["cot"] = js.get("report_date")
     oj = read_json("OPTIONS_SURFACE.json") or {}

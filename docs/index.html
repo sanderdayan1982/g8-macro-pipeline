@@ -2523,7 +2523,8 @@ function loadCbCalendar() {
 }
 
 function row(p, s, pol) {
-    var v = s.map(function (x) { return x.v; });
+    /* +2.0 bp, not 2.0000000000000018 (= (2.77 - 2.75) * 100): same spread, same badge in every currency */
+    var v = s.map(function (x) { return Math.round(x.v * 1e4) / 1e4; });
     var n = v.length, last = v[n - 1];
     var d1w = n > 5 ? last - v[n - 6] : null;
     var d1m = n > 21 ? last - v[n - 22] : null;
@@ -3352,6 +3353,16 @@ function briefSec(sec, numbering) {
         .replace('§10', '§07')
         .replace('§METALES', '§04/§05');
 }
+/* The newest leg used to hide the oldest one (24 Dec: "rates 24 Dec" with GBP dated 17 Dec). */
+function ratesLabel(a) {
+    var out = esc(a.rates || '—'), old = a.rates_oldest, ccy = a.rates_oldest_ccy || [];
+    if (old && a.rates && old < a.rates) out += ' <span style="color:#fdb813">· oldest ' + esc(ccy.join('/')) + ' ' + esc(old) + '</span>';
+    return out;
+}
+function ratesTitle(a) {
+    var m = a.rates_by_ccy || {}, k = Object.keys(m);
+    return k.length ? ' title="10Y data date by currency: ' + k.map(function (c) { return esc(c + ' ' + m[c]); }).join(' · ') + '"' : '';
+}
 function render(b) {
     var el = document.getElementById('brief-body');
     var a = b.as_of || {}, g = b.gates || {};
@@ -3364,7 +3375,7 @@ function render(b) {
         up.title = 'Última publicación del pipeline (brief.json)' + (age.h != null ? ' · hace ' + age.h.toFixed(1) + ' h' : '') + (age.late ? ' · ATRASADO' : '');
     }
     var h = '<div class="brief-asof">' +
-        '<span>Rates <b>' + esc(a.rates || '—') + '</b></span>' +
+        '<span' + ratesTitle(a) + '>Rates <b>' + ratesLabel(a) + '</b></span>' +
         '<span>COT <b>' + esc(a.cot || '—') + '</b></span>' +
         '<span>Options <b>' + esc(a.options || '—') + '</b></span>' +
         '<span>Metals <b>' + esc(a.metals || '—') + '</b></span>' +
@@ -3434,7 +3445,7 @@ function render(b) {
     var chips = document.getElementById('asof-chips');
     if (chips) {
         var pt = g.pos_twin || {}, cls = pt.status === 'PASSED' ? '' : pt.status === 'FAILED' ? 'g-bad' : 'g-warn';
-        chips.innerHTML = '<span>rates <b>' + esc(a.rates || '—') + '</b></span><span>COT <b>' + esc(a.cot || '—') + '</b></span>' +
+        chips.innerHTML = '<span' + ratesTitle(a) + '>rates <b>' + ratesLabel(a) + '</b></span><span>COT <b>' + esc(a.cot || '—') + '</b></span>' +
             '<span>options <b>' + esc(a.options || '—') + '</b></span><span>metals <b>' + esc(a.metals || '—') + '</b></span>' +
             '<span class="' + cls + '">twin POS ' + esc(pt.status || '—') + '</span>' +
             (age.late ? '<span class="g-bad">BRIEF ATRASADO</span>' : '') +

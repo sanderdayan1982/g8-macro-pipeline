@@ -170,6 +170,7 @@ class Guard(object):
             if not why:
                 kept.append(rel)
                 continue
+            no_news = status not in ABRUPT and old is not None and _acm_same_day_rerun(old, new)
             if self._skipped(rel):
                 unrestorable.append({"file": rel, "reason": why + " (directorio sin copia previa)"})
                 continue
@@ -181,6 +182,10 @@ class Guard(object):
                     os.replace(tmp, new)
                 elif os.path.exists(new):
                     os.remove(new)
+                if no_news:
+                    # Repetición sin dato nuevo: se queda el fichero anterior, que es el completo. No es un fallo.
+                    print("%s: sin dato nuevo; se conserva el anterior (%s)" % (rel, why))
+                    continue
                 restored.append({"file": rel, "reason": why, "action": "restaurado" if old else "retirado (nuevo)"})
             except OSError as e:
                 unrestorable.append({"file": rel, "reason": "%s; restauración fallida: %s" % (why, e)})
@@ -284,6 +289,29 @@ def _acm_window_roll(o, n):
     new_min = min(n.rows)
     removed = [d for d in o.rows if d not in n.rows]
     return bool(removed) and all(d < new_min for d in removed)
+
+
+ACM_RERUN_MAX = 5     # filas viejas que pueden salir de la ventana al repetir el cálculo sin dato nuevo
+
+
+def _acm_same_day_rerun(old, new):
+    """True si ACM_G8_*.csv se repitió sin dato nuevo y solo perdió, por la ventana de 5 años, sus filas más viejas.
+
+    La ventana avanza cada día natural; el dato, no. EUR el 23 y 24-dic-2026: misma fecha máxima y una fila menos
+    (20211224) → incidencia con el dato correcto. validate() sigue rechazando ese fichero y no se pierde
+    ninguna fila: se conserva el anterior. Con hueco interior, retroceso o más filas perdidas, sigue siendo fallo."""
+    try:
+        if not _is_acm_g8_csv(new):
+            return False
+        from g8common import series as S
+        o, n = S.parse(_read(old)), S.parse(_read(new))
+    except (OSError, ValueError):
+        return False
+    if o is None or n is None or not n.rows or n.max_date != o.max_date:
+        return False
+    new_min = min(n.rows)
+    removed = [d for d in o.rows if d not in n.rows]
+    return 0 < len(removed) <= ACM_RERUN_MAX and all(d < new_min for d in removed) and set(n.rows) <= set(o.rows)
 
 
 def validate(old, new):
