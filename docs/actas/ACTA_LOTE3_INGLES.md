@@ -16,3 +16,11 @@ Motores, fórmulas, umbrales, señales, ficheros de datos, mensajes de Telegram.
 
 ## Tests
 Los tests que fijaban texto en español pasan al texto inglés, cada línea con su comentario de orden. Ninguna cifra ni regla esperada cambia. Nuevo: `tests/test_lote3_english.py`.
+
+## Retoques tras ver la página privada (24-dic-2026, v2.8.1)
+Captura de la privada enviada por Sander. Solo pantalla; ningún cálculo cambia:
+- Frase «N rendimientos válidos del contrato» (solo visible en la privada) → inglés; `PIN≤0.5%` con punto.
+- Tabla IV30-G8: RV21, VRP y Regime quedaban fuera de la pantalla sin desplazamiento. Ahora caben o se desplazan.
+- Metales: «RICH vs fair» salía del z y contradecía a DEV (plata: z +0.13 con precio 13.2 % por debajo). Ahora «vs own history».
+- Línea DAILY (B2): se avisa de que el z diario y el semanal van en escalas distintas (oro: +0.99 el martes 22, −0.24 el 21 y el 23).
+**Pendiente de decisión del propietario (metodología):** unificar la escala del z diario B2.
