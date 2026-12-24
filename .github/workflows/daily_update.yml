@@ -317,6 +317,14 @@ jobs:
         continue-on-error: true
         id: au_policy
 
+      # Orden de Sander (25-dic-2026): cada día se compara el tipo con la web oficial de los cinco bancos. Si coincide,
+      # la vigencia se renueva sola (máx. 7 días y nunca más allá de la próxima reunión). Si no, no renueva y avisa.
+      - name: Comprobacion diaria de tipos oficiales (webs de los bancos centrales)
+        timeout-minutes: 3
+        run: python scripts/tools/g8step.py --name policy_check --cap 120 -- python scripts/policy_daily_check.py
+        continue-on-error: true
+        id: policy_check
+
       # ── 5c. Dashboard alerts (Telegram, one message/day only on change) ───
       # v1.0 2026-09-12: reads repo data only (no downloads, $0). State lives in
       # data/alerts/state.json and is committed by the step below (git add data/).

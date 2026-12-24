@@ -83,7 +83,7 @@ Completa el mandato t683u/t687u (`docs/MANTENIMIENTO_ENZO_t683u.md`), que sigue 
 
 | Cuándo | Qué | Cómo |
 |---|---|---|
-| Cada pasada | Tipos oficiales en `sources/policy_evidence.json`: mira `expires_at` de cada banco | Si caduca en menos de 24 h, **abre la web del banco central**, confirma tipo y fecha, y renueva con esa prueba. Nunca alargues la fecha sin mirar la web |
+| Cada pasada | Tipos oficiales: **se comprueban solos** cada día (sección 14) | No renueves nada a mano si `data/_ingest/policy_check.json` dice `MATCH`. Actúa solo si dice `MISMATCH` o `UNREADABLE` |
 | Antes del 1 de diciembre | Calendarios del año siguiente en `sources/calendars.csv` | Festivos desde la web oficial de cada uno. Añade también 24 y 31-dic a `BBK_PAR_CLOSED` (un test lo recuerda) |
 | 4-ene-2027 | GBP 0.5Y del BoE | Si vuelve a publicarse, entra solo. Comprueba que `GBP_BILL_6M` avanza |
 
@@ -146,3 +146,18 @@ Si no está instalado antes del **miércoles 30-dic 21:05 UTC**, el informe del 
 | RV21 con dos contratos debajo, p. ej. `9 d 6EH7 + 12 d 6EZ6` | Acaba de cambiar el contrato trimestral | Nada. En 21 sesiones queda uno solo |
 
 Si el aviso sigue en rojo (`DQM … STALE/DEAD`), `health.json` **no** ha podido probar la pausa: ahí sí hay que mirar.
+
+## 14. Tipos de los cinco bancos: comprobación diaria automática (desde el 25-dic-2026)
+
+Orden de Sander. `scripts/policy_daily_check.py` corre en la pasada diaria (lun–vie, 21:30 UTC). Mira la web oficial del BoE, BoJ, SNB y RBA. Del RBNZ lee su libro B2, que ya descarga el VPS: su página bloquea programas (403). **Ese bloqueo se respeta: no lo rodees.**
+
+| Resultado en `data/_ingest/policy_check.json` | Qué significa | Qué haces |
+|---|---|---|
+| `MATCH` | La web oficial y nuestro tipo coinciden. Vigencia renovada (máx. 7 días y nunca más allá de la próxima reunión) | Nada |
+| `WAIT_DECISION` | Hoy hay reunión y aún no son las 21:00 UTC | Nada |
+| `UNREADABLE` | La web no respondió o cambió de diseño. No se renueva; la anterior vale hasta su caducidad | Un día suelto: espera. Dos días seguidos: abre la web a mano. Si cambió el diseño, arregla el lector con un extracto real como test |
+| `MISMATCH` | La web oficial dice otro tipo u otra fecha de reunión | **El mismo día.** Abre el comunicado oficial. Si hubo decisión, prepara el cambio de `sources/policy_evidence.json` (tipo, fecha efectiva, fuente) y su fila en `data/manual/policy_decisions.csv` para que Sander lo apruebe |
+
+La prueba de cada consulta (URL, hora, texto leído, huella) está en `data/_ingest/policy_check_log.jsonl`. Solo crece: no lo edites ni lo borres.
+
+**Nunca:** escribir `MATCH` a mano, alargar una caducidad, ni dejar que un programa cambie el tipo de `policy_evidence.json`.

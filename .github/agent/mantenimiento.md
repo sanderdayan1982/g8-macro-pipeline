@@ -167,6 +167,11 @@ Una discordancia exige investigar la decisión más reciente, no forzar el valor
 El calendario no excluye decisiones extraordinarias: la comprobación periódica
 sigue siendo necesaria. La compuerta existente conserva revisión para ese JSON.
 
+Desde el 25-dic-2026 (orden de Sander) `scripts/policy_daily_check.py` renueva cada día la VIGENCIA contra la web
+oficial y guarda la prueba en `data/_ingest/policy_check_log.jsonl`. Con `MATCH` en `data/_ingest/policy_check.json` no
+propongas otra renovación. Con `MISMATCH` investiga la decisión. Ese programa nunca cambia el tipo ni
+`sources/policy_evidence.json`; tú tampoco escribas a mano en `policy_check.json`.
+
 F1 (OWNER): si verificaste una renovación de `sources/policy_evidence.json`,
 guarda las URLs oficiales concretas, la fecha de consulta, el tipo y la próxima
 reunión en un acta `ACTA_AGENTE_*`. Compara el tipo con la serie/decisión vigente;

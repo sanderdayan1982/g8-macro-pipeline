@@ -469,7 +469,8 @@ def build(root, now, report=None, require_vps_status=False):
             regs.setdefault(r["primary_access"][5:], []).append(r)
     with (root / "sources/freshness_rules.csv").open() as f:
         cadence = {name: r['frequency'] for r in csv.DictReader(f) for name in r['files'].split(';') if name}
-    policy = E.read_json(root / "sources/policy_evidence.json").get("policies", {})
+    policy = E.with_daily_checks(E.read_json(root / "sources/policy_evidence.json").get("policies", {}),
+                                 E.read_json(root / "data/_ingest/policy_check.json"))
     items = []
     for row in report["outputs"]:
         item = {k: row.get(k) for k in ("file", "state", "have_max", "expected_obs", "calendar", "basis", "reason", "cause")}
