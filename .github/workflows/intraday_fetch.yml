@@ -21,6 +21,9 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      G8_BIS_BREAKER: '1'   # igual que daily_update.yml: con la API del BIS caída, solo el primer paso espera los reintentos
+      G8_ECB_RECHECK: '1'   # si el BCE responde con un día menos del ya publicado, segunda consulta (g8common/ecb_fresh.py)
     steps:
       - uses: actions/checkout@v4
         with:

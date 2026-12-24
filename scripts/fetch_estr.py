@@ -25,6 +25,7 @@ from urllib.parse import urlencode
 import io
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from g8common import ecb_fresh as _ecb  # noqa: E402  (segunda consulta si el BCE responde atrasado)
 from g8common import ingest as _ingest  # noqa: E402  (lote 3: HTTP con reintentos + publicación segura)
 
 requests = None   # lo asigna main(): sustituto de requests.get basado en g8http
@@ -140,6 +141,12 @@ def main() -> int:
         return _ctx.finish(1)
 
     _rep = _ctx.publish(OUTPUT_PATH.name, render_csv(rows), retain_from=date_from.strftime("%Y%m%d"))
+    # Lo recibido queda guardado antes de preguntar otra vez: si el BCE tarda y el paso se corta, no se pierde nada.
+    fixed = _ecb.recheck({"WT": rows}, "EST", "B.EU000A2X2A25.{}", "08:00",
+                         _ctx.requests(provider='ecb', max_attempts=1))["WT"]
+    if len(fixed) > len(rows):
+        rows = fixed
+        _rep = _ctx.publish(OUTPUT_PATH.name, render_csv(rows), retain_from=date_from.strftime("%Y%m%d"))
 
     print(f"Publicación {OUTPUT_PATH.name}: {_rep['status']} {_rep.get('detail', '')}")
     print(f"Descarga: {len(rows)} filas para {OUTPUT_PATH.name}")

@@ -16,7 +16,9 @@ GROUPS = {
            ("eur_real", "fetch_eur_real.py"), ("real_yields", "real_yields_g8.py", "GBP"),
            ("chf_cpi", "fetch_chf_cpi.py")],              # acta P-10: IPC suizo (BFS publica ~06:30Z)
     "US": [("sofr", "fetch_sofr.py"), ("corra", "fetch_corra.py"),
-           ("cad_bills", "fetch_cad_bills.py"), ("floors", "fetch_floor_spreads.py"),
+           # 24-dic-2026: segunda oportunidad del BCE el mismo día (la de las 13:17Z puede traer una respuesta atrasada).
+           ("estr", "fetch_estr.py"), ("eur_bills", "fetch_eur_bills.py"),
+           ("cad_bills", "fetch_cad_bills.py"), ("cad_2y", "fetch_cad_2y.py"), ("floors", "fetch_floor_spreads.py"),
            ("acm_tp", "fetch_acm.py"), ("bis_gb", "fetch_bis_policy.py", "GB"),
            ("bis_jp", "fetch_bis_policy.py", "JP"), ("bis_ch", "fetch_bis_policy.py", "CH"),
            ("bis_au", "fetch_bis_policy.py", "AU"), ("bis_ocr", "fetch_bis_ocr.py")],

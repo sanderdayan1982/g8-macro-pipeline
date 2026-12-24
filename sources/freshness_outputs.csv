@@ -81,7 +81,7 @@ ACM_G8_EUR.csv,ACM_DERIVED,,UTC,,EUR_BILL_3M.csv;EUR_BILL_6M.csv;EUR_BILL_1Y.csv
 ACM_G8_JPY.csv,ACM_DERIVED,,UTC,,JPY_BILL_1Y.csv;JPY_BILL_2Y.csv;JPY_BILL_3Y.csv;JPY_BILL_5Y.csv;JPY_BILL_10Y.csv,,MoF (tramos largos),step:acm_g8,
 ACM_G8_GBP.csv,ACM_DERIVED,,UTC,,GBP_BILL_6M.csv;GBP_BILL_1Y.csv;GBP_BILL_2Y.csv;GBP_BILL_5Y.csv;GBP_BILL_10Y.csv,,,step:acm_g8,
 ACM_G8_CAD.csv,ACM_DERIVED,,UTC,,CAD_BILL_3M.csv;CAD_BILL_6M.csv;CAD_BILL_1Y.csv,,BoC Valet (tramos largos),step:acm_g8,
-ACM_G8_AUD.csv,ACM_DERIVED,,UTC,,AUD_BILL_3M.csv;AUD_BILL_6M.csv,,RBA (tramos largos),step:acm_g8,
+ACM_G8_AUD.csv,ACM_DERIVED,,UTC,,AUD_BILL_3M.csv;AUD_BILL_6M.csv;RY_G8_AUD.csv,,RBA (tramos largos),step:acm_g8,
 ACM_G8_NZD.csv,ACM_DERIVED,,UTC,,NZD_BILL_90D.csv;NZD_BOND_1Y.csv;NZD_BOND_2Y.csv;NZD_BOND_5Y.csv;NZD_BOND_10Y.csv,,,step:acm_nzd,
 ACM_G8_CHF.csv,ACM_DERIVED,,UTC,,CHF_SPOT_1Y.csv;CHF_SPOT_2Y.csv;CHF_SPOT_3Y.csv;CHF_SPOT_4Y.csv;CHF_SPOT_5Y.csv;CHF_SPOT_6Y.csv;CHF_SPOT_7Y.csv;CHF_SPOT_8Y.csv;CHF_SPOT_9Y.csv;CHF_SPOT_10Y.csv;CHF_NOM_10Y.csv,CHF_NOM_10Y.csv,,step:acm_chf,Salida diaria (nowcast): la marca CHF_NOM_10Y; la curva CH_SPOT es mensual y no fija la fecha exigible
 RY_G8_NZD.csv,RY_NZD,NZ,UTC,,NZD_BOND_10Y.csv;NZD_IIB_2030.csv;NZD_IIB_2035.csv;NZD_IIB_2040.csv;NZD_IIB_2050.csv,NZD_BOND_10Y.csv,,step:real_yields,NOM10 diario de la B2; los IIB se interpolan
@@ -135,7 +135,7 @@ CHF_SPOT_28Y_DAILY.csv,CHF_SPOT_SNB1A,CH,Europe/Zurich,,,,,vps:snb1a,t334u
 CHF_SPOT_29Y_DAILY.csv,CHF_SPOT_SNB1A,CH,Europe/Zurich,,,,,vps:snb1a,t334u
 CHF_SPOT_30Y_DAILY.csv,CHF_SPOT_SNB1A,CH,Europe/Zurich,,,,,vps:snb1a,t334u
 CHF_CURVE_MONTH_END_CONTROL.csv,CHF_CURVE_MONTH_END,CH,Europe/Zurich,,,,,vps:snb1a,t334u: control de fin de mes vs rendeiduebd
-DE_10Y_PAR_DAILY.csv,DE10Y_PAR,TARGET,Europe/Berlin,,,,,scripts:fetch_sovereign_10y_daily,t334u
+DE_10Y_PAR_DAILY.csv,DE10Y_PAR,TARGET|BBK_PAR_CLOSED,Europe/Berlin,,,,,scripts:fetch_sovereign_10y_daily,t334u
 ES_10Y_DAILY.csv,ES10Y_DAILY,TARGET,Europe/Madrid,,,,,scripts:fetch_sovereign_10y_daily,t334u
-ES_DE_10Y_SPREAD_DAILY.csv,ES_DE_10Y_SPREAD,TARGET,Europe/Berlin,,DE_10Y_PAR_DAILY.csv;ES_10Y_DAILY.csv,DE_10Y_PAR_DAILY.csv;ES_10Y_DAILY.csv,,scripts:fetch_sovereign_10y_daily,t334u: misma sesión
+ES_DE_10Y_SPREAD_DAILY.csv,ES_DE_10Y_SPREAD,TARGET|BBK_PAR_CLOSED,Europe/Berlin,,DE_10Y_PAR_DAILY.csv;ES_10Y_DAILY.csv,DE_10Y_PAR_DAILY.csv;ES_10Y_DAILY.csv,,scripts:fetch_sovereign_10y_daily,t334u: misma sesión
 SWPT.csv,SWPT,US,America/New_York,,,,,scripts:fetch_swpt,t336u

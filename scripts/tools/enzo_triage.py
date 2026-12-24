@@ -7,13 +7,14 @@ Guía completa: docs/GUIA_REPARACION_ENZO.md
 Uso:  python3 scripts/tools/enzo_triage.py [--json]
 
 Acciones: DEJAR (no hay avería) · ESPERAR (se cierra en la próxima pasada) · RELANZAR · DESDE_VPS (la web bloquea a
-GitHub) · ARREGLAR (código o formato). La separación TO CHECK / RETRY es la misma que docs/js/health.js.
+GitHub) · ARREGLAR (código o formato). La separación TO CHECK / WAITING / RETRY es la misma que docs/js/health.js.
 """
 import argparse
 import glob
 import json
 import os
 import sys
+from datetime import date, timedelta
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ON_TIME = {"CURRENT", "NO_PUBLICATION", "PENDING_TIME_UNKNOWN", "DUE", "NOT_MONITORED"}
@@ -35,6 +36,29 @@ def is_retry(x):
     flags = x.get("flags") or []
     behind = bool(x.get("expected_obs")) and str(x.get("have_max") or "") < str(x["expected_obs"])
     return "LAST_FETCH_FAILED" in flags and set(flags) <= MILD and x.get("state") in ON_TIME and not behind
+
+
+def weekdays(a, b):
+    try:
+        d, end = date.fromisoformat(a), date.fromisoformat(b)
+    except (TypeError, ValueError):
+        return 99
+    n = 0
+    while d < end and n < 99:
+        d += timedelta(days=1)
+        n += d.weekday() < 5
+    return n
+
+
+def is_waiting(x):
+    """La fuente oficial no lo ha publicado (misma regla que isWaiting en docs/js/health.js): hueco declarado, o UN día
+    hábil que falta después de haberlo pedido a su hora. Dos días, una descarga fallida o causa desconocida: se revisa."""
+    if "LAST_FETCH_FAILED" in (x.get("flags") or []):
+        return False
+    if x.get("status") == "SOURCE_GAP":
+        return True
+    return (x.get("state") == "OVERDUE" and x.get("cause") == "CONSULTADA_SIN_NOVEDAD"
+            and weekdays(x.get("have_max"), x.get("expected_obs")) == 1)
 
 
 def fetch_index(data):
@@ -70,6 +94,8 @@ def decide(x, gaps, fetchers, feeds=None):
         return "DEJAR", "el ACM de GBP necesita el punto 0.5Y que el BoE no publica; la página muestra EST"
     if waits_for_source(x, feeds or {}):
         return "DEJAR", "llega hasta donde publica su curva oficial (%s); espera la próxima publicación" % x.get("have_max")
+    if is_waiting(x):
+        return "ESPERAR", "se pidió a su hora y la fuente aún no lo tenía (último %s); si mañana falta otro día, RELANZAR" % x.get("have_max")
     job, cls = fetchers.get(f, (None, None))
     if cls == "FAIL_ACCESS":
         return "DESDE_VPS", "%s: 403, la web bloquea a GitHub; usar el respaldo oficial o el VPS, no tocar el lector" % job

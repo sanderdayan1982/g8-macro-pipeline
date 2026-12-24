@@ -38,7 +38,15 @@ Completa el mandato t683u/t687u (`docs/MANTENIMIENTO_ENZO_t683u.md`), que sigue 
 | **DESDE_VPS** | Usa el respaldo oficial ya registrado, o descarga desde el VPS si a él no lo bloquean | Cambiar el lector: el formato no ha cambiado. No sortear el bloqueo |
 | **ARREGLAR** | Abre la fuente oficial, mira qué cambió, corrige el lector y añade un test con un trozo real del fichero nuevo | Inventar o copiar valores a mano |
 
-**Cabecera del dashboard:** `TO CHECK` es lo que hay que mirar. `RETRY` es dato en su fecha con un intento fallido: DEJAR.
+**Cabecera del dashboard (v2.8.3), tres grupos:**
+
+| Grupo | Qué significa | Tu trabajo |
+|---|---|---|
+| `TO CHECK` | Falta un dato y no sabemos que sea culpa de la fuente | **Solo este grupo se trabaja** |
+| `WAITING FOR SOURCE` | Lo pedimos a su hora y la fuente oficial aún no lo tiene (falta **un** día hábil), o declara un hueco | Nada. Si falta un segundo día, pasa solo a `TO CHECK` |
+| `RETRY` | Dato en su fecha; falló el último intento | Nada |
+
+`enzo_triage.py` usa las mismas reglas que la página. Si cambias una, cambia la otra en el mismo PR (lo vigila un test).
 
 ## 4. Antes de escribir código, tres preguntas
 
@@ -62,13 +70,32 @@ Completa el mandato t683u/t687u (`docs/MANTENIMIENTO_ENZO_t683u.md`), que sigue 
 - **CHF:** la curva del SNB es de fin de mes y el IPC es mensual. Que no cambien en semanas es normal.
 - **BIS caído:** entra solo el fichero oficial completo del BIS. Que ponga DEGRADED con dato correcto no es avería.
 - **NZD desde GitHub:** la RBNZ lo bloquea. Lo traen el VPS o el Mac.
+- **BCE (€STR y curva EUR) con un día menos:** el BCE a veces responde con la copia del día anterior aunque el dato nuevo ya esté publicado. El sistema lo detecta, pregunta otra vez y vuelve a probar en la pasada US. Si aun así falta: `gh workflow run intraday_fetch.yml -f group=EU`. No toques el lector.
+- **BIS caído (503):** en todas las pasadas, solo el primer paso espera; los demás hacen un intento y entra el fichero completo. No subas tiempos ni reintentos.
+- **Alemania 10Y, 24 y 31 de diciembre:** el Bundesbank no publica esos días. Está en `sources/calendars.csv` (`BBK_PAR_CLOSED`, años 2026 y 2027).
+- **España 10Y:** el Banco de España publica con 2 días y a veces más. Abre su fichero: si su última fila es la nuestra, es espera. El spread ES−DE se cierra con él.
+- **CAD 2Y:** entra en la pasada US (`fetch_cad_2y.py`) y otra vez por la noche con el motor ACM.
+- **ACM de USD un día por detrás de las letras:** normal. Las letras vienen del Tesoro el mismo día; el 5Y y el 10Y del ACM vienen de FRED al día siguiente.
+- **ACM de AUD:** sigue a su curva semanal de la RBA; tolera los mismos 8 días hábiles que ella.
 - **Una fila vieja menos en `ACM_G8_*`:** la ventana de 5 años avanza cada día. Si solo se va la fila más antigua, es normal.
 
-## 7. Lo que nunca se toca
+## 7. Tareas con fecha: hazlas antes de que avisen
+
+| Cuándo | Qué | Cómo |
+|---|---|---|
+| Cada pasada | Tipos oficiales en `sources/policy_evidence.json`: mira `expires_at` de cada banco | Si caduca en menos de 24 h, **abre la web del banco central**, confirma tipo y fecha, y renueva con esa prueba. Nunca alargues la fecha sin mirar la web |
+| Antes del 1 de diciembre | Calendarios del año siguiente en `sources/calendars.csv` | Festivos desde la web oficial de cada uno. Añade también 24 y 31-dic a `BBK_PAR_CLOSED` (un test lo recuerda) |
+| 4-ene-2027 | GBP 0.5Y del BoE | Si vuelve a publicarse, entra solo. Comprueba que `GBP_BILL_6M` avanza |
+
+## 8. Antes de decir «la fuente no ha publicado»
+
+Compara la fuente con nuestro fichero **ese mismo momento**. Un `200 OK` no prueba que el dato sea el último: puede ser una copia vieja (caso BCE, 24-dic). Pide de nuevo con una ventana corta de fechas y mira la última fila.
+
+## 9. Lo que nunca se toca
 
 Fórmulas, umbrales, ventanas, calibraciones, votos y qué serie decide. Motores congelados (`acm_g8.py`, `s01b.py`, `usd_factor.py`, `dashboard_alerts.py`). Los modelos `EST` (`sources/nowcast_*.json`). Tokens, permisos y accesos. Datos con licencia CME en el repo público. Pagos. Deltamar. La historia de `main`.
 
-## 8. Si cambias la página (`docs/index.html`, `docs/js`, `docs/css`)
+## 10. Si cambias la página (`docs/index.html`, `docs/js`, `docs/css`)
 
 La página privada usa una versión fija de la pública. Si no la avanzas, **la privada se queda con la versión vieja**:
 
@@ -79,6 +106,6 @@ La página privada usa una versión fija de la pública. Si no la avanzas, **la 
 
 Textos de la página: siempre en **inglés**. Los datos, los motores y Telegram siguen en español; la página los traduce con `G8EN`. Si un motor estrena una frase nueva, añade su regla ahí.
 
-## 9. Si te atascas
+## 11. Si te atascas
 
 Tras dos intentos sin éxito, para. Deja el último dato bueno con su fecha, escribe en el acta qué viste (fichero, error exacto, web) y sigue con lo demás. Un dato viejo bien marcado es mejor que un arreglo a medias.
