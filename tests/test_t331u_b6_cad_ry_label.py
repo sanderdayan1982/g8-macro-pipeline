@@ -19,9 +19,9 @@ class CadRyLabel(unittest.TestCase):
 
     def test_dashboard_catalog_and_horizon(self):
         html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("CAD Real/BE largo (RRB 2050, BoC)", html)
+        self.assertIn("CAD Real/BE long (RRB 2050, BoC)", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         self.assertNotIn("CAD Real/BE 10Y (RRB, BoC)", html)
-        self.assertRegex(html, r"CAD:\s*\{\s*tier:\s*1,\s*instr:\s*'RRB 2050',\s*hz:\s*'largo'\s*\}")
+        self.assertRegex(html, r"CAD:\s*\{\s*tier:\s*1,\s*instr:\s*'RRB 2050',\s*hz:\s*'long'\s*\}")  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         # otras curvas 10Y no se tocan
         self.assertIn("USD Nominal/Real/BE 10Y", html)
         self.assertIn("GBP Real/BE 10Y", html)

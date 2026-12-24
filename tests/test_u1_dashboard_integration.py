@@ -14,14 +14,14 @@ HTML = os.path.join(ROOT, "docs", "index.html")
 YML = os.path.join(ROOT, ".github", "workflows", "daily_update.yml")
 
 TITLES = [
-    "00 — BRIEF — LECTURA DE 8 SEGUNDOS",
+    "00 — BRIEF — 8-SECOND READ",  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
     "01 — LONG-END ATTRIBUTION MATRIX G8",
-    "02 — MONEY MARKET FLOOR SPREADS · TIPOS OFICIALES G8",
+    "02 — MONEY MARKET FLOOR SPREADS · G8 POLICY RATES",  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
     "03 — TERM PREMIUM ACM 10Y G8 (TIME SERIES)",
     "04 — GOLD FAIR VALUE / MDP (KALMAN TVP / MMT)",
     "05 — SILVER FAIR VALUE / MDP (KALMAN TVP / DUAL)",
     "06 — OPTIONS SURFACE · CME FX WALLS (GATE 0)",
-    "07 — FACTOR USD · RESIDUALES · LIBRO (CONTEXT)",
+    "07 — USD FACTOR · RESIDUALS · BOOK (CONTEXT)",  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
 ]
 IDS = (
     "section-brief", "section-attribution", "section-floors", "section-acm",
@@ -74,7 +74,7 @@ class U1DashboardIntegration(unittest.TestCase):
         nav = re.search(r'<nav class="desk-nav" id="desk-nav".*?</nav>', html, re.S).group(0)
         self.assertEqual(re.findall(r'data-key="([^"]+)"', nav), list("01234567") + ["s"])
         self.assertIn('href="#publication-health" data-key="s"', nav)
-        self.assertIn("teclas 0–7 · s", nav)
+        self.assertIn("keys 0–7 · s", nav)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         for section_id in IDS:
             self.assertIn(f'id="{section_id}"', html)
 
@@ -94,7 +94,7 @@ class U1DashboardIntegration(unittest.TestCase):
                   "§08 Opciones", "§10 Factor USD", "§02 Floor spreads", "§01-b CTF"]
         out = _node(_js_function("briefSec") + "\nprocess.stdout.write(JSON.stringify(" +
                     json.dumps(labels) + ".map(briefSec)));")
-        self.assertEqual(out, ["COT · fuera de la página", "§03 Term premium", "§04/§05 Metales MDP",
+        self.assertEqual(out, ["COT", "§03 Term premium", "§04/§05 Metales MDP",  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
                                "§06 Opciones", "§07 Factor USD", "§02 Floor spreads", "§01-b CTF"])
 
     def test_jpy_distance_and_side_execute_the_display_functions(self):
@@ -145,6 +145,7 @@ var CB_OF = {JPY: 'JP'};
 var _cbNext = {JP: {date: '2026-10-30', source: 'official', note: 'next decision'}};
 var _cbShadow = {as_of: '2026-10-01', currencies: {JPY: {days_to_next_cb_meeting: 99, CB_EVENT_48H: true}}};
 """
+        program += "\nvar G8EN = function (x) { return x; };\n"  # LOTE3: traductor de pantalla, neutro en la prueba
         program += "\n".join(_js_function(n) for n in ('bdBetween', 'shadowAgeOk', 'shadowDays', 'policyCells'))
         program += """
 const stale = policyCells({ccy: 'JPY'}, null);
@@ -154,11 +155,11 @@ process.stdout.write(JSON.stringify({stale, current}));
 """
         out = _node(program)
         self.assertIn("as-of 2026-10-01", out['stale'])
-        self.assertIn("sombra atrasada", out['stale'])
-        self.assertIn("10 d.h.", out['stale'])
-        self.assertNotIn("99 d.h.", out['stale'])
+        self.assertIn("shadow late", out['stale'])  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
+        self.assertIn("10 bd", out['stale'])  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
+        self.assertNotIn("99 bd", out['stale'])  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         self.assertIn("as-of 2026-10-17", out['current'])
-        self.assertIn("99 d.h.", out['current'])
+        self.assertIn("99 bd", out['current'])  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
 
     def test_daily_update_runs_shadows_and_stages_outputs(self):
         yml = _read(YML)

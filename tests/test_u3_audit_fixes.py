@@ -101,11 +101,11 @@ class AuditFixesTest(unittest.TestCase):
 
     def test_3_frontend_performance_and_escaping(self):
         html = read("docs/index.html")
-        self.assertIn('<html lang="es">', html)
+        self.assertIn('<html lang="en">', html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         self.assertNotIn("xlsx.full.min.js", html)
         self.assertEqual(html.count(".attr-q-synth{"), 1)
         self.assertIn("function escAttr(s)", html)
-        self.assertIn(">IPC a/a</span>", html)
+        self.assertIn(">CPI y/y</span>", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         self.assertNotIn("(§09)", html)
 
         charts = read("docs/js/charts.js")

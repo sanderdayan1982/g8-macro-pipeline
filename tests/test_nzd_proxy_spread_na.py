@@ -89,8 +89,8 @@ class NzdProxySpreadNa(unittest.TestCase):
         self.assertIn("function blankProxyFloorPoints", html)
         self.assertIn("s = blankProxyFloorPoints(rs[0], s)", html)
         # table cell is NA, never a 0 spread, when last RFR is PROXY
-        self.assertIn('title="diferencial overnight−OCR en blanco mientras el overnight es PROXY">NA</span>', html)
-        self.assertIn("el diferencial overnight−OCR queda NA, no 0", html)
+        self.assertIn('title="overnight−OCR spread left blank while the overnight rate is a PROXY">NA</span>', html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
+        self.assertIn("the overnight−OCR spread stays NA, not 0", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
 
     def test_proxy_rows_excluded_from_band_fixture(self):
         cash = FP.parse_rows(

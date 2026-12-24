@@ -97,8 +97,8 @@ class S01AsOf(unittest.TestCase):
         tag = o["lag"][0]
         self.assertIn("⧗ 09-23 · 6d", tag)
         self.assertIn("attr-z-md", tag)                  # dentro de presupuesto: ámbar, no rojo
-        self.assertIn("viernes", tag)
-        self.assertIn("próxima publicación prevista 2026-10-02", tag)
+        self.assertIn("Friday", tag)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
+        self.assertIn("next publication expected 2026-10-02", tag)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
 
     def test_beyond_budget_turns_red_with_status(self):
         o = self.run_js("UTC", "2026-10-01", lag=[["GBP", "2026-09-18", 4]])
@@ -118,14 +118,14 @@ class S01AsOf(unittest.TestCase):
              "est": {"date": "2026-09-30", "err": 6.3, "errBe": 3.9, "model": "EST_AUD_V2", "rba": "2026-09-23", "h": "5"}},
         ])
         aud, eur, usd = o["asof"][:3]
-        self.assertTrue(aud.startswith("dato 2026-09-23"))
-        self.assertIn("ACM 09-30 ⚠ curva 09-23", aud)
-        self.assertEqual(eur, "dato 2026-10-01 · ACM 09-30")
-        self.assertEqual(usd, "dato 2026-09-29")
+        self.assertTrue(aud.startswith("data 2026-09-23"))  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
+        self.assertIn("ACM 09-30 ⚠ curve 09-23", aud)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
+        self.assertEqual(eur, "data 2026-10-01 · ACM 09-30")  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
+        self.assertEqual(usd, "data 2026-09-29")  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         est = o["asof"][3]                                                # la línea con estimación se pinta sin errores
-        self.assertIn("EST ±6 pb · RBA 09-23", est)
+        self.assertIn("EST ±6 bp · RBA 09-23", est)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         self.assertIn("EST_AUD_V2", est)
-        self.assertIn("ACM 09-30 ⚠ curva 09-23", est)
+        self.assertIn("ACM 09-30 ⚠ curve 09-23", est)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
 
 
 class S01Static(unittest.TestCase):

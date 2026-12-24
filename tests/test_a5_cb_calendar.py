@@ -75,12 +75,12 @@ class Web(unittest.TestCase):
     def test_sections_removed_and_merged(self):
         self.assertNotIn('id="section-cot"', self.html)
         self.assertNotIn('id="section-policy"', self.html)
-        self.assertIn("Próxima reunión", self.html)
+        self.assertIn("Next meeting", self.html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         self.assertIn("manual/cb_meetings.csv", self.html)
 
     def test_render_check_accepts_uppercase_header(self):
         src = (ROOT / "scripts/tools/dashboard_render_check.cjs").read_text(encoding="utf-8")
-        self.assertIn("/pr[oó]xima reuni[oó]n/i", src)
+        self.assertIn("/next meeting/i", src)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
 
     def test_dead_monitor_code_pruned(self):
         for name in ("function runAll(", "function healthScore(", "function syncHeader(", "function checkFeed("):

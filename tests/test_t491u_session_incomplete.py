@@ -286,7 +286,7 @@ class PanelWarning(unittest.TestCase):
         i = self.html.index("t491u — aviso")
         block = self.html[i:self.html.index("</script>", i)]
         self.assertIn("x.label", block)
-        self.assertIn("ni cero ni copia de otro día", block)
+        self.assertIn("neither zero nor a copy of another day", block)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         self.assertNotIn("innerHTML = html + ", block)
         self.assertIn("escInc(", block)  # escapado
 

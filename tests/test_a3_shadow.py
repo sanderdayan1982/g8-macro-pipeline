@@ -166,9 +166,9 @@ class EngineBoundary(unittest.TestCase):
     def test_dashboard_states_the_new_fill(self):
         with open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8") as fh:
             html = fh.read()
-        self.assertIn("ffill ≤ 8 s.", html)
-        self.assertIn("arrastra hasta 8 sesiones", html)
-        self.assertNotIn("hasta 5 sesiones", html)
+        self.assertIn("ffill ≤ 8 sessions", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
+        self.assertIn("carries it up to 8 sessions", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
+        self.assertNotIn("up to 5 sessions", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
 
 
 class BuildShadow(unittest.TestCase):

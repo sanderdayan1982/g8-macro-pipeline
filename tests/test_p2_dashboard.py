@@ -114,7 +114,7 @@ class G8NetP2(unittest.TestCase):
         self.assertTrue(r["ok"])
         self.assertTrue(r["stale"])
         self.assertEqual(r["cachedTs"], 1759300000000)
-        self.assertIn("sin red", r["via"])
+        self.assertIn("offline", r["via"])  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         self.assertTrue(r["error"])
         # sin staleOk: fallo ruidoso, la copia antigua no se usa
         o2 = self.run_js(ok=[], seed=seed, opts={"corsOk": True})
@@ -151,7 +151,7 @@ class StaticP2(unittest.TestCase):
         self.assertIn("G8NET.fetchChain([RAW_B], { corsOk: true, noCache: true, staleOk: true })", block)
         self.assertNotIn("fetch(RAW_B", block)
         self.assertNotIn("AbortSignal.timeout(10000)", block)
-        self.assertIn("SIN RED", block)
+        self.assertIn("OFFLINE", block)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
 
 
 if __name__ == "__main__":

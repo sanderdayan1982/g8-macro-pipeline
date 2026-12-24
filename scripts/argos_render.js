@@ -173,6 +173,8 @@ const blocks = [
   ['FLOORS', 'FLOOR SPREADS — self-contained'],
 ];
 
+/* Lote 3 (24-dic-2026): G8EN solo traduce textos para la pantalla; aquí los códigos de los motores pasan tal cual. */
+global.G8EN = function (x) { return x; };
 vm.runInThisContext(scriptContaining(html, blocks[0][1]), { filename: 'g8net.js' });
 global.G8NET.fetchChain = async function (urls) {
   const u = (urls[0] && urls[0].url) || urls[0];

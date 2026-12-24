@@ -101,7 +101,7 @@ class Dashboard(unittest.TestCase):
         self.assertIn("RAW + 'CHF_CPI_YOY.csv'", h)
         self.assertIn("monthsBehind(raw.chfCpi[raw.chfCpi.length - 1].d) <= 2", h)
         self.assertIn("function cpiTag(label, month)", h)
-        self.assertIn("NO breakeven", h)
+        self.assertIn("NOT a breakeven", h)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         self.assertIn("CHF_CPI_YOY: repo('CHF_CPI_YOY.csv'", h)
 
     def test_C5_agent_can_repair_and_schedules(self):

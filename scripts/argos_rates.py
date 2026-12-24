@@ -43,7 +43,8 @@ LEVELS = [
     ("real_10y", 4),
     ("breakeven_10y", 5),
 ]
-MISSING = {"·", "—", "-", "sin feed", "sin historia", "sin ACM"}
+# Lote 3 (orden Sander 24-dic-2026 «PASALO A INGLES TODO»): el panel pinta en inglés; se aceptan los dos idiomas.
+MISSING = {"·", "—", "-", "sin feed", "sin historia", "sin ACM", "no feed", "no history", "no ACM"}
 
 
 def parse_clock(now):
@@ -335,7 +336,7 @@ def parse(doc):
             since_m = re.search(r"\d{4}-\d{2}-\d{2}", _text(tds[7]) if len(tds) > 7 else "")
             stale = _staleness(text)
             # t332u, orden expresa Sander 22-nov: PROXY overnight → spread NA, régimen SIN DATO.
-            is_proxy = "PROXY" in text and "SIN DATO" in text
+            is_proxy = "PROXY" in text and ("SIN DATO" in text or "NO DATA" in text)
 
             def num_td(i):
                 if i >= len(tds):
