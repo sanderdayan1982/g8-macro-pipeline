@@ -50,6 +50,9 @@ class MondayTuesdayCrons(unittest.TestCase):
             {
                 "OnCalendar=Mon *-*-* 21:05:00",
                 "OnCalendar=Tue *-*-* 09:05:00",
+                # COT-2X · orden expresa de Sander 24-dic-2026 («SI, ARREGLALO Y PON AL DIA EL COT»): la CFTC publica también los miércoles.
+                "OnCalendar=Wed *-*-* 21:05:00",
+                "OnCalendar=Thu *-*-* 09:05:00",
                 "OnCalendar=Fri *-*-* 21:05:00",
                 "OnCalendar=Sat *-*-* 09:05:00",
             },

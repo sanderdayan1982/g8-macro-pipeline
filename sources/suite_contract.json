@@ -85,11 +85,11 @@
     "code_owners": ["scripts/dashboard_alerts.py", "scripts/usd_factor.py"]
   },
   "cot_calendar": {
-    "report_as_of": "Tuesday",
-    "cftc_release": "Friday 19:30 UTC en horario de verano (15:30 ET); 20:30 UTC en invierno",
-    "dashboard_cron_utc": ["5 21 * * 5", "5 9 * * 6"],
+    "report_as_of": "Monday and Wednesday",
+    "cftc_release": "Wednesday and Friday 15:30 ET (19:30 UTC en horario de verano; 20:30 UTC en invierno), desde 16-dic-2026",
+    "dashboard_cron_utc": ["5 21 * * 3", "5 9 * * 4", "5 21 * * 5", "5 9 * * 6"],
     "workflow": ".github/workflows/g8_port_run.yml",
-    "schedule_ids": ["COT1", "COT2"],
-    "note": "No hay pasada del miércoles en el repo. La publicación medida es el viernes y el reintento el sábado 09:05 UTC."
+    "schedule_ids": ["COT_WED", "COT_THU", "COT1", "COT2"],
+    "note": "Dos informes por semana (CFTC 9336-26). Lunes y martes quedan para el informe del viernes festivo."
   }
 }

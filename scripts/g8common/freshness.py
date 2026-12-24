@@ -27,7 +27,7 @@ Reglas (sources/freshness_rules.csv + freshness_params.csv + freshness_outputs.c
   · bd_offset: la observación del día hábil D se publica el día hábil P = D + pub_offset_bd (calendario de la salida).
       – Con hora (pub_local): DUE desde P a esa hora, exigible desde esa hora + G.
       – Sin hora: PENDING_TIME_UNKNOWN durante el día local P; exigible al terminar P. NUNCA un día extra.
-  · weekly_before:N — publicación semanal (frequency weekly:XXX) con datos hasta el último día hábil ≤ P − N días.
+  · weekly_before:N — publicación semanal (frequency weekly:XXX, o weekly:WED+FRI si son dos) con datos hasta el último día hábil ≤ P − N días.
   · prev_month_end — publicación el primer día hábil del mes con datos hasta el último día hábil del mes anterior.
   · derived — sin procedencia: exigible = mínimo de las fechas máximas de sus entradas MOTORAS (columna drivers;
     por defecto todas) del repo en la última pasada FINAL (hora programada + G), y marca INPUT_VERSION_UNKNOWN.
@@ -182,6 +182,32 @@ def _prev_bd(cals, cal, d):
     return d
 
 
+def _release_exceptions():
+    """sources/release_exceptions.csv: fechas del calendario oficial que se apartan de la regla general.
+    {(rule_id, día nominal): día publicado, o None si ese informe no sale}."""
+    global _RELEASE_EXC
+    if _RELEASE_EXC is None:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sources", "release_exceptions.csv")
+        _RELEASE_EXC = {}
+        if os.path.exists(path):
+            with open(path, encoding="utf-8", newline="") as fh:
+                for r in csv.DictReader(fh):
+                    _RELEASE_EXC[(r["rule_id"], date.fromisoformat(r["nominal"]))] = (
+                        date.fromisoformat(r["published"]) if r["published"] else None)
+    return _RELEASE_EXC
+
+
+_RELEASE_EXC = None
+
+
+def _weekly_release(rule, cals, cal, nominal):
+    """Día real de una publicación semanal: excepción oficial, el mismo día, o el siguiente hábil. None = no sale."""
+    exc, key = _release_exceptions(), (rule.get("rule_id"), nominal)
+    if key in exc:
+        return exc[key]
+    return nominal if _bd(cals, cal, nominal) else _next_bd(cals, cal, nominal)
+
+
 def _next_bd(cals, cal, d):
     d += timedelta(days=1)
     while not _bd(cals, cal, d):
@@ -238,7 +264,8 @@ def publications(rule, param, cal, tz, cals, now):
             # SUPUESTO PROVISIONAL (documentado): una publicación semanal que cae en festivo de su calendario se
             # desplaza al siguiente día hábil (schedule.publication_days no mira festivos en las semanales). La
             # observación exigible sigue anclada al día NOMINAL (p. ej. «datos hasta el miércoles»).
-            pairs = [(p, p if _bd(cals, cal, p) else _next_bd(cals, cal, p)) for p in nominal]
+            pairs = [(p, _weekly_release(rule, cals, cal, p)) for p in nominal]
+            pairs = [(n, p) for n, p in pairs if p is not None]
         pairs = [(n, p) for n, p in pairs if p <= today_local]
         for n, p in reversed(pairs):
             if model == "prev_month_end":
@@ -263,7 +290,7 @@ def is_publication_day(rule, param, cal, cals, d):
         return d in SC.publication_days(rule, cals, d, d)
     if model.startswith("weekly_before:"):
         wk = SC.publication_days(rule, cals, d - timedelta(days=7), d)
-        return d in {p if _bd(cals, cal, p) else _next_bd(cals, cal, p) for p in wk}
+        return d in {_weekly_release(rule, cals, cal, p) for p in wk}
     return False
 
 

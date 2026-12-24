@@ -63,9 +63,19 @@
 #   included. Dealer columns keep `_all`; lev_money_* and asset_mgr_* do not.
 #   A 400 names one column: only that column is renamed (suffix toggled once)
 #   or dropped. The other columns are not rewritten.
+# -----------------------------------------------------------------------------
+# v1.2.0 (24-dic-2026) — COT-2X, orden expresa de Sander 24-dic-2026 («SI, ARREGLALO Y PON AL DIA EL COT»).
+#   Since 16-dic-2026 the CFTC publishes twice a week: Monday positions on
+#   Wednesday and Wednesday positions on Friday, 15:30 ET (release 9336-26).
+#   The windows were counted in REPORTS (156 = 3 years only while there is one
+#   report a week). They are now counted in CALENDAR time, on weekday bars with
+#   the last report carried forward: 780 / 780 / 520 bars, exactly like the
+#   POS-G8 Pine script. d_4w and d_13w are 28 and 91 calendar days.
+#   Thresholds, codes, sources and the published keys do not change.
 # =============================================================================
 
 import json
+import math
 import re
 import subprocess
 import sys
@@ -89,9 +99,11 @@ CCY_CODES = {
 }
 METAL_CODES = {"XAU": "088691", "XAG": "084691"}
 
-# Rolling windows in WEEKS (Pine used daily bars: 780d ~= 156w, 520d ~= 104w)
+# Rolling windows in WEEKS of calendar time (Pine daily bars: 780d = 156w, 520d = 104w)
 WIN = {"fx": 156, "XAU": 156, "XAG": 104}
-PULL_WEEKS = 175               # fetch buffer above the largest window
+BARS_PER_WEEK = 5              # weekday bars; one report is carried forward until the next one
+PULL_WEEKS = 175               # history kept, in weeks of calendar time (above the largest window)
+PULL_REPORTS = 2 * PULL_WEEKS  # up to two reports a week
 
 # Classifier thresholds — mirror POS-G8 v1.2.6 exactly (A1, 2026-10-16, consenso Claude + Argon 4).
 #   fx      = fallback de Pine (inputs z_warn / z_ext); solo se usa si una divisa no tiene par calibrado.
@@ -123,7 +135,7 @@ def fx_thr(ccy):
     t = THR["fx_ccy"].get(ccy) or THR["fx"]
     return t["warn"], t["ext"]
 Z_CAP = 3.0
-STALE_DAYS = 8                 # CFTC weekly; >8 calendar days since report_date = AGING
+STALE_DAYS = 8                 # >8 calendar days since report_date = AGING (longest normal gap: 7)
 
 # Socrata column names (standard schema). If a pull fails, run --probe: the
 # script reports the real columns so you can patch this map in one place.
@@ -230,7 +242,7 @@ def fetch(dataset, codes, extra_cols):
                 "$select": select,
                 "$where": "%s in (%s)" % (COL["code"], quoted),
                 "$order": COL["date"] + " DESC",
-                "$limit": len(codes) * (PULL_WEEKS + 10),
+                "$limit": len(codes) * (PULL_REPORTS + 10),
             })
             break
         except urllib.error.HTTPError as e:
@@ -250,8 +262,17 @@ def fetch(dataset, codes, extra_cols):
         if c in out:
             out[c].append(row)
     for c in out:
-        out[c] = list(reversed(out[c]))[-PULL_WEEKS:]   # oldest -> newest
+        out[c] = trim_history(list(reversed(out[c])))   # oldest -> newest
     return out
+
+
+def trim_history(rows):
+    """Keep the reports of the last PULL_WEEKS weeks of calendar time."""
+    days = [parse_report_date(r.get(COL["date"])) for r in rows]
+    if not rows or days[-1] is None:
+        return rows
+    first = days[-1] - dt.timedelta(weeks=PULL_WEEKS)
+    return [r for r, d in zip(rows, days) if d is not None and d > first]
 
 
 def probe(dataset):
@@ -323,9 +344,52 @@ def dealer_shadow(row):
     }
 
 
+def daily_bars(days, values, end, n):
+    """The last `n` weekday bars up to `end`, each one with the report in force
+    that day. Bars before the first report are None. This is how the POS-G8
+    Pine script sees the series, and it does not depend on how many reports a
+    week the CFTC publishes."""
+    bars, d = [], end
+    while len(bars) < n:
+        if d.weekday() < 5:
+            bars.append(d)
+        d -= dt.timedelta(days=1)
+    bars.reverse()
+    out, i, cur = [], 0, None
+    for bar in bars:
+        while i < len(days) and days[i] <= bar:
+            if values[i] is not None:
+                cur = values[i]
+            i += 1
+        out.append(cur)
+    if out and values and days[-1] <= end and values[-1] is None:
+        out[-1] = None                     # the newest report has no value: NA, not the old one
+    return out
+
+
+def report_days(rows):
+    days = [parse_report_date(r.get(COL["date"])) for r in rows]
+    if any(d is None for d in days):
+        raise ValueError("COT row without a report date; nothing written")
+    return days
+
+
+def z_history(days, values, bars):
+    """Z at each report, every one on its own trailing window."""
+    return [z_capped(daily_bars(days[:i + 1], values[:i + 1], days[i], bars), bars) for i in range(len(days))]
+
+
+def delta_days(days, values, n):
+    """Latest report minus the report in force `n` calendar days before."""
+    if not days or values[-1] is None:
+        return None
+    past = [v for d, v in zip(days, values) if v is not None and d <= days[-1] - dt.timedelta(days=n)]
+    return values[-1] - past[-1] if past else None
+
+
 def mean(xs):
     xs = [x for x in xs if x is not None]
-    return sum(xs) / len(xs) if xs else None
+    return math.fsum(xs) / len(xs) if xs else None
 
 
 def stdev(xs):
@@ -333,14 +397,14 @@ def stdev(xs):
     n = len(xs)
     if n < 2:
         return None
-    m = sum(xs) / n
-    return (sum((x - m) ** 2 for x in xs) / (n - 1)) ** 0.5
+    m = math.fsum(xs) / n                                  # fsum: same digits on every Python version
+    return (math.fsum((x - m) ** 2 for x in xs) / n) ** 0.5      # population, like ta.stdev in the Pine script
 
 
 def z_capped(series, win):
     """Z of the last value over the trailing window; NA-safe, capped +-Z_CAP."""
     w = [x for x in series[-win:] if x is not None]
-    if len(w) < max(30, win // 4) or series[-1] is None:
+    if not series or len(w) < max(30 * BARS_PER_WEEK, win // 4) or series[-1] is None:
         return None
     s = stdev(w)
     if not s or s == 0:
@@ -376,7 +440,7 @@ def pct_oi_series(net, oi):
 
 
 def p3y_block(x, win):
-    """P3y: percentile of the last x against the PREVIOUS `win` observations
+    """P3y: percentile of the last x against the PREVIOUS `win` daily bars
     (current excluded), z on the same window, EXT two-tail band (<=10 / >=90).
     NA unless the previous window is complete (v1.1.0, ACTA_UF1 §E)."""
     if not x or x[-1] is None:
@@ -404,14 +468,6 @@ def dprint(series):
             prev = last
             last = v
     return None if prev is None else last - prev
-
-
-def delta_n(series, n):
-    """Net change over the last n weekly steps (positioning velocity)."""
-    vals = [v for v in series if v is not None]
-    if len(vals) <= n:
-        return None
-    return vals[-1] - vals[-1 - n]
 
 
 def state(z, warn, ext):
@@ -445,7 +501,7 @@ def state_asym(z, thr):
 
 
 def time_in_state(z_series, warn, ext):
-    """How many consecutive most-recent prints share the current state."""
+    """How many consecutive most-recent REPORTS share the current state."""
     labels = [state(z, warn, ext) for z in z_series if z is not None]
     if not labels:
         return 0
@@ -485,13 +541,16 @@ def build_ccy(name, rows):
     am = [(_f(r, COL["tff"]["am_long"]) or 0) - (_f(r, COL["tff"]["am_short"]) or 0)
           if _f(r, COL["tff"]["am_long"]) is not None else None for r in rows]
     oi = [_f(r, COL["oi"]) for r in rows]
-    win = WIN["fx"]
+    win = WIN["fx"] * BARS_PER_WEEK                                      # v1.2.0: weekday bars, not reports
     warn, ext = fx_thr(name)
+    days = report_days(rows)
+    end = days[-1] if days else None
+    lf_d = daily_bars(days, lf, end, win) if days else []
 
-    z_lf = z_capped(lf, win)
-    z_am = z_capped(am, win)
-    z_lf_hist = [z_capped(lf[:i + 1], win) for i in range(len(lf))]
-    p3 = p3y_block(pct_oi_series(lf, oi), win)                           # v1.1.0
+    z_lf = z_capped(lf_d, win)
+    z_am = z_capped(daily_bars(days, am, end, win), win) if days else None
+    z_lf_hist = z_history(days, lf, win)
+    p3 = p3y_block(daily_bars(days, pct_oi_series(lf, oi), end, win + 1) if days else [], win)
     net_lf = lf[-1] if lf else None
     net_am = am[-1] if am else None
     oi_now = oi[-1] if oi else None
@@ -501,13 +560,13 @@ def build_ccy(name, rows):
         "lf_net": net_lf,
         "_z_lf": z_lf, "_z_am": z_am,        # A5: Z sin redondear para el USD° (se retiran antes de escribir)
         "lf_z": round(z_lf, 2) if z_lf is not None else None,
-        "lf_cot_index": cot_index(lf, win),
-        "lf_pctile": pct_rank(lf, win),
+        "lf_cot_index": cot_index(lf_d, win),
+        "lf_pctile": pct_rank(lf_d, win),
         "lf_pct_oi": round(100.0 * net_lf / oi_now, 1) if net_lf is not None and oi_now else None,
         "lf_pctoi_p3y": p3.get("p3y"), "lf_pctoi_z3y": p3.get("z3y"), "lf_ext": p3.get("ext"),   # v1.1.0
         "d_print": dprint(lf),
-        "d_4w": delta_n(lf, 4),
-        "d_13w": delta_n(lf, 13),
+        "d_4w": delta_days(days, lf, 28),
+        "d_13w": delta_days(days, lf, 91),
         "am_net": net_am,
         "am_z": round(z_am, 2) if z_am is not None else None,
         "state": state(z_lf, warn, ext),
@@ -524,12 +583,15 @@ def build_metal(name, rows):
     mm = [(_f(r, COL["disagg"]["mm_long"]) or 0) - (_f(r, COL["disagg"]["mm_short"]) or 0)
           if _f(r, COL["disagg"]["mm_long"]) is not None else None for r in rows]
     oi = [_f(r, COL["oi"]) for r in rows]
-    win = WIN[name]
+    win = WIN[name] * BARS_PER_WEEK                                      # v1.2.0: weekday bars, not reports
     warn, ext = THR[name]["warn"], THR[name]["ext"]
+    days = report_days(rows)
+    end = days[-1] if days else None
+    mm_d = daily_bars(days, mm, end, win) if days else []
 
-    z = z_capped(mm, win)
-    z_hist = [z_capped(mm[:i + 1], win) for i in range(len(mm))]
-    p3 = p3y_block(pct_oi_series(mm, oi), win)                           # v1.1.0
+    z = z_capped(mm_d, win)
+    z_hist = z_history(days, mm, win)
+    p3 = p3y_block(daily_bars(days, pct_oi_series(mm, oi), end, win + 1) if days else [], win)
     net = mm[-1] if mm else None
     oi_now = oi[-1] if oi else None
 
@@ -537,16 +599,16 @@ def build_metal(name, rows):
         "ccy": name,
         "mm_net": net,
         "mm_z": round(z, 2) if z is not None else None,
-        "mm_cot_index": cot_index(mm, win),
-        "mm_pctile": pct_rank(mm, win),
+        "mm_cot_index": cot_index(mm_d, win),
+        "mm_pctile": pct_rank(mm_d, win),
         "mm_pct_oi": round(100.0 * net / oi_now, 1) if net is not None and oi_now else None,
         "mm_pctoi_p3y": p3.get("p3y"), "mm_pctoi_z3y": p3.get("z3y"), "mm_ext": p3.get("ext"),   # v1.1.0
         "d_print": dprint(mm),
-        "d_4w": delta_n(mm, 4),
-        "d_13w": delta_n(mm, 13),
+        "d_4w": delta_days(days, mm, 28),
+        "d_13w": delta_days(days, mm, 91),
         "state": state(z, warn, ext),
         "time_in_state": time_in_state(z_hist, warn, ext),
-        "window_weeks": win,
+        "window_weeks": WIN[name],
         "report_date": rows[-1].get(COL["date"], "")[:10] if rows else None,
     }
 
@@ -753,11 +815,12 @@ def main(argv=None):
         "pine_ref": PINE_REF,
         "generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "source": "CFTC SODA (gpe5-46if TFF, 72hh-3qpy Disaggregated), Futures-Only",
-        "report_date": report_date,  # CFTC as-of / position date (Tuesday), not the Friday publication
+        "report_date": report_date,  # CFTC as-of / position date (Monday or Wednesday), not the publication day
         "freshness": {"status": status, "age_days": age, "stale_after_days": STALE_DAYS},
         "thresholds": THR,
         "am_thresholds_shadow": AM_THR_SHADOW,
         "windows_weeks": WIN,
+        "window_basis": "calendar time: weekday bars, last report carried forward (as POS-G8)",
         "currencies": ccy_rows,
         "usd": usd_row,
         "metals": metal_rows,

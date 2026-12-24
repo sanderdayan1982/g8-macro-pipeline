@@ -32,10 +32,13 @@ class CftcCadence(unittest.TestCase):
         # una sola fecha: aunque el flag esté on, aún no hay confirmación en TFF FX
         self.assertFalse(C.should_activate(["2026-11-17"], cfg={"enabled": True}))
 
-    def test_default_file_is_disabled(self):
+    # COT-2X · orden expresa de Sander 24-dic-2026 («SI, ARREGLALO Y PON AL DIA EL COT»): la condición del flag ya se cumple (14 y 16-dic en la misma semana ISO).
+    def test_the_file_is_enabled_and_its_condition_is_met(self):
         cfg = C.load_flag(ROOT / "sources" / "cftc_cadence.json")
-        self.assertFalse(cfg["enabled"])
-        self.assertEqual(cfg["position_weekday"], "Tuesday")
+        self.assertTrue(cfg["enabled"])
+        self.assertEqual(cfg["position_weekday"], "Monday and Wednesday")
+        self.assertTrue(C.should_activate(["2026-12-08", "2026-12-14", "2026-12-16", "2026-12-21"], cfg=cfg))
+        self.assertFalse(C.load_flag(ROOT / "sources" / "no_such_file.json")["enabled"])
 
     def test_env_overrides_file(self):
         with tempfile.TemporaryDirectory() as td:

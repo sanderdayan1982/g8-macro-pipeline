@@ -138,7 +138,8 @@ class SuiteContract(unittest.TestCase):
         native = _assign(ROOT / "scripts" / "usd_factor.py", "CCYS")
         self.assertEqual(native, spec["native_usd_per_unit"])
 
-    def test_cot_calendar_is_friday_release_and_saturday_retry(self):
+    # COT-2X · orden expresa de Sander 24-dic-2026 («SI, ARREGLALO Y PON AL DIA EL COT»): miércoles y viernes, cada uno con su reintento.
+    def test_cot_calendar_is_wednesday_and_friday_with_a_retry(self):
         cal = self.c["cot_calendar"]
         yml = (ROOT / cal["workflow"]).read_text(encoding="utf-8")
         # t402u · orden expresa de Sander 26-nov-2026: g8_port_run pasa al timer g8-port-run del VPS; el cron de GitHub se retira y la comprobación apunta al timer.
@@ -148,6 +149,8 @@ class SuiteContract(unittest.TestCase):
             "5 9 * * 6": "OnCalendar=Sat *-*-* 09:05:00",
             "5 21 * * 1": "OnCalendar=Mon *-*-* 21:05:00",
             "5 9 * * 2": "OnCalendar=Tue *-*-* 09:05:00",
+            "5 21 * * 3": "OnCalendar=Wed *-*-* 21:05:00",
+            "5 9 * * 4": "OnCalendar=Thu *-*-* 09:05:00",
         }
         for cron in cal["dashboard_cron_utc"]:
             self.assertIn(cron_to_oncalendar[cron], timer)
