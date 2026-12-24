@@ -80,7 +80,7 @@ class BriefSec(unittest.TestCase):
         legacy = ['§09 COT', '§04 Term premium', '§06/§07 Metales MDP', '§10 Factor USD',
                   '§02 Floor spreads', '§01-b CTF']
         by_src = dict(zip(legacy, _run_brief_sec(html, legacy)))
-        self.assertEqual(by_src["§09 COT"], "COT · fuera de la página")
+        self.assertEqual(by_src["§09 COT"], "COT")  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         self.assertEqual(by_src["§04 Term premium"], "§03 Term premium")
         self.assertEqual(by_src["§06/§07 Metales MDP"], "§04/§05 Metales MDP")
         self.assertEqual(by_src["§10 Factor USD"], "§07 Factor USD")
@@ -115,9 +115,9 @@ class OptionsInversion(unittest.TestCase):
 
     def test_section_06_marks_shadow_and_refuses_a_different_session(self):
         html = _read(HTML)
-        self.assertIn("\">C2 · sesión ' + shadow.session + ' (CME_OPTIONS_C1_shadow.json)</span>", html)
+        self.assertIn("\">C2 · session ' + shadow.session + ' (CME_OPTIONS_C1_shadow.json)</span>", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         self.assertIn("String(shadow.session) === String(doc.latest_session)", html)
-        self.assertIn("SHADOW omitida", html)
+        self.assertIn("SHADOW skipped", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
 
 
 class FloorsAndRegistry(unittest.TestCase):
@@ -125,8 +125,8 @@ class FloorsAndRegistry(unittest.TestCase):
         html = _read(HTML)
         self.assertIn("CB_EVENT_48H_shadow.json · as-of ", html)
         self.assertIn("function shadowAgeOk", html)
-        self.assertIn("sombra atrasada", html)
-        self.assertIn("CB_EVENT_48H (0..2 d.h. del calendario del banco)", html)
+        self.assertIn("shadow late", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
+        self.assertIn("CB_EVENT_48H (0..2 bd on the bank calendar)", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         self.assertIn("useShadow ? shadow.bd : bdBetween", html)
 
     def test_feed_registry_uses_the_visible_numbers(self):
@@ -185,7 +185,7 @@ class MetalsDailyB2(unittest.TestCase):
         for metal in ("XAU", "XAG"):
             m = doc["metals"][metal]
             z = "%+.2f" % m["mdp_z"]
-            self.assertEqual(out[metal], "DIARIO (B2): MDP-Z %s · precio/regresores %s · ancla COT %s · β %s"
+            self.assertEqual(out[metal], "DAILY (B2): MDP-Z %s · price/regressors %s · COT anchor %s · β %s"
                              % (z, m["mdp_as_of"], m["cot_as_of"], m["beta_state"]))
 
     def test_b2_is_loaded_apart_and_the_weekly_headline_stays(self):
@@ -205,7 +205,7 @@ class S01BShadowA3(unittest.TestCase):
         same = re.search(r"function a3SameSession\(j\) \{.*\}", html).group(0)
         cell = _block(html, "function a3Cell(c) {", " " * 16)
         helpers = ("function nz(x) { return x != null && isFinite(x); }\n"
-                   "function esc(s) { return String(s == null ? '' : s); }\n")
+                   "function esc(s) { return String(s == null ? '' : s); }\nfunction G8EN(x) { return x; }\n")  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         program = (helpers + "var a3Shadow = " + json.dumps(a3) + ";\n" + same + "\n" + cell +
                    "\nconst j = {as_of: " + json.dumps(as_of) + "};\nconst ok = a3SameSession(j);\n"
                    "const rows = {}; ['USD','EUR','GBP','JPY','AUD','NZD','CAD','CHF'].forEach(function (c) { rows[c] = a3Cell(c); });\n"
@@ -220,10 +220,10 @@ class S01BShadowA3(unittest.TestCase):
         self.assertEqual(a3["t"], s01b["as_of"])
         out = self._cells(a3, s01b["as_of"])
         self.assertTrue(out["ok"])
-        self.assertEqual(out["rows"]["NZD"], "A3 · EXCLUIDA_B5")
+        self.assertEqual(out["rows"]["NZD"], "A3 · EXCLUDED_B5")  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         eur = a3["currencies"]["EUR"]
         self.assertEqual(eur["status"], "OK")
-        self.assertEqual(out["rows"]["EUR"], "A3 · local: %+.1f pb (β %.2f) · ρ22: %+.2f"
+        self.assertEqual(out["rows"]["EUR"], "A3 · local: %+.1f bp (β %.2f) · ρ22: %+.2f"
                          % (eur["dtp22_local"], eur["beta_usd"], eur["rho_tp_fx_22"]))
         for c in ("EUR", "GBP", "JPY", "AUD", "CAD", "CHF"):
             self.assertIn("local: ", out["rows"][c])
@@ -243,8 +243,8 @@ class S01BShadowA3(unittest.TestCase):
         a3["currencies"]["EUR"] = eur
         out = self._cells(a3, s01b["as_of"])
         self.assertTrue(out["ok"])
-        self.assertEqual(out["rows"]["EUR"], "A3 · local: · pb (β ·) · ρ22: · · FECHAS_NO_CUADRAN")
-        self.assertEqual(out["rows"]["NZD"], "A3 · EXCLUIDA_B5")
+        self.assertEqual(out["rows"]["EUR"], "A3 · local: · bp (β ·) · ρ22: · · FECHAS_NO_CUADRAN")  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
+        self.assertEqual(out["rows"]["NZD"], "A3 · EXCLUDED_B5")  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
 
     def test_a3_is_dropped_when_the_session_differs(self):
         a3 = json.loads(_read(os.path.join(ROOT, "data", "S01B_shadow_a3.json")))
@@ -252,7 +252,7 @@ class S01BShadowA3(unittest.TestCase):
         self.assertFalse(out["ok"])
         html = _read(HTML)
         self.assertIn("(a3ok ? a3Row(c) : '')", html)
-        self.assertIn("A3 SHADOW omitida", html)
+        self.assertIn("A3 SHADOW skipped", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
 
     def test_writer_session_is_the_last_target_day_of_the_canonical(self):
         import s01b_shadow_a3 as A3

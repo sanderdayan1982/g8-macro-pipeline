@@ -435,13 +435,13 @@
             if (k === 'chf' && has) {   // v5.5: FROZEN tag until the SNB-curve fit lands
                 const frozen = /frozen/i.test(String(_acmData[k].source || ''));
                 b.textContent = frozen ? 'CHF·FROZEN' : 'CHF';
-                b.title = frozen ? 'ACM K=5 propio sobre el cubo SNB congelado en 2025-07.' : 'ACM K=3 propio sobre la curva cupón cero del SNB (rendeiduebd, 1988+), fetch local en el Mac.';
+                b.title = frozen ? 'Own ACM K=5 on the SNB cube, frozen in 2025-07.' : 'Own ACM K=3 on the SNB zero-coupon curve (rendeiduebd, 1988+), fetched locally on the Mac.';
             }
             if (k === 'nzd' && has) {   // v5.4: label follows the file (real ACM fit vs SYNTH proxy)
                 const synth = /synth/i.test(String(_acmData[k].source || ''));
                 b.textContent = synth ? 'NZD·SYNTH' : 'NZD';
-                b.title = synth ? 'Proxy sintético: TP_AUD + 0.4·(NOM_NZD − NOM_AUD). No es un ajuste ACM.'
-                                : 'ACM K=3 propio sobre la curva RBNZ B2 (90d, 1/2/5/10Y) 1985+ — misma fórmula que el resto.';
+                b.title = synth ? 'Synthetic proxy: TP_AUD + 0.4·(NOM_NZD − NOM_AUD). Not an ACM fit.'
+                                : 'Own ACM K=3 on the RBNZ B2 curve (90d, 1/2/5/10Y) 1985+ — same formula as the rest.';
             }
             b.style.opacity = has ? '' : '0.35';
             b.style.pointerEvents = has ? '' : 'none';

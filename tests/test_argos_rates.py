@@ -117,7 +117,7 @@ class ArgosRatesParity(unittest.TestCase):
                 self.assertEqual(row["regime"], "SIN DATO")
                 self.assertNotIn("AMPLE", html)
                 self.assertIn("NA", html)
-                self.assertIn("SIN DATO", html)
+                self.assertIn("NO DATA", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
                 continue
             if row["spread_bp"] not in ("UNAVAILABLE", "NA"):
                 self.assertIn("%.1f" % abs(row["spread_bp"]), html)

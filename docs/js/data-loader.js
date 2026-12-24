@@ -479,9 +479,9 @@
                 const q0 = String(rows[rows.length - 1].quality || '');
                 const mk = q0.match(/ACM_K(\d)(?:_(\d+)m)?/i);
                 if (mk) {
-                    out[key].kLabel = 'ACM K=' + mk[1] + (mk[2] ? ' · ' + mk[2] + 'm muestra' : '') +
-                        (/NOWCAST/i.test(q0) ? ' · cola NOWCAST' : '') + (/SHORT/i.test(q0) ? ' · muestra corta' : '') +
-                        (/FFILL/i.test(q0) ? ' · última fila con curva arrastrada (ffill)' : '');   // acta P-3
+                    out[key].kLabel = 'ACM K=' + mk[1] + (mk[2] ? ' · ' + mk[2] + 'm sample' : '') +
+                        (/NOWCAST/i.test(q0) ? ' · NOWCAST tail' : '') + (/SHORT/i.test(q0) ? ' · short sample' : '') +
+                        (/FFILL/i.test(q0) ? ' · last row uses a curve carried forward (ffill)' : '');   // acta P-3
                     if (key !== 'nzd' && key !== 'chf') out[key].source = 'G8 ACM K=' + mk[1];
                 }
             }
@@ -496,7 +496,7 @@
             // column) is no longer plotted — owner rule: nothing older than monthly → NO DISPONIBLE.
             if (key === 'chf' && rows && rows.length) {
                 const q = String(rows[rows.length - 1].quality || '');
-                if (!q) { out[key].series = null; out[key].source = 'NO DISPONIBLE (sin ajuste SNB vigente)'; out[key].label = 'CHF ACM 10Y TP — NO DISPONIBLE'; }
+                if (!q) { out[key].series = null; out[key].source = 'UNAVAILABLE (no current SNB fit)'; out[key].label = 'CHF ACM 10Y TP — UNAVAILABLE'; }
                 else { out[key].source = 'G8 ACM K=3 (SNB rendeiduebd 1988+)' + (/nowcast/i.test(q) ? ' · nowcast tail' : ''); out[key].label = 'CHF ACM 10Y TP'; }
             }
             // P-9: ninguna serie ACM cuyo último dato tenga más de un mes se pinta como vigente
@@ -505,8 +505,8 @@
                 const last = new Date(ser.dates[ser.dates.length - 1]);
                 if (!isNaN(last) && (Date.now() - last.getTime()) / 864e5 > 35) {
                     out[key].series = null;
-                    out[key].source = 'NO DISPONIBLE (último dato ' + last.toISOString().slice(0, 10) + ', más de un mes)';
-                    out[key].label = (cfg.label || key) + ' — NO DISPONIBLE';
+                    out[key].source = 'UNAVAILABLE (last value ' + last.toISOString().slice(0, 10) + ', more than one month old)';
+                    out[key].label = (cfg.label || key) + ' — UNAVAILABLE';
                 }
             }
         });

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +9,97 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://raw.githubusercontent.com">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+    /* Lot 3 (24 Dec 2026, order "PASALO A INGLES TODO"): the engines write some sentences in Spanish inside the JSON
+       files (brief, health, factor, metals). They are translated here, at display time only: no engine, data file,
+       Telegram message or signal changes. A sentence without a rule is shown as it comes. */
+    window.G8EN = (function () {
+        var R = [
+            /* brief */
+            [/^Contexto de composición\. La dirección nace en el embudo 7\+1 \(TradingView\); el dashboard informa, no decide\. Ninguna línea es una señal de entrada\.$/, 'Composition context. Direction comes from the 7+1 funnel (TradingView); the dashboard informs, it does not decide. No line is an entry signal.'],
+            [/^COT · fuera de la página$/, 'COT'], [/Metales MDP/g, 'Metals MDP'], [/^§07 Factor USD$/, '§07 USD factor'],
+            [/TP\/NOM bajo el umbral configurado \((\d+) ?%, heurístico\) y sin salto diario extremo/g, 'TP/NOM below the configured threshold ($1%, heuristic) and no extreme daily jump'],
+            [/todos AMPLE — sin presión de reservas/g, 'all AMPLE — no reserve pressure'], [/sin crowding — todo NEUTRAL/g, 'no crowding — all NEUTRAL'],
+            [/ningún diferencial real en extremo de su año/g, 'no real spread at a 1-year extreme'], [/ningún diferencial en extremo de su año/g, 'no spread at a 1-year extreme'],
+            [/\(z extremo\)/g, '(z extreme)'], [/(ΔTP 1d|Δ1w) extremo/g, '$1 extreme'], [/\bz techo/g, 'z at yearly high'], [/\bz suelo/g, 'z at yearly low'],
+            [/divergencia LF\/AM/g, 'LF/AM divergence'], [/valoración, no timing/g, 'valuation, not timing'], [/^sin dato/g, 'no data'],
+            [/CTF ON: ninguna/g, 'CTF ON: none'], [/sin evaluar: /g, 'not evaluated: '],
+            [/f USD 21 s\./g, 'f USD 21 sessions'], [/dispersión /g, 'dispersion '], [/UN NOMBRE/g, 'ONE NAME'], [/libro VaR95/g, 'book VaR95'], [/cuota cesta/g, 'basket share'], [/· COLA\b/g, '· TAIL'],
+            [/^sin cadena$/, 'no option chain'], [/^cadena vacía$/, 'empty option chain'],
+            [/POS twin-test: muestra insuficiente \((\d+) barras, 1 fecha\) — no es un FAILED válido; refrescar export Pine/, 'POS twin-test: not enough sample ($1 bars, 1 date) — not a valid FAILED; refresh the Pine export'],
+            [/\((\d+) barras, ([\d.]+) sem\)/, '($1 bars, $2 weeks)'],
+            /* book flags */
+            [/EST (\d\d-\d\d) ±([\d.]+) pb \(curva F2 RBA (\d\d-\d\d); vs USD y alertas con RBA\)/, 'EST $1 ±$2 bp (RBA F2 curve $3; vs USD and alerts use the RBA value)'],
+            [/BE = IPC a\/a, no breakeven/g, 'BE = CPI y/y, not a breakeven'], [/IPC a\/a/g, 'CPI y/y'], [/diferencial overnight−OCR = NA/g, 'overnight−OCR spread = NA'],
+            [/BE\/REAL no disponible: respaldo trimestral excluido/, 'BE/REAL unavailable: quarterly fallback excluded'], [/TP NO DISPONIBLE \(último /, 'TP UNAVAILABLE (last '],
+            [/TP curva arrastrada \(ffill\)/, 'TP curve carried forward (ffill)'], [/TP proxy no generado/, 'TP proxy not built'], [/\((B2 )?rancio\)/, '($1stale)'], [/\(sin cash B2\)/, '(no B2 cash)'], [/\(desde (\d)/, '(since $1'], [/; cash rate ([\d.]+) \(([^)]*)desde /, '; cash rate $1 ($2since '],
+            /* §01-b and codes */
+            [/provisional · estado del último run --final \(([^)]*)\), sin evaluar/, 'provisional · state of the last --final run ($1), not evaluated'],
+            [/FECHAS_NO_CUADRAN/g, 'DATES_DO_NOT_MATCH'], [/EXCLUIDA_B5/g, 'EXCLUDED_B5'], [/^DESFASE$/, 'LAGGED'], [/^REFERENCIA$/, 'REFERENCE'],
+            [/^COMUN$|\bCOMUN\b/g, 'COMMON'], [/\bDISPERSO\b/g, 'DISPERSED'], [/\bMIXTO\b/g, 'MIXED'],
+            /* §07 */
+            [/^Σβ_i = 7 por construcción \(factor completo con pesos 1\/7\): identidad, no sesgo individual$/, 'Σβ_i = 7 by construction (full factor with 1/7 weights): an identity, not an individual bias'],
+            [/^los siete residuales NO son siete confirmaciones independientes: promediar cruces devuelve la ordenación de las patas$/, 'the seven residuals are NOT seven independent confirmations: averaging crosses gives back the ranking of the legs'],
+            [/^z = distancia descriptiva sobre ventanas solapadas, no probabilidad gaussiana$/, 'z = descriptive distance over overlapping windows, not a Gaussian probability'],
+            [/^\|β_A − β_B\| = carga de retorno por unidad de factor, no riesgo en dólares \(eso exige nominal y Σ\)$/, '|β_A − β_B| = return loading per unit of factor, not dollar risk (that needs notional and Σ)'],
+            [/^proyección sobre la cesta definida ≠ componente dólar causal; los componentes no se bautizan$/, 'projection on the defined basket ≠ causal dollar component; components are not given names'],
+            [/^CONTEXT permanente: no vota, no entra en confluencia ni en ranking jefe$/, 'permanent CONTEXT: no vote, not used in confluence or in the chief ranking'],
+            [/BCE tipos de referencia \(concertación ~14:15 CET, publicación ~16:00 CET\), triangulados a USD; no ejecutables/, 'ECB reference rates (fixed ~14:15 CET, published ~16:00 CET), triangulated to USD; not executable'],
+            [/TARGET \(BCE\)/, 'TARGET (ECB)'], [/^privado \/ licencia$/, 'private / licensed'], [/pesos comerciales de la Fed ≠ cesta equiponderada; divergencia de nivel esperada/, 'Fed trade weights ≠ equal-weight basket; a level gap is expected'],
+            [/DTWEXAFEGS no accesible/, 'DTWEXAFEGS not reachable'], [/^omitido en modo fichero$/, 'skipped in file mode'], [/^data\/futures\/canonical ausente$/, 'data/futures/canonical missing'],
+            [/^se escriben en la primera pasada BCE completa$/, 'written on the first full ECB run'], [/fuente no primaria \(([^)]*)\): identidades de triangulación no aplicables/, 'non-primary source ($1): triangulation identities do not apply'],
+            [/retornos diarios BCE\(14:15 CET\) vs settle CME\(21:00 CET\) — relojes distintos; número, no veredicto/, 'daily returns ECB(14:15 CET) vs CME settle(21:00 CET) — different clocks; a number, not a verdict'],
+            [/^SIN LIBRO$/, 'NO BOOK'], [/^SIN CANDIDATO$/, 'NO CANDIDATE'], [/^PENDIENTE$/, 'PENDING'], [/^DISPONIBLE$/, 'AVAILABLE'],
+            /* options and metals */
+            [/OI no publicado por la fuente/g, 'OI not published by the source'], [/^incompleta\b/, 'incomplete'], [/^falta (dIV1w|RV21)/, '$1 missing'], [/^desv 0$/, 'st. dev. 0'], [/\(diaria\)/, '(daily)'], [/\(mensual\)/, '(monthly)'], [/\(trimestral\)/, '(quarterly)'],
+            /* central bank calendar */
+            [/Consejo de Gobierno, reunión de política monetaria/, 'Governing Council, monetary policy meeting'], [/Anuncio de tipo/, 'Rate announcement'], [/Evaluación de política monetaria/, 'Monetary policy assessment'],
+            [/TENTATIVA hasta confirmarse en la reunión previa/, 'TENTATIVE until confirmed at the previous meeting'], [/anuncio 2\.º día/, 'announcement on day 2'], [/confirmadas (\d+)-sep-(\d+)/, 'confirmed $1 Sep $2'], [/decisión el 2\.º día/, 'decision on day 2'], [/decisión 2\.º día/, 'decision on day 2'],
+            [/calendario publicado por la RBA/, 'calendar published by the RBA'], [/aún no publicado por la RBA/, 'not yet published by the RBA'], [/OCR \(Review o Statement\)/, 'OCR (Review or Statement)'],
+            /* publication watch */
+            [/^CONSULTADA_SIN_NOVEDAD/, 'CHECKED_NO_NEWS'], [/^SIN_PASADA_PROGRAMADA/, 'NO_RUN_SCHEDULED'],
+            [/^La BoE publica su curva hasta (\S+) sin el punto 0\.5Y desde (\S+) \((\d+) días hábiles\): no falta ninguna observación exigible\. NO es dato nuevo: último dato oficial (\S+), sin imputar\. Regla oficial: /, 'The BoE publishes its curve to $1 without the 0.5Y point since $2 ($3 business days): no required observation is missing. This is NOT new data: last official value $4, not imputed. Official rule: '],
+            [/^Hereda el hueco de GBP_BILL_6M \(la BoE no publica el 0\.5Y desde ([^)]+)\): última salida con las 5 entradas = ([^;]+);/, 'Inherits the GBP_BILL_6M gap (the BoE has not published the 0.5Y since $1): last output with all 5 inputs = $2;'],
+            [/^Publicada; espera la próxima pasada programada \(1 observación, dentro de plazo/, 'Published; waiting for the next scheduled run (1 observation, on time'], [/^SLA superado \(B1\): la observación (\S+) sigue sin llegar 1 día hábil después de ser exigible/, 'SLA exceeded (B1): observation $1 has still not arrived 1 business day after it was due'],
+            [/^Fuera del presupuesto del registro \(([\d.]+) días hábiles /, 'Outside the registry budget ($1 business days '], [/ hasta (\d{4}-)/g, ' until $1'],
+            [/^Dentro del presupuesto; calendario exacto de publicación sin validar/, 'Within budget; exact publication calendar not validated'], [/^Fecha futura: no es una observación corriente/, 'Future date: not a current observation'], [/^Sin observación legible para un feed del registro/, 'No readable observation for a registered feed'],
+            [/^Diagnóstico de calibración; no es una serie de mercado ni prueba de frescura\. No se le atribuye una fecha de observación\./, 'Calibration diagnostic; neither a market series nor proof of freshness. No observation date is assigned to it.'],
+            [/^Entrada manual \(calendario PENDIENTE\)/, 'Manual input (calendar PENDING)'], [/^FAMILIAS-00 votos de la suite fuera de vigilancia\. El panel 08 no se construye\./, 'FAMILIAS-00 suite votes are not monitored. Panel 08 is not built.'],
+            [/^Fichero congelado \(usd_factor PENDIENTE\): solo lectura/, 'Frozen file (usd_factor PENDING): read only'], [/^Script PENDIENTE: solo lectura/, 'Script PENDING: read only'],
+            [/^Falta comprobar la última publicación B2 o su recepción íntegra\. Una observación cash dispersa no se rellena\./, 'The last B2 publication, or its complete arrival, is still to be checked. A scattered cash observation is not filled in.'],
+            [/^Evidencia de descarga B2 incompleta; no se certifica frescura\./, 'B2 download evidence is incomplete; freshness is not certified.'],
+            [/^Última observación oficial B2 en (\S+), contrastada con descarga y publicación\. Huecos posteriores cubiertos con PROXY \(NZD_OCR\); un dato PROXY no vota y no se hace pasar por overnight oficial\./, 'Last official B2 observation on $1, checked against download and publication. Later gaps are covered with PROXY (NZD_OCR); a PROXY value does not vote and is not presented as the official overnight rate.'],
+            [/^Última observación disponible en B2 diario, contrastada con descarga y publicación\. Los huecos de cash del proveedor se conservan; no se inventan valores diarios\./, 'Last observation available in daily B2, checked against download and publication. The provider cash gaps are kept; no daily value is invented.'],
+            [/^Valor arrastrado sin marca PROXY \((\d+)\): cuenta como incidencia y no vota\. kept_from_previous no se reescribe\./, 'Value carried forward without a PROXY mark ($1): it counts as an issue and does not vote. kept_from_previous is not rewritten.'],
+            [/^Fecha del panel contrastada con estado y log definitivos CTF; no certifica por sí sola todas las entradas macro\./, 'Panel date checked against the final CTF state and log; on its own it does not certify every macro input.'],
+            [/^Última evaluación definitiva; PROVISIONAL no cuenta como cierre/, 'Last final evaluation; PROVISIONAL does not count as a close'], [/^Vista PROVISIONAL de la sesión (\S+); el cierre definitivo llega con su pasada programada\. Último cierre (\S+) al día\./, 'PROVISIONAL view of session $1; the final close arrives with its scheduled run. Last close $2 is up to date.'],
+            [/^Metadatos \(fuera de frescura\): control de esquema /, 'Metadata (outside the freshness watch): schema check '], [/^Metadatos de AUD_NOWCAST\.csv \(acta P-8\): solo se muestra su fecha/, 'Metadata of AUD_NOWCAST.csv (record P-8): only its date is shown'],
+            [/^NO DISPONIBLE: fuente trimestral excluida; máximo mensual/, 'UNAVAILABLE: quarterly source excluded; monthly at most'], [/^Constante manual; caducidad (\d+) días; no es una observación diaria/, 'Manual constant; expires after $1 days; not a daily observation'],
+            [/^Próxima decisión oficial (\S+); última fecha publicada /, 'Next official decision $1; last published date '], [/^Falta el calendario oficial de reuniones de bancos centrales \(acta A5\)/, 'The official central bank meeting calendar is missing (record A5)'], [/^Sin decisión futura en el calendario oficial: actualizar desde la web del banco central/, 'No future decision in the official calendar: update it from the central bank website'],
+            [/^RETIRADO: archivo anual y estimado, no mensual\. Sin sustituto mensual validado; oro usa su especificación baseline existente\./, 'RETIRED: annual, estimated file, not monthly. No validated monthly substitute; gold uses its existing baseline specification.'],
+            [/^Salida diaria estimada; curva oficial mensual \+ nominal 10Y diario \(NOWCAST\)/, 'Estimated daily output; monthly official curve + daily nominal 10Y (NOWCAST)'],
+            [/^Salida semanal ligada por huellas a sus entradas originales verificadas; fechas previas al arrastre\. Frescura operativa, no validación de señal o rentabilidad\./, 'Weekly output tied by hash to its verified original inputs; dates before any carry-forward. Operational freshness, not a validation of signal or profitability.'], [/ Driver mensual activo: último recurso\./, ' Monthly driver active: last resort.'],
+            [/^Última ejecución de metales falló o agotó el plazo; se conserva la publicación completa anterior\./, 'The last metals run failed or timed out; the previous complete publication is kept.'], [/^Falta manifiesto de entradas originales y huellas de la publicación semanal de metales\./, 'The manifest of original inputs and hashes for the weekly metals publication is missing.'], [/^Falta salida semanal tras terminar la ventana del sábado\./, 'Weekly output missing after the end of the Saturday window.'], [/^Evidencia de metales inválida: /, 'Invalid metals evidence: '],
+            [/^Serie terminada \(bono vencido sep-2025\)/, 'Series ended (bond matured Sep 2025)'],
+            [/^Tipo vigente contrastado con decisión oficial; verificación limitada a siete días y a la próxima reunión\. No es una nueva observación diaria\./, 'Current rate checked against the official decision; the check is valid for seven days and until the next meeting. It is not a new daily observation.'],
+            [/^Verificación oficial con fecha futura: no se puede certificar\./, 'Official check dated in the future: it cannot be certified.'], [/^Verificación oficial caducada \((\S+)\): requiere nueva consulta de decisión y calendario\. No basta repetir el último tipo\./, 'Official check expired ($1): decision and calendar must be looked up again. Repeating the last rate is not enough.'],
+            [/^Serie anterior a la decisión oficial verificada o sin observación vigente\./, 'Series older than the verified official decision, or with no current observation.'], [/^Tipo publicado distinto de la decisión oficial verificada; revisar fuente antes de certificar\./, 'Published rate differs from the verified official decision; check the source before certifying.'], [/^Evidencia de política incompleta o inválida; no se certifica vigencia\./, 'Policy evidence incomplete or invalid; validity is not certified.'],
+            [/^Última fecha efectiva vigente\. Las fechas futuras publicadas por FRED se conservan como anuncios y no cuentan como observaciones actuales\./, 'Latest effective date in force. Future dates published by FRED are kept as announcements and do not count as current observations.'], [/^Última fecha efectiva anterior a la esperada; los anuncios futuros no cierran el retraso\./, 'Latest effective date is older than expected; future announcements do not close the delay.'], [/^No hay una observación efectiva vigente; los anuncios futuros no cuentan\./, 'No effective observation in force; future announcements do not count.'],
+            [/^Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta\./, 'Collector state and summary do not match; check for a no-trading session or an incomplete publication.'], [/^Falta una sesión tras la ventana del colector \(último intento 17 UTC \+ margen operativo 4 h\)\. Revisar disponibilidad del proveedor\./, 'One session is missing after the collector window (last attempt 17 UTC + 4 h margin). Check that the provider is available.'],
+            [/^Resumen y 12 archivos canónicos coherentes\. Próxima sesión pendiente de ventana de publicación: /, 'Summary and 12 canonical files agree. Next session waiting for its publication window: '], [/ El OI del viernes espera al siguiente día laborable; no se compra ni descarga dato adicional\./, ' Friday OI waits for the next business day; no extra data is bought or downloaded.'],
+            [/^Sesión diaria coherente entre estado, 12 archivos canónicos y resumen; calendario operativo del colector, sin certificar calidad de mercado por la sola frescura\./, 'Daily session consistent across state, 12 canonical files and summary; collector operating calendar; freshness alone does not certify market quality.'], [/^Inconsistencia en opciones: /, 'Options inconsistency: '],
+            [/^Espera el cierre mensual de rendeiduebd/, 'Waiting for the monthly close of rendeiduebd'], [/^SLA agotado: falta el cierre mensual de rendeiduebd/, 'SLA exhausted: the monthly close of rendeiduebd is missing'], [/^Historial de llegada sin confirmar; plazo desde el primer turno de SNB1A tras la publicación nominal/, 'Arrival history not confirmed; deadline counted from the first SNB1A shift after the nominal publication'], [/^Espera el primer turno de SNB1A con el cierre mensual y su margen/, 'Waiting for the first SNB1A shift with the monthly close, plus its margin'],
+            [/^fichero ausente/, 'file missing'], [/^sin fecha de observación legible/, 'no readable observation date'], [/^derivado sin entradas del repo evaluables/, 'derived file with no repo inputs to evaluate'], [/^derivado sin hora exigible documentada/, 'derived file with no documented due time'], [/^fechas de las entradas desconocidas/, 'input dates unknown'], [/^entrada más nueva que la procedencia/, 'input newer than its recorded origin'], [/^sin sesión común de las entradas/, 'inputs have no common session'],
+            [/^Falta data\/_ingest\/vps_units_status\.json \(vigilancia de timers VPS\)/, 'data/_ingest/vps_units_status.json is missing (VPS timer watch)'], [/vps_units_status\.json ilegible/, 'vps_units_status.json unreadable'], [/^estado de unidades VPS caducado/, 'VPS unit status expired'], [/^generated_utc ausente o ilegible en/, 'generated_utc missing or unreadable in'], [/; un timer que falla es una incidencia aunque el fichero esté al día/, '; a failing timer is an issue even if the file is up to date'],
+            [/^ALERTAS\.log INCIDENCIA DIRTY_RESET desde el último corte/, 'ALERTAS.log DIRTY_RESET incident since the last cut'], [/^ALERTAS\.log FALLÓ desde el último corte/, 'ALERTAS.log FAILED since the last cut'], [/\(sin marca\)/, '(no mark)'], [/^código en ejecución distinta de origin\/main más de 1 h/, 'running code differs from origin/main for more than 1 h']
+        ];
+        return function (x) {
+            if (x == null || typeof x !== 'string') return x;
+            for (var i = 0; i < R.length; i++) x = x.replace(R[i][0], R[i][1]);
+            return x;
+        };
+    })();
+    </script>
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
     <link rel="stylesheet" href="css/style.css">
@@ -305,7 +396,7 @@
     <div class="header-inner">
         <div class="header-left">
             <h1 class="brand">G8 MACRO PIPELINE</h1>
-            <span class="brand-sub">Institutional Dashboard v2.7.1 · G8 Macro Pipeline · daily timeframe · contexto de composición — el embudo vive en TradingView</span>
+            <span class="brand-sub">Institutional Dashboard v2.8.0 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
             <div class="asof-chips" id="asof-chips"></div>
         </div>
         <div class="header-right">
@@ -323,11 +414,11 @@
         </div>
     </div>
 </header>
-    <aside id="publication-health" class="dqm-attn" style="margin:12px 24px;overflow-x:auto" aria-live="polite">Comprobando frescura por publicación…</aside>
-<nav class="desk-nav" id="desk-nav" aria-label="secciones">
-    <a href="#section-brief" data-key="0">0 Brief</a><a href="#section-attribution" data-key="1">1 Rates</a><a href="#section-floors" data-key="2">2 Floors</a><a href="#section-acm" data-key="3">3 TP</a><a href="#section-gold" data-key="4">4 Gold</a><a href="#section-silver" data-key="5">5 Silver</a><a href="#section-options" data-key="6">6 Walls</a><a href="#section-factor" data-key="7">7 Factor</a><a href="#publication-health" data-key="s">s Salud</a>
-    <span class="desk-nav-hint">teclas 0–7 · s</span>
-    <button type="button" id="nav-refresh" style="background:none;border:1px solid #1c2330;color:#8a93a6;font:inherit;padding:2px 8px;border-radius:2px;cursor:pointer;margin-left:8px" title="Borra la caché local (15 min) de CSV/JSON y recarga con los datos que el pipeline acaba de publicar" onclick="if(window.G8NET&&G8NET.clearCache)G8NET.clearCache();location.reload();">↻ datos</button>
+    <aside id="publication-health" class="dqm-attn" style="margin:12px 24px;overflow-x:auto" aria-live="polite">Checking data freshness by publication…</aside>
+<nav class="desk-nav" id="desk-nav" aria-label="sections">
+    <a href="#section-brief" data-key="0">0 Brief</a><a href="#section-attribution" data-key="1">1 Rates</a><a href="#section-floors" data-key="2">2 Floors</a><a href="#section-acm" data-key="3">3 TP</a><a href="#section-gold" data-key="4">4 Gold</a><a href="#section-silver" data-key="5">5 Silver</a><a href="#section-options" data-key="6">6 Walls</a><a href="#section-factor" data-key="7">7 Factor</a><a href="#publication-health" data-key="s">s Health</a>
+    <span class="desk-nav-hint">keys 0–7 · s</span>
+    <button type="button" id="nav-refresh" style="background:none;border:1px solid #1c2330;color:#8a93a6;font:inherit;padding:2px 8px;border-radius:2px;cursor:pointer;margin-left:8px" title="Clears the local 15-min CSV/JSON cache and reloads the data the pipeline has just published" onclick="if(window.G8NET&&G8NET.clearCache)G8NET.clearCache();location.reload();">↻ data</button>
 </nav>
 <main class="dashboard-main">
 
@@ -336,12 +427,12 @@
          la MISMA lectura que llega por Telegram). El navegador no calcula nada aquí. -->
     <section class="dashboard-section" id="section-brief">
         <div class="section-header">
-            <h2 class="section-title">00 — BRIEF — LECTURA DE 8 SEGUNDOS</h2>
-            <span class="section-meta" id="brief-meta">as-of por capa · gates · extremos vigentes · fuente: data/alerts/brief.json</span>
+            <h2 class="section-title">00 — BRIEF — 8-SECOND READ</h2>
+            <span class="section-meta" id="brief-meta">as-of by layer · gates · current extremes · source: data/alerts/brief.json</span>
         </div>
         <div class="section-body">
-            <div id="brief-body" class="brief-wrap"><div class="attr-err" style="color:#5d6678">Cargando brief…</div></div>
-            <div class="section-footer"><span class="footer-note">Contexto de composición — el embudo 7+1 (RISK-G8 → XCCY/PSI → Curva/RTF10 → POL → IYDT → POS → FFVA → cockpit) vive en TradingView. Ninguna línea de este bloque es una señal de entrada; los walls son permiso (Gate 0), nunca trigger.</span></div>
+            <div id="brief-body" class="brief-wrap"><div class="attr-err" style="color:#5d6678">Loading brief…</div></div>
+            <div class="section-footer"><span class="footer-note">Composition context — the 7+1 funnel (RISK-G8 → XCCY/PSI → Curve/RTF10 → POL → IYDT → POS → FFVA → cockpit) lives in TradingView. No line in this block is an entry signal; walls are permission (Gate 0), never a trigger.</span></div>
         </div>
     </section>
 
@@ -377,29 +468,29 @@
                 function ctx(v, leg, x) {
                     var cl = v.context_last && v.context_last[leg];
                     /* P-8: extremo de la ventana estimado (EST_AUD_V1) → número en ámbar con «e» y su origen en el tooltip */
-                    if (nz(x) && cl && cl.estimate) return '<span style="color:' + AMBER + '" title="' + esc('ESTIMACIÓN ' + cl.quality + ' a ' + cl.date + ' (' + cl.value +
-                        ') — último dato RBA + variaciones diarias estimadas (letra 6M RBA F1 + Treasury del día anterior). Acta P-8. El viernes la RBA lo sustituye.') + '">' + bp(x) + 'ᵉ</span>';
+                    if (nz(x) && cl && cl.estimate) return '<span style="color:' + AMBER + '" title="' + esc('ESTIMATE ' + cl.quality + ' to ' + cl.date + ' (' + cl.value +
+                        ') — last RBA value + estimated daily changes (RBA F1 6M bill + previous-day Treasury). Record P-8. The RBA replaces it on Friday.') + '">' + bp(x) + 'ᵉ</span>';
                     if (nz(x)) { return cl && cl.quality ? '<span title="' + esc(cl.quality) + '">' + bp(x) + '</span>' : bp(x); }
                     if (!cl) return '·';
-                    var tip = (cl.quality ? cl.quality + ' · ' : '') + (cl.date ? 'último ' + cl.date + ' = ' + cl.value + (cl.lag_bd != null ? ' (' + cl.lag_bd + ' d.h.)' : '') : 'sin observación ≤ sesión');
+                    var tip = (cl.quality ? cl.quality + ' · ' : '') + (cl.date ? 'last ' + cl.date + ' = ' + cl.value + (cl.lag_bd != null ? ' (' + cl.lag_bd + ' bd)' : '') : 'no observation ≤ session');
                     /* v2.7.1: legs whose SOURCE publishes on a slower cadence are not "atrasado":
                        AUD (RBA F2/iAGS) is published weekly (Fri, data to Wed) → ≤ 8 d.h. is normal;
                        CHF 2Y comes only from the monthly SNB curve. Muted label, same Δ rule (blank). */
                     if (cl.status === 'STALE' && v.ccy === 'AUD' && cl.lag_bd != null && cl.lag_bd <= 8)
-                        return '<span title="' + esc(tip + ' · RBA publica la tabla F2 una vez por semana (viernes, datos hasta el miércoles)') + '" style="color:' + MUTE + '">semanal RBA ' + esc(String(cl.date).slice(5)) + '</span>';
+                        return '<span title="' + esc(tip + ' · the RBA publishes table F2 once a week (Friday, data to Wednesday)') + '" style="color:' + MUTE + '">weekly RBA ' + esc(String(cl.date).slice(5)) + '</span>';
                     if (cl.status === 'STALE' && cl.quality === 'SNB_CURVE_MONTHLY')
-                        return '<span title="' + esc(tip + ' · el SNB publica la curva diaria una vez al mes') + '" style="color:' + MUTE + '">mensual SNB ' + esc(String(cl.date).slice(5)) + '</span>' + nowcastBadge(v, leg);
-                    if (cl.status === 'STALE') return '<span title="' + esc(tip) + '" style="color:' + AMBER + '">atrasado ' + esc(cl.date) + '</span>';
-                    if (cl.status === 'SHORT') return '<span title="' + esc(tip + (cl.first ? ' · serie desde ' + cl.first + ', t0 ' + cl.t0_needed : '')) + '">sin historia</span>';
-                    return '<span title="' + esc(tip) + '">sin feed</span>';
+                        return '<span title="' + esc(tip + ' · the SNB publishes the daily curve once a month') + '" style="color:' + MUTE + '">monthly SNB ' + esc(String(cl.date).slice(5)) + '</span>' + nowcastBadge(v, leg);
+                    if (cl.status === 'STALE') return '<span title="' + esc(tip) + '" style="color:' + AMBER + '">late ' + esc(cl.date) + '</span>';
+                    if (cl.status === 'SHORT') return '<span title="' + esc(tip + (cl.first ? ' · series starts ' + cl.first + ', t0 ' + cl.t0_needed : '')) + '">no history</span>';
+                    return '<span title="' + esc(tip) + '">no feed</span>';
                 }
                 /* RESID = Δnominal − ΔFIT: blank because the ACM leg is missing (no ΔFIT) is NOT a nominal problem. */
                 function ctxResid(v) {
                     var cn = v.context_last && v.context_last.nominal;
                     if (nz(v.resid) && cn && cn.estimate)                      /* P-8: RESID con nominal estimado */
-                        return '<span style="color:' + AMBER + '" title="RESID con el nominal ESTIMADO (' + esc(cn.date) + ', EST_AUD_V1) frente a ΔFIT del ACM (curva RBA arrastrada). Lectura orientativa.">' + bp(v.resid) + 'ᵉ</span>';
+                        return '<span style="color:' + AMBER + '" title="RESID with the ESTIMATED nominal (' + esc(cn.date) + ', EST_AUD_V1) against the ACM ΔFIT (RBA curve carried forward). Indicative reading.">' + bp(v.resid) + 'ᵉ</span>';
                     if (nz(v.resid)) return bp(v.resid);
-                    if (!nz(v.d_fit)) return '<span title="sin ΔFIT: ACM ' + esc(v.avail || 'NO_DATA') + '">sin ACM</span>';
+                    if (!nz(v.d_fit)) return '<span title="no ΔFIT: ACM ' + esc(v.avail || 'NO_DATA') + '">no ACM</span>';
                     return ctx(v, 'nominal', null);
                 }
                 /* U1: el cubo mensual sigue en s01b.py. El badge sale de CHF_NOWCAST_shadow.json. */
@@ -410,21 +501,21 @@
                     var dbp = Math.round((Number(t.last_value) - Number(t.official)) * 100);
                     var when = String(t.last_date || '').slice(5);
                     return ' <span style="color:' + AMBER + '" title="CHF_NOWCAST_shadow.json · ' + esc(t.last_label || 'NOWCAST') +
-                        ' · oficial ' + esc(t.official) + ' el ' + esc(t.anchor_date || '') + '">nowcast 2Y: ' +
-                        Number(t.last_value).toFixed(2) + '% · ' + (dbp > 0 ? '+' : '') + dbp + 'e pb al ' + esc(when) + '</span>';
+                        ' · official ' + esc(t.official) + ' on ' + esc(t.anchor_date || '') + '">nowcast 2Y: ' +
+                        Number(t.last_value).toFixed(2) + '% · ' + (dbp > 0 ? '+' : '') + dbp + 'e bp to ' + esc(when) + '</span>';
                 }
                 /* U2 · A3: diagnóstico de contagio en SHADOW (S01B_shadow_a3.json). Solo se pinta si su sesión t
                    es la misma que el as_of de S01B.json; no entra en CTF, θ ni Persist. */
                 function a3SameSession(j) { return !!(a3Shadow && a3Shadow.mode === 'SHADOW' && String(a3Shadow.t) === String(j.as_of)); }
                 function a3Cell(c) {
                     var a = (a3Shadow.currencies || {})[c];
-                    if (!a) return 'A3 · sin fila';
-                    if (a.status === 'EXCLUIDA_B5') return 'A3 · EXCLUIDA_B5';
-                    if (a.status === 'REFERENCIA') return 'A3 · referencia ΔTP22_USD';
+                    if (!a) return 'A3 · no row';
+                    if (a.status === 'EXCLUIDA_B5') return 'A3 · EXCLUDED_B5';
+                    if (a.status === 'REFERENCIA') return 'A3 · reference ΔTP22_USD';
                     var loc = nz(a.dtp22_local) ? (a.dtp22_local >= 0 ? '+' : '') + a.dtp22_local.toFixed(1) : '·';
                     var beta = nz(a.beta_usd) ? a.beta_usd.toFixed(2) : '·';
                     var rho = nz(a.rho_tp_fx_22) ? (a.rho_tp_fx_22 >= 0 ? '+' : '') + a.rho_tp_fx_22.toFixed(2) : '·';
-                    return 'A3 · local: ' + loc + ' pb (β ' + beta + ') · ρ22: ' + rho + (a.status !== 'OK' ? ' · ' + esc(a.status) : '');
+                    return 'A3 · local: ' + loc + ' bp (β ' + beta + ') · ρ22: ' + rho + (a.status !== 'OK' ? ' · ' + esc(G8EN(a.status)) : '');
                 }
                 /* Lot 2: 22-session change with the estimated end (EST_TAILS.json, est_tails.py) under the official row.
                    It fills only what the official data cannot give for this session. Never read by the CTF signal. */
@@ -447,8 +538,8 @@
                 function a3Row(c) {
                     var a = (a3Shadow.currencies || {})[c] || {};
                     var tip = 'S01B_shadow_a3.json · SHADOW · t ' + a3Shadow.t + ' · t0 ' + a3Shadow.t0 +
-                        (a.input_t0 ? ' · curva ' + a.input_t0 + ' → ' + a.input_t : '') + (a.n_beta ? ' · β con ' + a.n_beta + ' pasos' : '') +
-                        ' · ΔTP22_local = ΔTP22_i − β·ΔTP22_USD; ρ22 = Pearson(ΔTP diario, Δln FX XXX/USD). No vota.';
+                        (a.input_t0 ? ' · curve ' + a.input_t0 + ' → ' + a.input_t : '') + (a.n_beta ? ' · β on ' + a.n_beta + ' steps' : '') +
+                        ' · ΔTP22_local = ΔTP22_i − β·ΔTP22_USD; ρ22 = Pearson(daily ΔTP, Δln FX XXX/USD). No vote.';
                     return '<tr class="a3-row"><td></td><td colspan="12" style="color:' + AMBER + ';font-size:10px;padding-top:0" title="' + esc(tip) + '">' + a3Cell(c) + '</td></tr>';
                 }
                 function render(j) {
@@ -456,50 +547,50 @@
                     if (j.status === 'PENDING_FIRST_SESSION') {
                         var deadline = Date.parse(j.pending_until);
                         var pending = isFinite(deadline) && Date.now() <= deadline;
-                        var message = pending ? 'Pendiente de primera sesión TARGET · prevista ' + j.expected_first_session + ' · C todavía no ha empezado.' : 'Primera sesión no publicada dentro del plazo previsto. Revisar el workflow S01B.';
-                        el.innerHTML = '<div class="section-meta" style="color:' + (pending ? AMBER : RED) + '"><b>§01-b · ' + (pending ? 'PENDIENTE' : 'DEAD') + '</b> · ' + esc(message) + '</div>';
+                        var message = pending ? 'Waiting for the first TARGET session · expected ' + j.expected_first_session + ' · C has not started yet.' : 'First session not published within the expected window. Check the S01B workflow.';
+                        el.innerHTML = '<div class="section-meta" style="color:' + (pending ? AMBER : RED) + '"><b>§01-b · ' + (pending ? 'PENDING' : 'DEAD') + '</b> · ' + esc(message) + '</div>';
                         if (window.G8DQM) window.G8DQM.report('S01B', {status: pending ? 'PENDING' : 'DEAD', lastDate: null, via: message, error: pending ? null : message});
                         return;
                     }
                     var cur = j.currencies || {};
                     var order = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
                     var h = '<div class="section-meta" style="margin-bottom:6px">' +
-                        '<b style="color:' + GOLD + '">§01-b · 22-SESSION READING · CTF</b> <span style="color:' + MUTE + '">CONTEXT · sin voto · ' +
-                        'ΔRNY + ΔTP = ΔFIT (modelo ACM) · RESID = Δnominal − ΔFIT · θ = p80 expanding a t−1 (ΔTP firmado, ≥ 252 obs.) · ' +
-                        'CTF = ΔTP &gt; 0 y ≥ θ y ΔFX22 ≤ −0,5 % (log; USD vs cesta §10) · histéresis p60 · CHF solo lectura · as-of ' + esc(j.as_of) +
-                        (j.fx_effective && j.fx_effective !== j.as_of ? ' · FX ' + esc(j.fx_effective) + ' (DESFASE)' : '') + '</span>' +
-                        (j.provisional ? ' <span style="color:' + AMBER + '" title="Run de mediodía (usd_factor.yml): componentes en vivo, señal/persist del último run --final. La sesión se evalúa una sola vez en el --final de daily_update.yml, tras recalcular el ACM.">· PROVISIONAL — sesión sin evaluar (estado del último --final)</span>' : '') + '</div>';
-                    h += '<div class="attr-wrap"><table class="attr-table"><thead><tr><th>CCY</th><th title="Δ risk-neutral yield 22 s. (bp)">ΔRNY</th>' +
-                        '<th title="Δ term premium ACM 22 s. (bp)">ΔTP</th><th title="ΔRNY+ΔTP">ΔFIT</th><th title="Δnominal observado − ΔFIT">RESID</th>' +
-                        '<th title="contexto, no aditivo">Δ2Y</th><th title="contexto">ΔBE</th><th title="log-retorno 22 s. nativo XXX/USD; USD = cesta §10">ΔFX</th>' +
-                        '<th title="umbral expanding p80 (ΔTP firmado, hasta t−1)">θ</th><th>CTF</th><th>Persist</th><th>Calidad</th><th title="fecha de la última fila ACM usada (acm_g8.py va ~1 sesión detrás de los insumos); «curva» = fecha real del insumo largo cuando acm_g8 lo arrastra (ffill ≤ 8 s., bandera ACM_FFILL)">ACM as-of</th></tr></thead><tbody>';
+                        '<b style="color:' + GOLD + '">§01-b · 22-SESSION READING · CTF</b> <span style="color:' + MUTE + '">CONTEXT · no vote · ' +
+                        'ΔRNY + ΔTP = ΔFIT (ACM model) · RESID = Δnominal − ΔFIT · θ = expanding p80 at t−1 (signed ΔTP, ≥ 252 obs.) · ' +
+                        'CTF = ΔTP &gt; 0 and ≥ θ and ΔFX22 ≤ −0.5% (log; USD vs the §07 basket) · hysteresis p60 · CHF reading only · as-of ' + esc(j.as_of) +
+                        (j.fx_effective && j.fx_effective !== j.as_of ? ' · FX ' + esc(j.fx_effective) + ' (LAGGED)' : '') + '</span>' +
+                        (j.provisional ? ' <span style="color:' + AMBER + '" title="Midday run (usd_factor.yml): live components, signal/persist from the last --final run. The session is evaluated once, in the --final step of daily_update.yml, after the ACM is recomputed.">· PROVISIONAL — session not evaluated yet (state of the last --final)</span>' : '') + '</div>';
+                    h += '<div class="attr-wrap"><table class="attr-table"><thead><tr><th>CCY</th><th title="Δ risk-neutral yield, 22 sessions (bp)">ΔRNY</th>' +
+                        '<th title="Δ ACM term premium, 22 sessions (bp)">ΔTP</th><th title="ΔRNY+ΔTP">ΔFIT</th><th title="observed Δnominal − ΔFIT">RESID</th>' +
+                        '<th title="context, not additive">Δ2Y</th><th title="context">ΔBE</th><th title="22-session log return, native XXX/USD; USD = §07 basket">ΔFX</th>' +
+                        '<th title="expanding p80 threshold (signed ΔTP, up to t−1)">θ</th><th>CTF</th><th>Persist</th><th>Quality</th><th title="date of the last ACM row used (acm_g8.py runs ~1 session behind its inputs); «curve» = real date of the long input when acm_g8 carries it forward (ffill ≤ 8 sessions, flag ACM_FFILL)">ACM as-of</th></tr></thead><tbody>';
                     var a3ok = a3SameSession(j);
                     order.forEach(function (c) {
                         var v = cur[c]; if (!v) return;
                         var col = v.colour === 'red' ? RED : (v.colour === 'amber' ? AMBER : WHITE);
-                        var sig = v.emitter ? v.signal : 'lectura';
+                        var sig = v.emitter ? v.signal : 'reading';
                         var sigCol = sig === 'ON' ? RED : (sig === 'OFF' ? GREEN : MUTE);
                         var avail = v.avail === 'OK' ? '' : ' <span style="color:' + AMBER + '">' + esc(v.avail) + '</span>';
-                        var flags = (v.flags || []).join(' ');
+                        var flags = (v.flags || []).map(G8EN).join(' ');
                         h += '<tr><td><b>' + c + '</b></td>' +
                             '<td class="attr-val">' + bp(v.d_rny) + '</td>' +
                             '<td class="attr-val" style="color:' + col + '"><b>' + bp(v.d_tp) + '</b></td>' +
                             '<td class="attr-val">' + bp(v.d_fit) + '</td><td class="attr-val" style="color:' + MUTE + '">' + ctxResid(v) + '</td>' +
                             '<td class="attr-val" style="color:' + MUTE + '">' + ctx(v, 'y2', v.d_2y) + '</td><td class="attr-val" style="color:' + MUTE + '">' + ctx(v, 'be', v.d_be) + '</td>' +
                             '<td class="attr-val">' + pc(v.d_fx) + '</td><td class="attr-val">' + bp(v.theta) + '</td>' +
-                            '<td style="color:' + sigCol + '"><b>' + esc(sig) + '</b>' + avail + (v.signal_note ? ' <span style="color:' + MUTE + '" title="' + esc(v.signal_note) + '">último</span>' : '') + '</td>' +
+                            '<td style="color:' + sigCol + '"><b>' + esc(sig) + '</b>' + avail + (v.signal_note ? ' <span style="color:' + MUTE + '" title="' + esc(G8EN(v.signal_note)) + '">last</span>' : '') + '</td>' +
                             '<td class="attr-val">' + (v.emitter && v.avail === 'OK' ? v.persist : '·') + '</td>' +
                             '<td style="color:' + ((v.flags || []).indexOf('ACM_FFILL') >= 0 ? AMBER : MUTE) + '">' + esc(flags || 'OK') + '</td>' +
                             '<td style="color:' + MUTE + '">' + esc(v.acm_asof_t || '·') +
-                            ((v.flags || []).indexOf('ACM_FFILL') >= 0 && v.acm_input_asof_t ? ' <span style="color:' + AMBER + '" title="ACM_FFILL: la curva larga (' + esc(v.acm_input_asof_t) + ') va detrás de la fila ACM (' + esc(v.acm_asof_t) + '); acm_g8.py arrastra hasta 8 sesiones. Solo lectura, no gatea.">· curva ' + esc(v.acm_input_asof_t) + '</span>' : '') + '</td></tr>' +
+                            ((v.flags || []).indexOf('ACM_FFILL') >= 0 && v.acm_input_asof_t ? ' <span style="color:' + AMBER + '" title="ACM_FFILL: the long curve (' + esc(v.acm_input_asof_t) + ') is behind the ACM row (' + esc(v.acm_asof_t) + '); acm_g8.py carries it up to 8 sessions. Reading only, it does not gate.">· curve ' + esc(v.acm_input_asof_t) + '</span>' : '') + '</td></tr>' +
                             estRow(c, String(j.as_of)) + (a3ok ? a3Row(c) : '');
                     });
                     h += '</tbody></table></div>';
-                    if (a3Shadow && !a3ok) h += '<div class="section-meta" style="margin-top:4px;color:' + MUTE + '">A3 SHADOW omitida · S01B_shadow_a3.json t ' + esc(a3Shadow.t) + ' ≠ as-of ' + esc(j.as_of) + '</div>';
-                    else if (a3ok) h += '<div class="section-meta" style="margin-top:4px;color:' + MUTE + '">A3 SHADOW (S01B_shadow_a3.json · t ' + esc(a3Shadow.t) + '): contagio local frente a USD, sin voto · NZD fuera hasta cerrar B5</div>';
+                    if (a3Shadow && !a3ok) h += '<div class="section-meta" style="margin-top:4px;color:' + MUTE + '">A3 SHADOW skipped · S01B_shadow_a3.json t ' + esc(a3Shadow.t) + ' ≠ as-of ' + esc(j.as_of) + '</div>';
+                    else if (a3ok) h += '<div class="section-meta" style="margin-top:4px;color:' + MUTE + '">A3 SHADOW (S01B_shadow_a3.json · t ' + esc(a3Shadow.t) + '): local contagion against USD, no vote · NZD excluded until B5 is closed</div>';
                     var ev = (j.events || []).map(function (e) { return e.ccy + ' ' + (e.baseline ? '(baseline)' : 'ON') + ' ' + e.t; });
-                    h += '<div class="section-meta" style="margin-top:6px;color:' + MUTE + '">eventos de esta sesión: ' + (ev.length ? esc(ev.join(' · ')) : 'ninguno') +
-                        ' · registro reproducible data/s01b/log + snap · ' + esc(j.version) + ' · run ' + esc(j.run_id) + '</div>';
+                    h += '<div class="section-meta" style="margin-top:6px;color:' + MUTE + '">events this session: ' + (ev.length ? esc(ev.join(' · ')) : 'none') +
+                        ' · reproducible record data/s01b/log + snap · ' + esc(j.version) + ' · run ' + esc(j.run_id) + '</div>';
                     el.innerHTML = h;
                     if (window.G8DQM && window.G8DQM.report) { try { window.G8DQM.report('S01B', { lastDate: j.as_of, via: 'repo (s01b.py)' }); } catch (e) {} }
                 }
@@ -544,7 +635,7 @@
     <!-- ══ 02 — MONEY MARKET FLOOR SPREADS ════════════════════════════════ -->
     <section class="dashboard-section" id="section-floors">
         <div class="section-header">
-            <h2 class="section-title">02 — MONEY MARKET FLOOR SPREADS · TIPOS OFICIALES G8</h2>
+            <h2 class="section-title">02 — MONEY MARKET FLOOR SPREADS · G8 POLICY RATES</h2>
             <span class="section-meta">RFR − deposit floor / policy ref · bps · domestic reserve pressure · T+1 fixings</span>
         </div>
         <div class="section-body">
@@ -552,7 +643,7 @@
                 <div class="attr-err" style="color:#5d6678">Fetching RFR + floor CSVs from pipeline repo (resolves to data or explained error)…</div>
             </div>
             <div class="section-footer">
-                <span class="footer-note">Spread &gt; 0 sustained = reserve scarcity / collateral pressure in that system (precedes XCCY stress) · USD vs IORB · EUR vs DFR · GBP/JPY/AUD vs policy rate · CAD vs BoC target · CHF: SARON − SNB policy rate (SNB zirepo + RSS via local fetch; tiered remuneration) · NZD: overnight cash − OCR (floor puro, ≈0 salvo estrés) y BKBM 90d − OCR (term) desde RBNZ B2 via local fetch · un dato marcado PROXY usa el OCR vigente (no vota) hasta que B2 vuelva a publicar el overnight; el diferencial overnight−OCR queda NA, no 0 · TONA: This service uses the API provided by the “Bank of Japan Time-Series Data Search.” The Bank of Japan does not guarantee the content of the service.</span>
+                <span class="footer-note">Spread &gt; 0 sustained = reserve scarcity / collateral pressure in that system (precedes XCCY stress) · USD vs IORB · EUR vs DFR · GBP/JPY/AUD vs policy rate · CAD vs BoC target · CHF: SARON − SNB policy rate (SNB zirepo + RSS via local fetch; tiered remuneration) · NZD: overnight cash − OCR (pure floor, ≈0 unless stressed) and BKBM 90d − OCR (term) from RBNZ B2 via local fetch · a value marked PROXY uses the current OCR (no vote) until B2 publishes the overnight rate again; the overnight−OCR spread stays NA, not 0 · TONA: This service uses the API provided by the “Bank of Japan Time-Series Data Search.” The Bank of Japan does not guarantee the content of the service.</span>
             </div>
         </div>
     </section>
@@ -649,7 +740,7 @@
           <div class="attr-err" style="color:#5d6678">Loading public/CME_FXVOL_public.json…</div>
         </div>
         <div class="section-footer">
-            <span class="footer-note">Source: Databento GLBX.MDP3 (licensed CME distributor; coste no publicado) — collector v1.1.0 with availability/fingerprint/sanity guards, Friday+holiday calendar, noisy-failure doctrine. Semantics: official settlement + open interest of the SAME session T (OI publishes early T+1); front = first expiry strictly after the session; reference = settle of the next QUARTERLY future, the contract the option exercises into (summary v1.1 [F1] — v1.0 used the nearest future, wrong for monthly serials). Walls = top OI strikes on the front chain — context/permission layer, never an entry trigger; CME options OI is a fraction of the OTC FX market. Gate 0 verdict (22 sessions, closed 2026-07-03): EUR/JPY/GBP/AUD CLEAN · CAD PROXY (asymmetric: calls live, puts dead — directional proxy only) · CHF/NZD NA. Expiry-week distortion: counts on a dying front chain compress in the days before the 1st-Friday expiry — walls layer will carry a roll filter.</span>
+            <span class="footer-note">Source: Databento GLBX.MDP3 (licensed CME distributor; cost not disclosed) — collector v1.1.0 with availability/fingerprint/sanity guards, Friday+holiday calendar, noisy-failure doctrine. Semantics: official settlement + open interest of the SAME session T (OI publishes early T+1); front = first expiry strictly after the session; reference = settle of the next QUARTERLY future, the contract the option exercises into (summary v1.1 [F1] — v1.0 used the nearest future, wrong for monthly serials). Walls = top OI strikes on the front chain — context/permission layer, never an entry trigger; CME options OI is a fraction of the OTC FX market. Gate 0 verdict (22 sessions, closed 2026-07-03): EUR/JPY/GBP/AUD CLEAN · CAD PROXY (asymmetric: calls live, puts dead — directional proxy only) · CHF/NZD NA. Expiry-week distortion: counts on a dying front chain compress in the days before the 1st-Friday expiry — walls layer will carry a roll filter.</span>
         </div>
     </div>
 </section>
@@ -707,15 +798,15 @@
 
 <section class="dashboard-section" id="section-factor">
     <div class="section-header">
-        <h2 class="section-title">07 — FACTOR USD · RESIDUALES · LIBRO (CONTEXT)</h2>
-        <span class="section-meta">BCE ref. rates 14:15 CET triangulados · f = −media(7 patas) · Σ EWMA λ=0,97 · β factor completo · sin voto · ACTA_UF1</span>
+        <h2 class="section-title">07 — USD FACTOR · RESIDUALS · BOOK (CONTEXT)</h2>
+        <span class="section-meta">ECB ref. rates 14:15 CET, triangulated · f = −mean(7 legs) · Σ EWMA λ=0.97 · full-factor β · no vote · ACTA_UF1</span>
     </div>
     <div class="section-body">
         <div id="uf-panel">
             <div class="attr-err" style="color:#5d6678">Loading USD_FACTOR.json from pipeline repo…</div>
         </div>
         <div class="section-footer">
-            <span class="section-meta">composición y riesgo: cuánto dólar hay en cada pata, qué queda sin el dólar, cuánto riesgo común acumula el libro · nunca una señal de entrada</span>
+            <span class="section-meta">composition and risk: how much dollar sits in each leg, what is left without the dollar, how much common risk the book carries · never an entry signal</span>
         </div>
     </div>
 </section>
@@ -726,7 +817,7 @@
    Reads data/USD_FACTOR.json (usd_factor.py). The browser paints; it computes nothing.
    orden Sander 18-nov t244u: el hueco del libro no lee ningún fichero de libro
    (ni BOOK_RISK.json, ni book.csv, ni candidate.csv, ni book/positions.csv).
-   Muestra solo el texto LIBRO PRIVADO. El panel completo no está en esta página.
+   Muestra solo el texto PRIVATE BOOK. El panel completo no está en esta página.
    Spec: docs/actas/ACTA_UF1.md — factor completo, α=0, un solo reloj (Σ EWMA),
    residual 21d, bandas 30/40/30 por convención, UN-NOMBRE, PC1 only,
    proyección sobre la cesta (no "es dólar"), sin carry.
@@ -749,33 +840,33 @@ function tile(lbl, val, sub, col) {
 }
 function bandBadge(b) {
     var cls = b === 'COMUN' ? 'uf-comun' : b === 'DISPERSO' ? 'uf-disperso' : 'uf-mixto';
-    var t = b === 'COMUN' ? 'COMÚN' : (b || 'NA');
+    var t = G8EN(b || 'NA');
     return '<span class="uf-band ' + cls + '">' + t + '</span>';
 }
 
 function header(uf) {
     var f = uf.factor || {}, d = uf.dispersion || {}, p = uf.pca || {};
-    var one = d.one_name ? '<span class="uf-flag" title="max(E21²)/ΣE21² = ' + num(d.one_name_share) + ' > 0,5: la dispersión la aporta una sola divisa">UN NOMBRE · ' + esc(d.one_name_ccy) + '</span>' : '';
-    var rot = p.rotation_flag ? '<span class="uf-flag" title="cos(u1_t, u1_t−21) = ' + num(p.rotation_cos21) + ' < 0,8">ROTACIÓN</span>' : '';
+    var one = d.one_name ? '<span class="uf-flag" title="max(E21²)/ΣE21² = ' + num(d.one_name_share) + ' > 0.5: a single currency drives the dispersion">ONE NAME · ' + esc(d.one_name_ccy) + '</span>' : '';
+    var rot = p.rotation_flag ? '<span class="uf-flag" title="cos(u1_t, u1_t−21) = ' + num(p.rotation_cos21) + ' < 0.8">ROTATION</span>' : '';
     return '<div class="uf-grid">' +
-        tile('f USD · 5 s.', sg(f.cum5) + ' %', 'z ' + sg(f.z5), zCol(f.z5)) +
-        tile('f USD · 21 s.', sg(f.cum21) + ' %', 'z ' + sg(f.z21) + ' · horizonte de mesa', zCol(f.z21)) +
-        tile('f USD · 63 s.', sg(f.cum63) + ' %', 'z ' + sg(f.z63), zCol(f.z63)) +
-        tile('Dispersión D', bandBadge(d.band) + one, 'p' + num(d.D_pct, 0) + ' · D ' + num(d.D, 2) + ' % · ' + (d.band_since || 0) + ' s. en banda') +
-        tile('Cuota PC1 · S', num(p.S_pc1 * 100, 0) + ' %' + rot, 'varianza en el 1er componente · Σ EWMA') +
+        tile('f USD · 5 sessions', sg(f.cum5) + ' %', 'z ' + sg(f.z5), zCol(f.z5)) +
+        tile('f USD · 21 sessions', sg(f.cum21) + ' %', 'z ' + sg(f.z21) + ' · desk horizon', zCol(f.z21)) +
+        tile('f USD · 63 sessions', sg(f.cum63) + ' %', 'z ' + sg(f.z63), zCol(f.z63)) +
+        tile('Dispersion D', bandBadge(d.band) + one, 'p' + num(d.D_pct, 0) + ' · D ' + num(d.D, 2) + ' % · ' + (d.band_since || 0) + ' sessions in band') +
+        tile('PC1 share · S', num(p.S_pc1 * 100, 0) + ' %' + rot, 'variance in the 1st component · Σ EWMA') +
         '</div>';
 }
 
 function tableCcy(uf) {
     var h = '<div class="attr-wrap"><table class="attr-table"><thead><tr>' +
-        '<th>CCY</th><th title="β = −Cov(r_i,f)/Var(f) desde la MISMA Σ EWMA del libro · factor completo · α=0 · Σβ = 7 por construcción">β</th>' +
+        '<th>CCY</th><th title="β = −Cov(r_i,f)/Var(f) from the SAME Σ EWMA as the book · full factor · α=0 · Σβ = 7 by construction">β</th>' +
         '<th title="β_t − β_t−21">Δβ 21</th>' +
-        '<th title="Σ residuales 21 sesiones, en % (ε = r + β_t−1·f)">E21 %</th>' +
-        '<th title="z de E21 frente a sus 252 valores ANTERIORES (solapados: descriptivo)">z21</th>' +
-        '<th title="rango transversal de E21 (1 = mayor; empates rango medio)">rk</th>' +
-        '<th title="vol anualizada de la pata, Σ EWMA">σ ann</th>' +
-        '<th title="carga de PC1 (signo anclado: PC1 ↑ = dólar ↑)">PC1</th>' +
-        '<th title="twin: β OLS-252 sin intercepto (canonical) — número, no veredicto">β OLS</th></tr></thead><tbody>';
+        '<th title="Σ residuals over 21 sessions, in % (ε = r + β_t−1·f)">E21 %</th>' +
+        '<th title="z of E21 against its 252 PREVIOUS values (overlapping: descriptive)">z21</th>' +
+        '<th title="cross-sectional rank of E21 (1 = highest; ties get the mid rank)">rk</th>' +
+        '<th title="annualised vol of the leg, Σ EWMA">σ ann</th>' +
+        '<th title="PC1 loading (anchored sign: PC1 ↑ = dollar ↑)">PC1</th>' +
+        '<th title="twin: OLS-252 β without intercept (canonical) — a number, not a verdict">β OLS</th></tr></thead><tbody>';
     (uf.currencies || []).forEach(function (c) {
         h += '<tr><td><span class="attr-ccy">' + c.ccy + '</span></td>' +
             '<td>' + num(c.beta, 2) + '</td>' +
@@ -795,7 +886,7 @@ function matrix(uf) {
     var P = uf.pairs || {};
     var h = '<div class="uf-tabs">' +
         ['leak', 'vol'].map(function (m) {
-            var lbl = m === 'leak' ? 'β_A − β_B (dólar escondido en el cruce)' : 'σ del cruce (ann. %)';
+            var lbl = m === 'leak' ? 'β_A − β_B (dollar hidden in the cross)' : 'σ of the cross (ann. %)';
             return '<span class="uf-tab' + (MODE === m ? ' is-on' : '') + '" data-m="' + m + '">' + lbl + '</span>';
         }).join('') + '</div>';
     h += '<div class="attr-wrap"><table class="attr-table uf-matrix"><thead><tr><th>A \\ B</th>' +
@@ -805,7 +896,7 @@ function matrix(uf) {
         CCYS.forEach(function (b) {
             if (a === b) { h += '<td class="uf-sub">—</td>'; return; }
             var q = P[a + b] || {};
-            var tt = 'largo ' + a + '/' + b + ' · leak ' + sg(q.leak, 2) + ' · σ ' + num(q.vol_ann_pct, 1) + ' % · ρ ' + num(q.rho, 2) + ' · E21_A−E21_B ' + sg(q.dE21, 2) + ' %';
+            var tt = 'long ' + a + '/' + b + ' · leak ' + sg(q.leak, 2) + ' · σ ' + num(q.vol_ann_pct, 1) + ' % · ρ ' + num(q.rho, 2) + ' · E21_A−E21_B ' + sg(q.dE21, 2) + ' %';
             if (MODE === 'leak') {
                 /* color = magnitud del dólar escondido, nunca dirección */
                 var v = q.leak; var c = !nz(v) ? MUTE : Math.abs(v) >= 1 ? GOLD : Math.abs(v) >= 0.5 ? AMBER : WHITE;
@@ -817,37 +908,37 @@ function matrix(uf) {
         h += '</tr>';
     });
     h += '</tbody></table></div>' +
-        '<div class="attr-note">leak = β_A − β_B: &gt; 0 ⇒ largo A/B se comporta como <b>corto USD</b>; &lt; 0 ⇒ como largo USD; |leak| es carga de retorno por unidad de factor, no riesgo en dólares. ' +
-        'Pasa el ratón por una celda para ρ y E21_A − E21_B. Un cruce sin USD en el nombre no es riesgo USD cero.</div>';
+        '<div class="attr-note">leak = β_A − β_B: &gt; 0 ⇒ long A/B behaves like <b>short USD</b>; &lt; 0 ⇒ like long USD; |leak| is return loading per unit of factor, not dollar risk. ' +
+        'Hover over a cell for ρ and E21_A − E21_B. A cross without USD in its name is not zero USD risk.</div>';
     return h;
 }
 
 function libroPrivado() {
     /* orden Sander 18-nov t244u — texto fijo. No hay par, tamaño, entrada, stop, % de uso ni semáforo. */
-    return '<div class="uf-box"><div style="font-family:\'JetBrains Mono\',monospace;font-size:13px;letter-spacing:.04em">LIBRO PRIVADO</div></div>';
+    return '<div class="uf-box"><div style="font-family:\'JetBrains Mono\',monospace;font-size:13px;letter-spacing:.04em">PRIVATE BOOK</div></div>';
 }
 
 function diag(uf) {
     var d = uf.diag || {}, tw = d.twins || {}, fu = tw.futures || {}, afe = tw.afe || {}, ing = d.ingestion || {}, fz = d.frozen || {};
-    var futs = (fu.available && fu.by_ccy) ? CCYS.map(function (c) { var x = (fu.by_ccy || {})[c]; return c + ' ' + (x && nz(x.corr) ? num(x.corr, 2) + '/' + num(x.corr_ex_us, 2) : '·'); }).join(' · ') : (fu.note || 'privado / licencia');
+    var futs = (fu.available && fu.by_ccy) ? CCYS.map(function (c) { var x = (fu.by_ccy || {})[c]; return c + ' ' + (x && nz(x.corr) ? num(x.corr, 2) + '/' + num(x.corr_ex_us, 2) : '·'); }).join(' · ') : G8EN(fu.note || 'privado / licencia');
     var bet = CCYS.map(function (c) { var x = (d.beta_ewma_vs_ols252 || {})[c] || {}; return c + ' ' + num(x.ewma, 2) + '/' + num(x.ols252, 2); }).join(' · ');
-    var ingOk = ing.triangulation_ok === undefined ? esc(ing.note || '') : (ing.triangulation_ok && ing.dates_sorted_unique && ing.all_positive ? 'OK (err ' + (ing.triangulation_max_abs_err || 0).toExponential(1) + ')' : 'FALLA');
-    return '<div class="uf-diag"><b style="color:' + GOLD + '">DIAG</b> · as-of ' + esc(uf.as_of) + ' · fuente ' + esc(uf.source) + ' · FIX ' + esc(d.fix) + ' · calendario ' + esc(d.calendar) +
-        ' · antigüedad ' + (d.age_calendar_days != null ? d.age_calendar_days + ' d cal' : '·') + (d.desfase_us_today ? ' · <span class="uf-flag">DESFASE_US</span>' : '') +
-        ' · sesiones ' + (d.n_sessions || '·') + ' desde ' + esc(d.first || '·') + ' · identidades ingestión ' + ingOk +
-        (ing.jumps_gt_10pct && ing.jumps_gt_10pct.length ? ' · saltos &gt;10 %: ' + ing.jumps_gt_10pct.join(', ') : '') +
-        '<br>twins (número, no veredicto) · BCE vs futuros CME corr 252 con/sin días US: ' + futs +
-        '<br>f vs DTWEXAFEGS (semanal): ' + (afe.available ? num(afe.corr_weekly, 2) + ' (' + afe.n_weeks + ' sem., AFE ' + esc(afe.afe_last) + ')' : esc(afe.note || 'NA')) +
-        ' · cesta equi vs inv-vol corr 63: ' + num(d.corr63_f_invvol, 3) + ' · factores LOO corr mín: ' + num(d.loo_corr_min, 3) +
+    var ingOk = ing.triangulation_ok === undefined ? esc(G8EN(ing.note || '')) : (ing.triangulation_ok && ing.dates_sorted_unique && ing.all_positive ? 'OK (err ' + (ing.triangulation_max_abs_err || 0).toExponential(1) + ')' : 'FAIL');
+    return '<div class="uf-diag"><b style="color:' + GOLD + '">DIAG</b> · as-of ' + esc(uf.as_of) + ' · source ' + esc(uf.source) + ' · FIX ' + esc(d.fix) + ' · calendar ' + esc(G8EN(d.calendar)) +
+        ' · age ' + (d.age_calendar_days != null ? d.age_calendar_days + ' cal. days' : '·') + (d.desfase_us_today ? ' · <span class="uf-flag">US_DATE_LAG</span>' : '') +
+        ' · sessions ' + (d.n_sessions || '·') + ' since ' + esc(d.first || '·') + ' · ingestion identities ' + ingOk +
+        (ing.jumps_gt_10pct && ing.jumps_gt_10pct.length ? ' · jumps &gt;10%: ' + ing.jumps_gt_10pct.join(', ') : '') +
+        '<br>twins (a number, not a verdict) · ECB vs CME futures corr 252 with/without US days: ' + futs +
+        '<br>f vs DTWEXAFEGS (weekly): ' + (afe.available ? num(afe.corr_weekly, 2) + ' (' + afe.n_weeks + ' weeks, AFE ' + esc(afe.afe_last) + ')' : esc(G8EN(afe.note || 'NA'))) +
+        ' · equal-weight vs inv-vol basket corr 63: ' + num(d.corr63_f_invvol, 3) + ' · LOO factors min corr: ' + num(d.loo_corr_min, 3) +
         '<br>β EWMA / OLS-252: ' + bet +
-        '<br>congelados 2000-2023: ' + (fz.written ? 'máx |f| 1d ' + (fz.max_abs_f_1d * 100).toFixed(2) + ' % (' + esc(fz.max_abs_f_1d_date) + ') · mediana S ' + num(fz.median_S_pc1, 2) + ' · UN-NOMBRE ' + (fz.one_name_freq * 100).toFixed(0) + ' % de los días' : 'PENDIENTE (' + esc(fz.reason || 'se escriben en la primera pasada BCE completa') + ')') +
+        '<br>frozen 2000-2023: ' + (fz.written ? 'max |f| 1d ' + (fz.max_abs_f_1d * 100).toFixed(2) + ' % (' + esc(fz.max_abs_f_1d_date) + ') · median S ' + num(fz.median_S_pc1, 2) + ' · ONE-NAME ' + (fz.one_name_freq * 100).toFixed(0) + ' % of days' : 'PENDING (' + esc(G8EN(fz.reason || 'se escriben en la primera pasada BCE completa')) + ')') +
         ' · usd_factor v' + esc(uf.version) + '</div>';
 }
 
 function footer(uf) {
-    return '<div class="uf-pre">' + (uf.footer || []).map(function (l) { return '· ' + esc(l); }).join('\n') +
-        '\n· f = −(1/7)Σ r_i · β_i = −Cov(r_i,f)/Var(f) [Σ EWMA λ=0,97, t−1] · ε = r + β·f · E21 = Σ₂₁ ε · D = sd₇(E21) · bandas p30/p70 (convención 30/40/30, histéresis 3 s.)' +
-        '\n· V = q\'Σq · VaR95 = 1,645√V · carga = −q\'Σw/(w\'Σw) · cuota = (q\'Σw)²/(w\'Σw·V) · RC_k = q_k\'Σq/V · ΔV = 2q_c\'Σq + q_c\'Σq_c · σ_max = Σ|q_i|σ_i · sin carry</div>';
+    return '<div class="uf-pre">' + (uf.footer || []).map(function (l) { return '· ' + esc(G8EN(l)); }).join('\n') +
+        '\n· f = −(1/7)Σ r_i · β_i = −Cov(r_i,f)/Var(f) [Σ EWMA λ=0.97, t−1] · ε = r + β·f · E21 = Σ₂₁ ε · D = sd₇(E21) · bands p30/p70 (30/40/30 convention, 3-session hysteresis)' +
+        '\n· V = q\'Σq · VaR95 = 1.645√V · loading = −q\'Σw/(w\'Σw) · share = (q\'Σw)²/(w\'Σw·V) · RC_k = q_k\'Σq/V · ΔV = 2q_c\'Σq + q_c\'Σq_c · σ_max = Σ|q_i|σ_i · no carry</div>';
 }
 
 function render(uf) {
@@ -856,7 +947,7 @@ function render(uf) {
     var fc = age == null ? MUTE : age <= 4 ? GREEN : age <= 9 ? AMBER : RED;
     var html = '<div class="dqm-bar" style="margin-bottom:12px"><span class="dqm-ts">as-of ' + esc(uf.as_of) +
         ' · <span style="color:' + fc + ';font-weight:700">' + (age == null ? 'NA' : age <= 4 ? 'FRESH' : age <= 9 ? 'AGING' : 'STALE') + '</span>' + (age != null ? ' (' + age + 'd)' : '') +
-        ' · generated ' + esc(uf.generated_utc) + '</span><span class="dqm-ts uf-sub">' + esc(uf.source_note || '') + '</span></div>';
+        ' · generated ' + esc(uf.generated_utc) + '</span><span class="dqm-ts uf-sub">' + esc(G8EN(uf.source_note || '')) + '</span></div>';
     html += header(uf) + tableCcy(uf) + '<div id="uf-matrix">' + matrix(uf) + '</div>' +
         libroPrivado() + diag(uf) + footer(uf);
     el.innerHTML = html;
@@ -906,8 +997,8 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
 </main>
 <footer class="dashboard-footer">
     <div class="footer-disclaimer" style="font-family:'IBM Plex Sans Condensed',sans-serif;font-size:11px;line-height:1.55;color:#7e879a;letter-spacing:.01em;padding:12px 0 14px;border-bottom:1px solid #151c28;margin-bottom:12px">
-        <b style="color:#b8c0cf">Uso interno / investigación · no es asesoramiento de inversión.</b>
-        Este panel no constituye una recomendación para comprar, vender ni mantener ningún instrumento. Los fair value, las primas por plazo ACM (Adrian-Crump-Moench) y el MDP (Monetary Disorder Premium) son estimaciones de modelos propios, sujetas a error, revisión y cambios de régimen; MDP es valoración, no timing. Las celdas marcadas <span style="color:#fdb813">PROXY / INDIC / MANUAL</span>, <span style="color:#fdb813">⧗ as-of</span>, <span style="color:#ff8c42">FROZEN</span> o <span style="color:#ff5c72">STALE / DEAD</span> no son observaciones de mercado corrientes — verifique cada cifra en su fuente (vigilancia de publicaciones (cabecera)) antes de decidir. Riesgo de modelo y de datos asumido por el operador.
+        <b style="color:#b8c0cf">Internal use / research · not investment advice.</b>
+        This dashboard is not a recommendation to buy, sell or hold any instrument. The fair values, the ACM (Adrian-Crump-Moench) term premia and the MDP (Monetary Disorder Premium) are estimates from our own models, subject to error, revision and regime change; MDP is valuation, not timing. Cells marked <span style="color:#fdb813">PROXY / INDIC / MANUAL</span>, <span style="color:#fdb813">⧗ as-of</span>, <span style="color:#ff8c42">FROZEN</span> or <span style="color:#ff5c72">STALE / DEAD</span> are not current market observations — check every figure at its source (publication watch, in the header) before deciding. Model and data risk is borne by the operator.
     </div>
     <div class="footer-inner">
         <div class="footer-left">
@@ -1057,7 +1148,7 @@ async function fetchAny(url, opts) {
     if (opts.staleOk) {
         var s = cacheGet(url, Infinity);
         if (s && (opts.binary ? s.b64 : s.text)) {
-            return { ok: true, text: s.text, b64: s.b64, via: s.via + ' (cache, sin red)', ms: 0,
+            return { ok: true, text: s.text, b64: s.b64, via: s.via + ' (cache, offline)', ms: 0,
                      cached: true, stale: true, cachedTs: s.ts, error: lastErr };
         }
     }
@@ -1080,7 +1171,7 @@ async function fetchChain(urls, opts) {
             var su = urls[j].url || urls[j];
             var s = cacheGet(su, Infinity);
             if (s && (opts.binary ? s.b64 : s.text)) {
-                return { ok: true, text: s.text, b64: s.b64, via: s.via + ' (cache, sin red)', ms: 0,
+                return { ok: true, text: s.text, b64: s.b64, via: s.via + ' (cache, offline)', ms: 0,
                          cached: true, stale: true, cachedTs: s.ts, error: lastErr, sourceUrl: su, tier: j };
             }
         }
@@ -1170,22 +1261,22 @@ var FEED_REGISTRY = {
     AUD_NOM_2Y: repo('AUD_NOM_2Y.csv', 'AUD Nominal 2Y (RBA F2 — weekly publication, via acm_g8)', 'weekly', 8, '01'),
     /* P-8: estimación diaria AUD 2Y/10Y (EST_AUD_V1) — se recalcula cada día; si se para, §01/§01-b vuelven al dato RBA */
     /* P-10: IPC suizo oficial (BFS, mensual): base del REAL ex post CHF; presupuesto 25 d.h. (publicación mensual + margen) */
-    CHF_CPI_YOY: repo('CHF_CPI_YOY.csv', 'CHF IPC interanual (BFS · real ex post CHF, no breakeven · acta P-10)', 'monthly', 25, '01'),
+    CHF_CPI_YOY: repo('CHF_CPI_YOY.csv', 'CHF CPI y/y (BFS · CHF real ex post, not a breakeven · record P-10)', 'monthly', 25, '01'),
     EST_TAIL_GBP: repo('est/EST_TAIL_GBP.csv', 'GBP 2Y/10Y/BE/TP/RNY daily ESTIMATE (EST_G8_V1, est_tails.py)', 'daily', 3, '01'),
     EST_TAIL_AUD: repo('est/EST_TAIL_AUD.csv', 'AUD TP/RNY daily ESTIMATE (EST_G8_V1, est_tails.py)', 'daily', 3, '01'),
-    AUD_NOWCAST: repo('AUD_NOWCAST.csv', 'AUD Nominal 2Y/10Y ESTIMADO diario (EST_AUD_V1, aud_nowcast.py, acta P-8)', 'daily', 3, '01'),
+    AUD_NOWCAST: repo('AUD_NOWCAST.csv', 'AUD Nominal 2Y/10Y ESTIMATED daily (EST_AUD_V1, aud_nowcast.py, record P-8)', 'daily', 3, '01'),
     CAD_NOM_2Y: repo('CAD_NOM_2Y.csv', 'CAD Nominal 2Y (BoC Valet, via acm_g8)', 'daily', 5, '01'),
     /* v2.5.7: NZD TP proxy materialised by nzd_tp_synth.py (SYNTH, AUD-anchored). Budget 7bd:
        depends on the Mac local B2 fetch, tolerate a long weekend without a push. */
     NZD_ACM: repo('ACM_G8_NZD.csv', 'NZD ACM 10Y (K=3 on RBNZ B2; SYNTH proxy fallback)', 'daily', 7, '03'),
     /* v2.5.9: CHF ACM on the SNB zero curve (Mac local fetch); frozen 2025-07 file until then */
-    CHF_ACM: repo('ACM_G8_CHF.csv', 'CHF ACM 10Y (K=3 on SNB rendeiduebd + NOWCAST diario; sin respaldo congelado, acta P-9)', 'daily', 7, '03'),
+    CHF_ACM: repo('ACM_G8_CHF.csv', 'CHF ACM 10Y (K=3 on SNB rendeiduebd + daily NOWCAST; no frozen fallback, record P-9)', 'daily', 7, '03'),
     CHF_SARON: repo('CHF_SARON.csv', 'CHF SARON (SNB zirepo + RSS, local fetch)', 'daily', 7, '02'),
 
     /* ── 01 attribution — repo real yields (linkers) ───────────────────── */
     USD_RY: repo('RY_G8_USD.csv', 'USD Nominal/Real/BE 10Y (DGS10 · DFII10 TIPS · T10YIE — FRED via pipeline)', 'daily', 4, '01'),
     GBP_RY: repo('RY_G8_GBP.csv', 'GBP Real/BE 10Y (ILG, BoE)', 'daily', 4, '01'),
-    CAD_RY: repo('RY_G8_CAD.csv', 'CAD Real/BE largo (RRB 2050, BoC)', 'daily', 4, '01'),
+    CAD_RY: repo('RY_G8_CAD.csv', 'CAD Real/BE long (RRB 2050, BoC)', 'daily', 4, '01'),
     /* iAGS (indexed Australian Government Securities) publish on a less
        regular cadence than TIPS/ILG/RRB, so a 4-day budget flips this lone
        feed to false DEGRADED/STALE recurrently. 8 bd is a realistic linker
@@ -1225,7 +1316,7 @@ var FEED_REGISTRY = {
        freshness; monthly cadence so the budget spans ~2 months. (audit 2026-08) */
     CHF_NOM_SNB: Object.assign({
         name: 'CHF Nominal 10Y (SNB spot via Mac local fetch · FRED OECD fallback)',
-        urls: [], source: 'SNB rendeiduebd 10J + RSS R10 → data/CHF_NOM_10Y.csv; último recurso FRED OECD mensual (solo si es del mes en curso o el anterior)',
+        urls: [], source: 'SNB rendeiduebd 10J + RSS R10 → data/CHF_NOM_10Y.csv; last resort monthly FRED OECD (only if from the current or previous month)',
         frequency: 'daily', maxStaleness: 5, section: '01', liveCcy: 'CHF',
         manualLink: 'https://fred.stlouisfed.org/series/IRLTLT01CHM156N'
     }, { externalReport: true }),
@@ -1307,7 +1398,7 @@ var FEED_REGISTRY = {
         repo('S01B.json', '§01-b lectura 22 s. · CTF (s01b.py)', 'daily', 3, '01'),
         { externalReport: true }),
     USD_FACTOR: Object.assign(
-        repo('USD_FACTOR.json', 'Factor USD · residuales · Σ (BCE triangulado)', 'daily', 5, '07'),
+        repo('USD_FACTOR.json', 'USD factor · residuals · Σ (ECB, triangulated)', 'daily', 5, '07'),
         { externalReport: true })
     /* CHF_BILL_3M deregistered 2026-06-26 — orphan feed: no rendered section
        consumed it (§02 has no CHF row: no FLOOR_CHF and no SARON fixing) and no
@@ -1463,7 +1554,7 @@ var REPO_ACM = { USD: 1, EUR: 1, JPY: 1, GBP: 1, CAD: 1, AUD: 1, CHF: 1 };
 var RY_QUALITY = {
     USD: { tier: 1, instr: 'TIPS',      hz: '10Y' },
     GBP: { tier: 1, instr: 'ILG',       hz: '10Y' },
-    CAD: { tier: 1, instr: 'RRB 2050',  hz: 'largo' },
+    CAD: { tier: 1, instr: 'RRB 2050',  hz: 'long' },
     AUD: { tier: 1, instr: 'iAGS',      hz: '10Y' },
     EUR: { tier: 2, instr: 'DE-interp', hz: '10Y' },
     JPY: { tier: 2, instr: 'JGBi OTR',  hz: '10Y' },
@@ -1525,7 +1616,7 @@ function manualGet(ccy) {
     if (repoV && ls && ls.date && ls.date > repoV.date) return Object.assign({ src: 'browser override' }, ls);
     if (repoV) return Object.assign({}, MANUAL_LINKS[ccy] || {}, repoV);
     if (ls) return Object.assign({ src: 'browser (repo unreachable)' }, ls);
-    return Object.assign({ v: NaN, date: '', src: 'NO DISPONIBLE: sin nominal manual reciente' }, MANUAL_LINKS[ccy]);
+    return Object.assign({ v: NaN, date: '', src: 'UNAVAILABLE: no recent manual nominal' }, MANUAL_LINKS[ccy]);
 }
 
 function manualSet(ccy, v, date) {
@@ -1795,7 +1886,7 @@ function staleTag(s) {
    no mark at all while the CCY line printed the ACM date (ACM rows run ahead on ffilled bonds).
    Business days on the same G8 calendar as §05; colour = §05 status against the feed's budget. */
 var PUB_NOTE = {
-    AUD: { note: 'RBA F2/F16 se publican una vez por semana, el viernes, con datos hasta el miércoles (verificado en rba.gov.au, 1-oct-2026)', dow: 5 }
+    AUD: { note: 'RBA F2/F16 are published once a week, on Friday, with data to Wednesday (checked at rba.gov.au, 1 Oct 2026)', dow: 5 }
 };
 function nextDow(dow) {
     var t = new Date(); t.setHours(0, 0, 0, 0);
@@ -1810,8 +1901,8 @@ function lagTag(ccy, iso, maxStale) {
     var st = G8DQM.computeStaleness(iso.replace(/-/g, ''), maxStale);
     var pn = PUB_NOTE[ccy];
     var cls = st === 'LIVE' ? 'attr-z-md' : 'attr-z-hi';
-    var title = 'dato de mercado del ' + iso + ' · ' + bd + ' días hábiles de atraso · §05 ' + st +
-        ' (presupuesto ' + maxStale + ' d háb)' + (pn ? ' · ' + pn.note + ' · próxima publicación prevista ' + nextDow(pn.dow) : '');
+    var title = 'market data of ' + iso + ' · ' + bd + ' business days old · watch ' + st +
+        ' (budget ' + maxStale + ' bd)' + (pn ? ' · ' + pn.note + ' · next publication expected ' + nextDow(pn.dow) : '');
     return '<span class="attr-z ' + cls + '" title="' + title + '">⧗ ' + iso.slice(5) + ' · ' + bd + 'd' +
         (st === 'LIVE' ? '' : ' ' + st) + '</span>';
 }
@@ -1868,19 +1959,19 @@ function estTag(err, e, what) {
 function asOfLine(d) {
     var nom = d.nomAsOf, acm = d.acmAsOf;
     if (!nom) return acm || '';
-    var h = 'dato ' + nom;
+    var h = 'data ' + nom;
     if (d.est) {   /* P-8: nominal estimado (EST_AUD_V1) por delante del último dato RBA */
         if (d.est.title) h += ' <span style="color:#fdb813" title="' + escAttr(d.est.title) + '">EST ±' + Math.round(d.est.err) + ' bp · ' + d.est.src + ' ' + d.est.rba.slice(5) + '</span>';
-        else h += ' <span style="color:#fdb813" title="Nominal, breakeven y real 10Y ESTIMADOS (modelo ' + String(d.est.model || 'EST_AUD').replace(/[<"&]/g, '') + ', acta P-8): último dato RBA (' + d.est.rba +
-             ') + variaciones diarias estimadas con la letra a 6 meses (RBA F1) y el Treasury 10Y / breakeven de EE. UU. del día anterior (Fed). Real = nominal − breakeven. Error esperado a ' +
-             d.est.h + ' días: nominal ±' + d.est.err + ' pb, breakeven ±' + d.est.errBe + ' pb (1σ). El viernes la RBA sustituye la estimación y las siguientes parten del dato nuevo.">EST ±' +
-             (isFinite(d.est.err) ? Math.round(d.est.err) : '?') + ' pb · RBA ' + d.est.rba.slice(5) + '</span>';
+        else h += ' <span style="color:#fdb813" title="Nominal, breakeven and real 10Y ESTIMATED (model ' + String(d.est.model || 'EST_AUD').replace(/[<"&]/g, '') + ', record P-8): last RBA value (' + d.est.rba +
+             ') + daily changes estimated from the 6-month bill (RBA F1) and the previous-day US 10Y Treasury / breakeven (Fed). Real = nominal − breakeven. Expected error at ' +
+             d.est.h + ' days: nominal ±' + d.est.err + ' bp, breakeven ±' + d.est.errBe + ' bp (1σ). On Friday the RBA value replaces the estimate and the next ones start from it.">EST ±' +
+             (isFinite(d.est.err) ? Math.round(d.est.err) : '?') + ' bp · RBA ' + d.est.rba.slice(5) + '</span>';
         nom = d.est.rba;                       /* la curva del ACM se compara con el último dato OFICIAL */
     }
     if (acm && acm !== nom) {
         h += acm > nom
-            ? ' · <span style="color:#fdb813" title="La fila ACM (' + acm + ') va por delante del último dato de la curva (' + nom +
-              '): acm_g8.py arrastra los tramos que faltan hasta 8 sesiones (ffill). TP/RNY de esos días no son observaciones nuevas.">ACM ' + acm.slice(5) + ' ⚠ curva ' + nom.slice(5) + '</span>'
+            ? ' · <span style="color:#fdb813" title="The ACM row (' + acm + ') is ahead of the last curve value (' + nom +
+              '): acm_g8.py carries the missing tenors forward up to 8 sessions (ffill). TP/RNY on those days are not new observations.">ACM ' + acm.slice(5) + ' ⚠ curve ' + nom.slice(5) + '</span>'
             : ' · ACM ' + acm.slice(5);
     }
     return h;
@@ -1888,8 +1979,8 @@ function asOfLine(d) {
 
 /* P-10: CHF — etiqueta de las celdas REAL/BE calculadas con el IPC mensual (no son linkers ni breakeven de mercado) */
 function cpiTag(label, month) {
-    return '<span class="attr-z attr-z-md" title="' + label + ': Suiza no emite bonos ligados a la inflación. REAL ex post = nominal 10Y (SNB) − inflación interanual del IPC (BFS, ' +
-        month + '). La columna BE muestra el IPC a/a, que NO es un breakeven de mercado (inflación pasada, no esperada). Acta P-10.">' + label + ' · ' + month.slice(2).replace('-', '/') + '</span>';
+    return '<span class="attr-z attr-z-md" title="' + label + ': Switzerland issues no inflation-linked bonds. REAL ex post = nominal 10Y (SNB) − year-on-year CPI inflation (BFS, ' +
+        month + '). The BE column shows CPI y/y, which is NOT a market breakeven (past inflation, not expected). Record P-10.">' + label + ' · ' + month.slice(2).replace('-', '/') + '</span>';
 }
 
 function cell(valHtml, deltaHtml, zHtml) {
@@ -1988,7 +2079,7 @@ function build(data) {
             cell(fmtVal(d.tp) + tpFlag(d), fmtDelta(d.tp), fmtZ(d.tp) + (d.estAcm ? estTag(d.estAcm.tp, d.estAcm, 'Term premium 10Y') : '')) +
             cell(fmtVal(d.rny), fmtDelta(d.rny), d.estAcm ? estTag(d.estAcm.rny, d.estAcm, 'Risk-neutral yield 10Y') : '') +
             cell(fmtVal(d.real), fmtDelta(d.real), d.estNom ? estTag(d.estNom.errReal, d.estNom, 'Real 10Y') : d.cpiMonth ? cpiTag('REAL ex post', d.cpiMonth) : staleTag(d.real)) +
-            cell(fmtVal(d.be), fmtDelta(d.be), d.estNom ? estTag(d.estNom.errBe, d.estNom, 'Breakeven 10Y') : d.cpiMonth ? cpiTag('IPC a/a', d.cpiMonth) : staleTag(d.be)) +
+            cell(fmtVal(d.be), fmtDelta(d.be), d.estNom ? estTag(d.estNom.errBe, d.estNom, 'Breakeven 10Y') : d.cpiMonth ? cpiTag('CPI y/y', d.cpiMonth) : staleTag(d.be)) +
             '<td>' + ryBadge(c, d.quality, d.qkind) + '</td></tr>';
     });
 
@@ -2035,11 +2126,11 @@ function build(data) {
             if (!dd.be || !u.be) return '<span class="attr-na">—</span>';
             if (ccy === 'CHF') {
                 var v0 = dd.be.last - u.be.last;
-                return '<span class="' + (v0 > 0 ? 'attr-up' : 'attr-dn') + '" title="CHF: IPC a/a (BFS, mensual) − US BE 10Y (sin linker en CHF; nivel indicativo, sin z)">' +
-                    (v0 > 0 ? '+' : '') + v0.toFixed(2) + '</span><span class="attr-z attr-z-lo">IPC a/a</span>';
+                return '<span class="' + (v0 > 0 ? 'attr-up' : 'attr-dn') + '" title="CHF: CPI y/y (BFS, monthly) − US BE 10Y (no CHF linker; indicative level, no z)">' +
+                    (v0 > 0 ? '+' : '') + v0.toFixed(2) + '</span><span class="attr-z attr-z-lo">CPI y/y</span>';
             }
             var out = sp(dd.be, u.be);
-            return ccy === 'GBP' ? '<span title="GBP BE en base RPI (≈ +0,8–1,0 pp sobre IPC): el nivel del diferencial no es comparable; usar z y Δ">' + out + ' <span class="attr-z attr-z-lo">RPI</span></span>' : out;
+            return ccy === 'GBP' ? '<span title="GBP BE is RPI-based (≈ +0.8–1.0 pp over CPI): the spread level is not comparable; use z and Δ">' + out + ' <span class="attr-z attr-z-lo">RPI</span></span>' : out;
         }
         /* mixed as-of detection: if this row's legs were sampled on different
            dates, Nominal−Real=BE arithmetic mixes vintages → flag it */
@@ -2057,7 +2148,7 @@ function build(data) {
             : '';
         var frozenFlag = '';   /* P-9: respaldo congelado retirado */
         html += '<tr><td><span class="attr-ccy" style="color:#5d8aa8">' + c + '−USD</span>' + mixFlag + frozenFlag + '</td>' +
-            '<td>' + sp(d.nom, usd.nom) + (data[c].official ? ' <span class="attr-z attr-z-lo">OFICIAL</span>' : '') + '</td>' +
+            '<td>' + sp(d.nom, usd.nom) + (data[c].official ? ' <span class="attr-z attr-z-lo">OFFICIAL</span>' : '') + '</td>' +
             '<td>' + sp(d.tp, usd.tp) + '</td>' +
             '<td>' + sp(d.rny, usd.rny) + '</td>' +
             '<td>' + sp(d.real, usd.real) + '</td>' +
@@ -2066,10 +2157,10 @@ function build(data) {
 
     html += '</tbody></table>' +
         '<div class="attr-note">EUR real/BE = German inflation-linked Bunds (Bundesbank, daily) interpolated to 10Y — DE-only, hence PROXY · JPY real/BE = on-the-run 10Y JGBi (JSDA) · ' +
-        'CHF real = ex post (NOM − IPC a/a BFS, mensual; no CHF linker market) · NZD real/BE = NZ inflation-indexed bonds interpolated to 10Y when RY_G8_NZD.csv is fresh (else unavailable) · ' +
+        'CHF real = ex post (NOM − CPI y/y BFS, monthly; no CHF linker market) · NZD real/BE = NZ inflation-indexed bonds interpolated to 10Y when RY_G8_NZD.csv is fresh (else unavailable) · ' +
         'TP = own ACM K=3 for all eight (model order read from each file\'s QUALITY column; NZD short sample 2009+, CHF with NOWCAST tail) — the AUD/EUR anchor-proxy formula is only a fallback when a file is stale · ' +
-        'GBP BE on RPI basis (not directly comparable to CPI/HICP breakevens) · BE spread vs USD: CHF = IPC a/a vs US BE (no z) · ' +
-        '<b style="color:#9d7bd8">NZD / CHF live via the operator Mac</b>: RBNZ B2 and the SNB data portal reject datacenter IPs, so a launchd job on the Mac fetches them daily (fetch_nzd_b2.py / fetch_chf_snb.py) and pushes the CSVs through the GitHub API; Actions then runs the ACM and real-yield builds. NZD nominal = RBNZ B2 10Y daily close (manual_inputs.json only as fallback when the file exceeds its budget). CHF nominal = SNB 10Y spot (curve month-end + official RSS daily); CHF TP = own ACM K=3 on the SNB zero curve, NOWCAST rows flagged until the SNB publishes the month; without a current SNB print or a monthly fallback from the current/previous month CHF shows NO DISPONIBLE (acta P-9: nothing older than monthly).</div>';
+        'GBP BE on RPI basis (not directly comparable to CPI/HICP breakevens) · BE spread vs USD: CHF = CPI y/y vs US BE (no z) · ' +
+        '<b style="color:#9d7bd8">NZD / CHF live via the operator Mac</b>: RBNZ B2 and the SNB data portal reject datacenter IPs, so a launchd job on the Mac fetches them daily (fetch_nzd_b2.py / fetch_chf_snb.py) and pushes the CSVs through the GitHub API; Actions then runs the ACM and real-yield builds. NZD nominal = RBNZ B2 10Y daily close (manual_inputs.json only as fallback when the file exceeds its budget). CHF nominal = SNB 10Y spot (curve month-end + official RSS daily); CHF TP = own ACM K=3 on the SNB zero curve, NOWCAST rows flagged until the SNB publishes the month; without a current SNB print or a monthly fallback from the current/previous month CHF shows UNAVAILABLE (record P-9: nothing older than monthly).</div>';
 
     document.getElementById('attr-matrix').innerHTML = html;
 
@@ -2332,7 +2423,7 @@ function assemble(raw) {
             quality: 'LIVE (SNB) + ACM K=3' + (chNow ? ' nowcast' : ''), qkind: 'proxy',
             asOf: chSnbLast.d + ' · SNB ' + (chSnbLast.src === 'rss' ? 'RSS daily' : 'curve') + (chNow ? ' · curve to ' + (function () { var c = chAcm.filter(function (r) { return !/NOWCAST/i.test(String(r.QUALITY || '')); }); var d = String(c[c.length - 1].DATE); return d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8); })() : ''),
             formula: 'NOM=SNB 10Y spot (rendeiduebd + RSS R10) · TP=own ACM K=3 (SNB zero curve 1J–10J, 1988+)' + (chNow ? ' · ' + nowN + ' NOWCAST rows (parallel shift on daily 10Y)' : '') +
-                     (chCpi ? ' · REAL = ex post (NOM − IPC a/a BFS ' + chCpi[chCpi.length - 1].d.slice(0, 7) + ') · columna BE = IPC a/a, NO breakeven (Suiza no emite bonos indexados)'
+                     (chCpi ? ' · REAL = ex post (NOM − CPI y/y BFS ' + chCpi[chCpi.length - 1].d.slice(0, 7) + ') · BE column = CPI y/y, NOT a breakeven (Switzerland issues no indexed bonds)'
                             : ' · BE/REAL unavailable: no Swiss linkers; CPI not current')
         };
         if (chCpi) data.CHF.cpiMonth = chCpi[chCpi.length - 1].d.slice(0, 7);
@@ -2363,7 +2454,7 @@ function assemble(raw) {
            reciente, CHF queda NO DISPONIBLE. Se retira el respaldo congelado (ACM K=5 del cubo SNB de 2025-07). */
         delete data.CHF;
         if (window.G8DQM && G8DQM.report) G8DQM.report('CHF_NOM_SNB', { status: 'DEAD', lastDate: chSnbLast ? chSnbLast.d.replace(/-/g, '') : null, value: null,
-                                      via: 'NO DISPONIBLE: SNB sin dato vigente y sin respaldo mensual reciente (acta P-9)' });
+                                      via: 'UNAVAILABLE: no current SNB value and no recent monthly fallback (record P-9)' });
     }
 
     /* NZD — nominal 10Y LIVE from RBNZ B2 (v2.5.6) with manual fallback; AUD-anchored TP + manual BE */
@@ -2572,30 +2663,30 @@ function loadCbShadow() {
     return p.then(function (t) { _cbShadow = JSON.parse(t); }).catch(function (e) { console.warn('[fls] CB_EVENT_48H_shadow.json', e.message); _cbShadow = null; });
 }
 function policyCells(p, pol) {
-    if (p.noBadge) { var dot = '<td><span class="attr-sub" title="Fila de plazo (90d): el tipo oficial va en la fila overnight">·</span></td>'; return dot + dot + dot; }
+    if (p.noBadge) { var dot = '<td><span class="attr-sub" title="Term row (90d): the policy rate is shown in the overnight row">·</span></td>'; return dot + dot + dot; }
     var cb = CB_OF[p.ccy], nx = _cbNext && _cbNext[cb];
     var today = new Date().toISOString().slice(0, 10);
     var rate = pol ? '<span class="attr-val">' + pol.rate.toFixed(2) + '%</span><span class="attr-sub">' + p.ref + '</span>' : '<span class="attr-sub">—</span>';
-    var since = pol ? (pol.since === pol.first ? '<span class="attr-sub" title="Sin cambios en toda la serie cargada">≤ ' + fmtC(pol.since) + '</span>'
+    var since = pol ? (pol.since === pol.first ? '<span class="attr-sub" title="No change in the whole loaded series">≤ ' + fmtC(pol.since) + '</span>'
                                                 : '<span class="attr-val">' + fmtC(pol.since) + '</span>') : '—';
     var meet;
-    if (!_cbNext) meet = '<span class="attr-sub" title="data/manual/cb_meetings.csv no disponible">calendario n/d</span>';
-    else if (!nx) meet = '<span class="attr-z attr-z-md" title="Sin fecha futura en el calendario oficial — actualizar cb_meetings.csv (revisión trimestral)">SIN FECHA</span>';
+    if (!_cbNext) meet = '<span class="attr-sub" title="data/manual/cb_meetings.csv unavailable">calendar n/a</span>';
+    else if (!nx) meet = '<span class="attr-z attr-z-md" title="No future date in the official calendar — update cb_meetings.csv (quarterly review)">NO DATE</span>';
     else {
         var shadow = shadowDays(p.ccy);
         var useShadow = !!(shadow && shadow.fresh);
         var bd = useShadow ? shadow.bd : bdBetween(today, nx.date);
         var soon = useShadow ? shadow.soon : bd <= 2;
         var via = useShadow
-            ? ' · días hábiles del banco (CB_EVENT_48H_shadow.json · as-of ' + shadow.asOf + ') · ámbar = CB_EVENT_48H (0..2 d.h. del calendario del banco)'
+            ? ' · bank business days (CB_EVENT_48H_shadow.json · as-of ' + shadow.asOf + ') · amber = CB_EVENT_48H (0..2 bd on the bank calendar)'
             : (shadow
-                ? ' · lunes a viernes (CB_EVENT_48H_shadow.json · as-of ' + shadow.asOf + ' · ATRASADO, recuento en vivo)'
-                : ' · lunes a viernes (calendario de sombra no disponible)');
+                ? ' · Monday to Friday (CB_EVENT_48H_shadow.json · as-of ' + shadow.asOf + ' · LATE, live count)'
+                : ' · Monday to Friday (shadow calendar unavailable)');
         var stale = (!useShadow && shadow)
-            ? ' <span class="attr-sub" title="CB_EVENT_48H_shadow.json · as-of ' + shadow.asOf + '">sombra atrasada</span>'
+            ? ' <span class="attr-sub" title="CB_EVENT_48H_shadow.json · as-of ' + shadow.asOf + '">shadow late</span>'
             : '';
-        meet = '<span class="attr-val"' + (soon ? ' style="color:#fdb813"' : '') + ' title="' + (nx.note || '').replace(/"/g, '&quot;') + ' · fuente: ' + nx.source + via + '">' + nx.date + '</span>' +
-               '<span class="attr-sub">' + (bd === 0 ? 'hoy' : bd + ' d.h.') + (soon ? ' · evento ≤48h' : '') + '</span>' + stale;
+        meet = '<span class="attr-val"' + (soon ? ' style="color:#fdb813"' : '') + ' title="' + G8EN(nx.note || '').replace(/"/g, '&quot;') + ' · source: ' + nx.source + via + '">' + nx.date + '</span>' +
+               '<span class="attr-sub">' + (bd === 0 ? 'today' : bd + ' bd') + (soon ? ' · event ≤48h' : '') + '</span>' + stale;
     }
     return '<td>' + rate + '</td><td>' + since + '</td><td>' + meet + '</td>';
 }
@@ -2632,7 +2723,7 @@ function row(p, s, pol) {
        regime badge (NZD overnight 11-sep painted PRESSURE on 24-sep; TONA 16-sep). Same
        business-day engine as §05; the regime is still shown but marked as an old reading. */
     var lastD = s[n - 1].d, st = (window.G8DQM && window.G8DQM.computeStaleness) ? window.G8DQM.computeStaleness(lastD, p.budget || 4) : 'LIVE';
-    var staleTag = st === 'LIVE' ? '' : ' <span class="attr-z attr-z-md" title="fixing ' + lastD + ' · ' + st + ' (presupuesto ' + (p.budget || 4) + ' d.h.) — el régimen describe esa fecha, no hoy">⧗ ' + st + '</span>';
+    var staleTag = st === 'LIVE' ? '' : ' <span class="attr-z attr-z-md" title="fixing ' + lastD + ' · ' + st + ' (budget ' + (p.budget || 4) + ' bd) — the regime describes that date, not today">⧗ ' + st + '</span>';
     var badge = p.noBadge ? '<span class="fls-badge" style="background:#13202e;color:#5d8aa8">TERM</span>'
               : last > 10 ? '<span class="fls-badge fls-press">PRESSURE</span>'
               : last > 2  ? '<span class="fls-badge fls-tight">TIGHT</span>'
@@ -2640,22 +2731,22 @@ function row(p, s, pol) {
     var lastMeta = s._rfrLast || {};
     var isProxy = String(lastMeta.status || '').toUpperCase() === 'PROXY';
     var proxyTag = isProxy
-        ? ' <span class="fls-badge" style="background:#3a2a08;color:#fdb813" title="proxy de feed; un dato PROXY no vota; el diferencial overnight−OCR queda NA, no 0' + proxyBandTitle() + '">PROXY · '
+        ? ' <span class="fls-badge" style="background:#3a2a08;color:#fdb813" title="feed proxy; a PROXY value does not vote; the overnight−OCR spread stays NA, not 0' + proxyBandTitle() + '">PROXY · '
           + (lastMeta.source || '') + (lastMeta.proxyDate ? ' · ' + lastMeta.proxyDate : '') + proxyBandShort() + '</span>'
         : '';
     var zh = (z === null || isProxy) ? '' :
         '<span class="attr-z ' + (Math.abs(z) > 2 ? 'attr-z-hi' : Math.abs(z) > 1 ? 'attr-z-md' : 'attr-z-lo') + '">Z ' +
         (z > 0 ? '+' : '') + z.toFixed(1) + '</span>';
     var spreadCell = isProxy
-        ? '<span class="attr-val" title="diferencial overnight−OCR en blanco mientras el overnight es PROXY">NA</span>'
+        ? '<span class="attr-val" title="overnight−OCR spread left blank while the overnight rate is a PROXY">NA</span>'
         : '<span class="attr-val">' + (last > 0 ? '+' : '') + last.toFixed(1) + '</span>' + zh;
     var badgeCell = isProxy
-        ? '<span class="fls-badge" style="background:#13202e;color:#9ba3b4">SIN DATO</span>'
+        ? '<span class="fls-badge" style="background:#13202e;color:#9ba3b4">NO DATA</span>'
         : badge;
     var dateCell = isProxy && lastMeta.proxyDate
         ? String(lastMeta.proxyDate)
         : (lastD.slice(0, 4) + '-' + lastD.slice(4, 6) + '-' + lastD.slice(6, 8));
-    return '<tr data-fls-ccy="' + (p.key || p.ccy) + '" style="cursor:pointer" title="Click: ver serie en el gráfico">' +
+    return '<tr data-fls-ccy="' + (p.key || p.ccy) + '" style="cursor:pointer" title="Click: show the series on the chart">' +
         '<td><span class="attr-ccy">' + p.ccy + '</span><span class="attr-sub">vs ' + p.ref +
             ' · ' + dateCell + '</span></td>' +
         '<td>' + spreadCell + '</td>' +
@@ -2674,16 +2765,16 @@ var FLS_LABEL = { USD: 'USD', EUR: 'EUR', GBP: 'GBP', JPY: 'JPY', CAD: 'CAD', AU
 function proxyBandTitle() {
     var b = window._flsProxyBand;
     if (!b || b.n == null) return '';
-    return '; banda 2026 B2−OCR: media ' + (b.mean >= 0 ? '+' : '') + Number(b.mean).toFixed(1) +
-           ' pb (p5 ' + (b.p5 >= 0 ? '+' : '') + Number(b.p5).toFixed(0) +
+    return '; 2026 band B2−OCR: mean ' + (b.mean >= 0 ? '+' : '') + Number(b.mean).toFixed(1) +
+           ' bp (p5 ' + (b.p5 >= 0 ? '+' : '') + Number(b.p5).toFixed(0) +
            ' / p95 ' + (b.p95 >= 0 ? '+' : '') + Number(b.p95).toFixed(0) +
-           ', máx ' + Number(b.max).toFixed(0) + ', mín ' + Number(b.min).toFixed(0) +
+           ', max ' + Number(b.max).toFixed(0) + ', min ' + Number(b.min).toFixed(0) +
            ', n=' + b.n + ')';
 }
 function proxyBandShort() {
     var b = window._flsProxyBand;
     if (!b || b.n == null) return '';
-    return ' · banda +' + Number(b.mean).toFixed(1) + ' pb';
+    return ' · band +' + Number(b.mean).toFixed(1) + ' bp';
 }
 
 function blankProxyFloorPoints(rfr, series) {
@@ -2767,13 +2858,13 @@ function floorChart(key) {
         var lastMeta = (s && s._rfrLast) || {};
         var isProxy = String(lastMeta.status || '').toUpperCase() === 'PROXY';
         var lastTxt = isProxy
-            ? '<b style="color:#fdb813">NA</b> (PROXY' + (lastMeta.source ? ' · ' + lastMeta.source : '') + '; el diferencial overnight−OCR no se pinta como 0)'
+            ? '<b style="color:#fdb813">NA</b> (PROXY' + (lastMeta.source ? ' · ' + lastMeta.source : '') + '; the overnight−OCR spread is not drawn as 0)'
             : '<b style="color:' + color + '">' + (last > 0 ? '+' : '') + last.toFixed(1) + ' bp</b> (' + lastD + ')';
-        note.innerHTML = '<b style="color:' + color + '">' + p.ccy + '</b> vs ' + p.ref + ' · último ' +
+        note.innerHTML = '<b style="color:' + color + '">' + p.ccy + '</b> vs ' + p.ref + ' · last ' +
             lastTxt + ' · ' +
-            'historia ' + first + ' → ' + lastD + ' (' + n + ' obs)' +
-            (p.noBadge ? ' · funding a plazo, sin umbrales de floor' : ' · umbrales: 2 bp TIGHT · 10 bp PRESSURE') +
-            ' · 3M / 1Y / 3Y / ALL arriba';
+            'history ' + first + ' → ' + lastD + ' (' + n + ' obs)' +
+            (p.noBadge ? ' · term funding, no floor thresholds' : ' · thresholds: 2 bp TIGHT · 10 bp PRESSURE') +
+            ' · 3M / 1Y / 3Y / ALL above';
     }
 }
 
@@ -2845,9 +2936,9 @@ function init() {
             '<div class="attr-note" id="fls-chart-note" style="margin:0 0 10px"></div>' +
             '<table class="attr-table"><thead><tr>' +
             '<th>CCY</th><th>Spread (bps)</th><th>Δ1W</th><th>Δ1M</th><th>90D</th><th>Regime</th>' +
-            '<th title="Tipo oficial vigente hoy (misma serie de suelo/política del spread; los anuncios con fecha futura no cuentan)">Tipo oficial</th>' +
-            '<th title="Fecha desde la que rige el tipo vigente (último cambio dentro de la serie cargada)">Último cambio</th>' +
-            '<th title="Próxima decisión según el calendario oficial verificado (data/manual/cb_meetings.csv). Con sombra vigente el ámbar lo gobierna CB_EVENT_48H (0..2 d.h. del calendario del banco). Si as_of queda fuera del tope del brief (30 h entre semana, 78 h en domingo y lunes) se usa el recuento lunes–viernes y el ámbar es ≤ 2 d.h.">Próxima reunión</th>' +
+            '<th title="Policy rate in force today (same floor/policy series as the spread; announcements dated in the future do not count)">Policy rate</th>' +
+            '<th title="Date the current rate came into force (last change within the loaded series)">Last change</th>' +
+            '<th title="Next decision in the verified official calendar (data/manual/cb_meetings.csv). While the shadow file is current, amber follows CB_EVENT_48H (0..2 bd on the bank calendar). If its as_of is older than the brief limit (30 h on weekdays, 78 h on Sunday and Monday), the Monday–Friday count is used and amber means ≤ 2 bd.">Next meeting</th>' +
             '</tr></thead><tbody>' + rows + '</tbody></table>';
         floorWire(); floorSync();
         setTimeout(function () { try { floorChart(_flsKey); } catch (e) { console.warn('[fls] chart', e.message); } }, 0);
@@ -3037,14 +3128,14 @@ function render(doc, shadow) {
         var refSub = inv ? '<span class="attr-sub">native ' + ROOT[ccy] + ' ' + fmtNative(ccy, d.ref) + '</span>' : '';
         var dte = '';
         if (sh.dte != null) {
-            dte = '<span class="attr-sub">' + sh.dte + ' d / ' + (sh.dteBd == null ? '·' : sh.dteBd + ' d.h.') + '</span>';
+            dte = '<span class="attr-sub">' + sh.dte + ' d / ' + (sh.dteBd == null ? '·' : sh.dteBd + ' bd') + '</span>';
             if (sh.roll) dte += ' <span class="uf-flag" title="EXPIRING_≤7D_USE_NEXT_MONTH">ROLL ≤7D</span>';
         }
         var shadowMark = '';
         if (sameSession) {
-            shadowMark = '<div><span class="uf-flag" title="C2 · sesión ' + shadow.session + ' (CME_OPTIONS_C1_shadow.json) · SHADOW">C2 · sesión ' + shadow.session + ' (CME_OPTIONS_C1_shadow.json)</span></div>';
+            shadowMark = '<div><span class="uf-flag" title="C2 · session ' + shadow.session + ' (CME_OPTIONS_C1_shadow.json) · SHADOW">C2 · session ' + shadow.session + ' (CME_OPTIONS_C1_shadow.json)</span></div>';
         } else if (shadow && shadow.session) {
-            shadowMark = '<div class="attr-sub" title="CME_OPTIONS_C1_shadow.json · sesión ' + shadow.session + '">SHADOW omitida · sesión ' + shadow.session + '</div>';
+            shadowMark = '<div class="attr-sub" title="CME_OPTIONS_C1_shadow.json · session ' + shadow.session + '">SHADOW skipped · session ' + shadow.session + '</div>';
         }
         var c2 = shadowMark + (sameSession
             ? c2Side(ccy, 'CALL WALL', sh.call, sh.nearCall, d.ref) + c2Side(ccy, 'PUT WALL', sh.put, sh.nearPut, d.ref)
@@ -3157,9 +3248,9 @@ function renderInc(doc) {
     if (!el || !doc || !doc.sessions || !doc.sessions.length) { return; }
     var html = '';
     doc.sessions.forEach(function (x) {
-        html += '<div class="attr-err" style="color:#fdb813;margin-bottom:8px">⚠ Sesión ' + escInc(x.session) + ' ' +
-            escInc(x.label || 'incompleta') + ' — ' + escInc((x.products || []).join(', ')) +
-            ' · vacía (ni cero ni copia de otro día); ningún cálculo con OI la usa</div>';
+        html += '<div class="attr-err" style="color:#fdb813;margin-bottom:8px">⚠ Session ' + escInc(x.session) + ' ' +
+            escInc(G8EN(x.label || 'incompleta')) + ' — ' + escInc((x.products || []).join(', ')) +
+            ' · empty (neither zero nor a copy of another day); no OI calculation uses it</div>';
     });
     el.innerHTML = html;
 }
@@ -3219,7 +3310,7 @@ function pairRR(ccy, v) {
     return FLIP[ccy] ? -n : n;
 }
 function gateCell(g) {
-    if (g === 'PROXY') return '<span class="uf-flag uf-flag-mute" title="solo nota informativa">PROXY</span>';
+    if (g === 'PROXY') return '<span class="uf-flag uf-flag-mute" title="information note only">PROXY</span>';
     return esc(g || '—');
 }
 function ivTitle(d) {
@@ -3227,13 +3318,13 @@ function ivTitle(d) {
     return d.mode + ', ' + d.exp1 + ' (' + d.dte1 + ') / ' + exp2 + ', ' + d.und1 + ', ' + d.n1 + '/' + (d.n2 == null ? '—' : d.n2);
 }
 function flujo(ccy, q) {
-    if (q === 'DINERO_NUEVO_COMPRADOR') return 'dinero nuevo comprador de ' + ccy;
-    if (q === 'DINERO_NUEVO_VENDEDOR') return 'dinero nuevo vendedor de ' + ccy;
-    if (q === 'CIERRE_CORTOS') return 'cierre de cortos en ' + ccy;
-    if (q === 'LIQUIDACION_LARGOS') return 'liquidación de largos en ' + ccy;
-    if (q === 'OI_PLANO') return 'OI plano';
-    if (q === 'PRECIO_PLANO') return 'precio plano';
-    if (q === 'ROLL') return 'roll (no se lee)';
+    if (q === 'DINERO_NUEVO_COMPRADOR') return 'new money buying ' + ccy;
+    if (q === 'DINERO_NUEVO_VENDEDOR') return 'new money selling ' + ccy;
+    if (q === 'CIERRE_CORTOS') return ccy + ' short covering';
+    if (q === 'LIQUIDACION_LARGOS') return ccy + ' long liquidation';
+    if (q === 'OI_PLANO') return 'flat OI';
+    if (q === 'PRECIO_PLANO') return 'flat price';
+    if (q === 'ROLL') return 'roll (not read)';
     return '—';
 }
 /* t202u (Sander 15-nov): las 5 columnas ampliadas de §06b (Pct 252, ΔRR 5d, RV21, VRP, Régimen)
@@ -3248,7 +3339,7 @@ function pct252Cell(d) {
 function rvCell(d) {
     if (!d || d.rv21 == null || d.rv21 === 'UNAVAILABLE') return 'UNAVAILABLE';
     if (d.rv21 === 'NA') {
-        var why = d.rv21_reason ? '<div class="attr-sub">' + esc(d.rv21_reason) + '</div>' : '';
+        var why = d.rv21_reason ? '<div class="attr-sub">' + esc(G8EN(d.rv21_reason)) + '</div>' : '';
         return 'NA' + why;
     }
     var n = num(d.rv21);
@@ -3265,7 +3356,7 @@ function rr5Cell(ccy, d) {
 }
 function markCell(d, key) {
     if (!d || d[key] == null || d[key] === '') return '—';
-    return esc(d[key]);
+    return esc(G8EN(d[key]));
 }
 function oiLine(fut) {
     var a = fut && fut['1d'];
@@ -3282,23 +3373,23 @@ function oiLine(fut) {
 function render(doc, surface) {
     var el = document.getElementById('opt-fxvol');
     var session = doc.session || '—';
-    var html = '<div><b>IV30-G8 · VOL IMPLÍCITA CME · SKEW 25Δ · OI FUTUROS</b> ' +
-        '<span class="uf-flag">SHADOW · no vota · sesión ' + esc(session) + '</span></div>';
+    var html = '<div><b>IV30-G8 · CME IMPLIED VOL · 25Δ SKEW · FUTURES OI</b> ' +
+        '<span class="uf-flag">SHADOW · no vote · session ' + esc(session) + '</span></div>';
     var latest = surface && surface.latest_session;
     if (latest && String(latest) !== String(doc.session)) {
-        html += '<div class="attr-sub">sesión distinta de §06 (' + esc(doc.session) + ' vs ' + esc(latest) + ')</div>';
+        html += '<div class="attr-sub">session differs from §06 (' + esc(doc.session) + ' vs ' + esc(latest) + ')</div>';
     }
     html += '<table class="attr-table"><thead><tr>' +
-        '<th>Par</th><th>Gate 0</th><th>IV30 %</th><th>ΔIV 1d · 1w · 1m</th><th>Pct IV</th>' +
-        '<th>RR25 (par)</th><th>ΔRR 1d · 1w</th><th>Pct RR</th><th>BF25</th>' +
-        '<th>OI fut.</th><th>Flujo 1d · 1w</th>' +
-        (SHOW_06B_EXT ? '<th>Pct 252</th><th>ΔRR 5d</th><th>RV21</th><th>VRP</th><th>Régimen</th>' : '') +
+        '<th>Pair</th><th>Gate 0</th><th>IV30 %</th><th>ΔIV 1d · 1w · 1m</th><th>Pct IV</th>' +
+        '<th>RR25 (pair)</th><th>ΔRR 1d · 1w</th><th>Pct RR</th><th>BF25</th>' +
+        '<th>OI fut.</th><th>Flow 1d · 1w</th>' +
+        (SHOW_06B_EXT ? '<th>Pct 252</th><th>ΔRR 5d</th><th>RV21</th><th>VRP</th><th>Regime</th>' : '') +
         '</tr></thead><tbody>';
     ORDER.forEach(function (ccy) {
         var d = (doc.currencies || {})[ccy];
         if (!d || d.status !== 'OK') {
             html += '<tr><td>' + PAIR[ccy] + '</td><td>' + gateCell(d && d.gate0) + '</td>' +
-                '<td colspan="9">' + esc((d && d.reason) || 'NA') + '</td>' +
+                '<td colspan="9">' + esc(G8EN((d && d.reason) || 'NA')) + '</td>' +
                 (SHOW_06B_EXT ? '<td>' + esc(pct252Cell(d)) + '</td><td>' + rr5Cell(ccy, d) + '</td>' +
                 '<td>' + rvCell(d) + '</td><td>' + vrpCell(d) + '</td>' +
                 '<td>' + markCell(d, 'vol_regime') + '</td>' : '') + '</tr>';
@@ -3326,7 +3417,7 @@ function render(doc, surface) {
             '<td title="' + esc(ivTitle(d)) + '">' + level(d.iv30_atm) + '</td>' +
             '<td>' + signed(iv['1d']) + ' · ' + signed(iv['1w']) + ' · ' + signed(iv['1m']) + '</td>' +
             '<td>' + esc(pctIv) + '</td>' +
-            '<td title="' + esc('nativo CME: ' + (rrNative == null ? '—' : rrNative.toFixed(2))) + '">' + level(rrShow) + '</td>' +
+            '<td title="' + esc('native CME: ' + (rrNative == null ? '—' : rrNative.toFixed(2))) + '">' + level(rrShow) + '</td>' +
             '<td>' + signed(drr1) + ' · ' + signed(drrW) + '</td>' +
             '<td>' + esc(pctRr) + '</td>' +
             '<td>' + level(d.bf25) + '</td>' +
@@ -3341,11 +3432,11 @@ function render(doc, surface) {
             '</tr>';
     });
     html += '<tr><td>NZDUSD</td><td>' + gateCell('NA') + '</td>' +
-        '<td colspan="9">sin opciones CME (NO_CME_OPTIONS)</td>' +
+        '<td colspan="9">no CME options (NO_CME_OPTIONS)</td>' +
         (SHOW_06B_EXT ? '<td>UNAVAILABLE</td><td>UNAVAILABLE</td><td>UNAVAILABLE</td><td>UNAVAILABLE</td><td>UNAVAILABLE</td>' : '') + '</tr>';
     html += '</tbody></table>' +
-        '<div class="attr-sub">IV30-G8 = vol implícita ATM a 30 días constantes (Black-76 sobre settlement oficial CME, Databento). No es el CVOL oficial: el 17-ago-2026 quedó entre un 3,5 % y un 8,1 % por debajo, en las seis divisas. RR25 en convención del par: positivo = el mercado paga más por protegerse de que el par SUBA. SHADOW: no vota, no crea situación, no cambia tamaño.</div>' +
-        (SHOW_06B_EXT ? '<div class="attr-sub">Pct 252 = percentil de 252 sesiones de la IV30 propia; con menos, NA y los días disponibles. ΔRR 5d = cambio a 5 sesiones (la misma cifra que ΔRR 1w), convención del par. RV21 = σ muestral (N−1) de 21 rendimientos log del mismo futuro, × √252, en % (igual que IV30). El día en que cambia el contrato no entra: no hay rendimiento entre contratos distintos. VRP = IV30 − RV21, en puntos de vol. Régimen (solo presentación, sin voto): COMPRESSION si el percentil 252 &lt; 20 y VRP &gt; 0; EXPANSION si el percentil &gt; 80; NEUTRAL en el resto; UNAVAILABLE si el percentil o la VRP son NA.</div>' : '');
+        '<div class="attr-sub">IV30-G8 = constant 30-day ATM implied vol (Black-76 on the official CME settlement, Databento). It is not the official CVOL: on 17 Aug 2026 it was between 3.5% and 8.1% below it, in all six currencies. RR25 in pair convention: positive = the market pays more to protect against the pair going UP. SHADOW: no vote, creates no situation, does not change size.</div>' +
+        (SHOW_06B_EXT ? '<div class="attr-sub">Pct 252 = 252-session percentile of its own IV30; with fewer sessions, NA and the days available. ΔRR 5d = 5-session change (same figure as ΔRR 1w), pair convention. RV21 = sample σ (N−1) of 21 log returns of the same future, × √252, in % (same as IV30). The day the contract changes is left out: there is no return between different contracts. VRP = IV30 − RV21, in vol points. Regime (display only, no vote): COMPRESSION if the 252 percentile &lt; 20 and VRP &gt; 0; EXPANSION if the percentile &gt; 80; NEUTRAL otherwise; UNAVAILABLE if the percentile or the VRP is NA.</div>' : '');
     el.innerHTML = html;
     if (window.G8DQM && window.G8DQM.report) {
         try {
@@ -3440,12 +3531,12 @@ function briefAge(b) {
 function briefSec(sec, numbering) {
     if (numbering === '00-07') return String(sec || '');
     return String(sec || '')
-        .replace('§06/§07', '§METALES')
-        .replace('§09 COT', 'COT · fuera de la página')
+        .replace('§06/§07', '§METALS')
+        .replace('§09 COT', 'COT')
         .replace('§04', '§03')
         .replace('§08', '§06')
         .replace('§10', '§07')
-        .replace('§METALES', '§04/§05');
+        .replace('§METALS', '§04/§05');
 }
 /* The newest leg used to hide the oldest one (24 Dec: "rates 24 Dec" with GBP dated 17 Dec). */
 function ratesLabel(a) {
@@ -3466,7 +3557,7 @@ function render(b) {
         up.dataset.fromBrief = '1';
         up.textContent = (b.generated_utc || '—').replace('T', ' ').slice(0, 16) + ' UTC';
         up.style.color = age.late ? '#ff5c72' : '';
-        up.title = 'Última publicación del pipeline (brief.json)' + (age.h != null ? ' · hace ' + age.h.toFixed(1) + ' h' : '') + (age.late ? ' · ATRASADO' : '');
+        up.title = 'Last pipeline publication (brief.json)' + (age.h != null ? ' · ' + age.h.toFixed(1) + ' h ago' : '') + (age.late ? ' · LATE' : '');
     }
     var h = '<div class="brief-asof">' +
         '<span' + ratesTitle(a) + '>Rates <b>' + ratesLabel(a) + '</b></span>' +
@@ -3474,9 +3565,9 @@ function render(b) {
         '<span>Options <b>' + esc(a.options || '—') + '</b></span>' +
         '<span>Metals <b>' + esc(a.metals || '—') + '</b></span>' +
         '<span>Brief <b' + (age.late ? ' style="color:#ff5c72"' : '') + '>' + esc((b.generated_utc || '').replace('T', ' ').slice(0, 16)) + ' UTC</b>' +
-        (age.h != null ? ' <span style="color:' + (age.late ? '#ff5c72' : '#5d6678') + '">(hace ' + age.h.toFixed(0) + ' h' + (age.late ? ' · ATRASADO' : '') + ')</span>' : '') + '</span></div>';
-    if (age.late) h += '<div class="brief-gate g-bad">⚠ BRIEF ATRASADO — el pipeline no ha publicado en ' + (age.h != null ? age.h.toFixed(0) + ' h' : '—') +
-        ' (límite ' + age.lim + ' h). Las cifras de §00 son de la última publicación, no de hoy. Revisar Actions (Daily Data Update).</div>';
+        (age.h != null ? ' <span style="color:' + (age.late ? '#ff5c72' : '#5d6678') + '">(' + age.h.toFixed(0) + ' h ago' + (age.late ? ' · LATE' : '') + ')</span>' : '') + '</span></div>';
+    if (age.late) h += '<div class="brief-gate g-bad">⚠ BRIEF LATE — the pipeline has not published for ' + (age.h != null ? age.h.toFixed(0) + ' h' : '—') +
+        ' (limit ' + age.lim + ' h). The §00 figures are from the last publication, not from today. Check Actions (Daily Data Update).</div>';
     h += '<div class="brief-gates">';
     if (g.pos_twin) {
         /* T20DIC-PIPE: el veredicto es de una ventana concreta (from→to). Se muestra su antigüedad y, si pasa de
@@ -3484,7 +3575,7 @@ function render(b) {
         var TWIN_STALE_DAYS = 30, twAge = null, twTo = g.pos_twin.to ? Date.parse(String(g.pos_twin.to).slice(0, 10) + 'T00:00:00Z') : NaN;
         if (isFinite(twTo)) twAge = Math.floor((Date.now() - twTo) / 86400000);
         var twStale = twAge !== null && twAge > TWIN_STALE_DAYS;
-        var twLabel = g.pos_twin.label + (twAge !== null ? ' · ventana ' + g.pos_twin.from + '→' + g.pos_twin.to + ' (hace ' + twAge + ' d)' : '');
+        var twLabel = G8EN(g.pos_twin.label) + (twAge !== null ? ' · window ' + g.pos_twin.from + '→' + g.pos_twin.to + ' (' + twAge + ' d ago)' : '');
         var st = g.pos_twin.status, cls = st === 'PASSED' ? (twStale ? 'g-warn' : '') : st === 'FAILED' ? 'g-bad' : 'g-warn';
         h += '<span class="brief-gate ' + cls + '" title="' + esc(twLabel) + '">' + esc(twLabel) + '</span>';
     }
@@ -3494,26 +3585,26 @@ function render(b) {
     if (b.book && b.book.length) {
         var n2 = function (v, d) { return v == null ? '—' : Number(v).toFixed(d == null ? 2 : d); };
         var zc = function (z) { if (z == null) return ''; var a = Math.abs(z); return a >= 2 ? ' class="z-x"' : a >= 1 ? ' class="z-hi"' : ''; };
-        h += '<div class="brief-scroll"><table class="book"><thead><tr><th>CCY</th><th>NOM 10Y</th><th>REAL</th><th>BE</th><th>TP</th><th>TP z</th><th>RFR</th><th>floor bp</th><th title="Diferencial 10Y nominal vs USD en puntos porcentuales (coma decimal)">vs USD %</th><th title="Diferencial 10Y REAL vs USD (linkers de mercado; CHF sin linker) en puntos porcentuales · z 252d">REAL vs USD %</th><th>LF z</th><th>COT</th><th style="text-align:left">flags</th></tr></thead><tbody>';
+        h += '<div class="brief-scroll"><table class="book"><thead><tr><th>CCY</th><th>NOM 10Y</th><th>REAL</th><th>BE</th><th>TP</th><th>TP z</th><th>RFR</th><th>floor bp</th><th title="Nominal 10Y spread vs USD, in percentage points">vs USD %</th><th title="REAL 10Y spread vs USD (market linkers; no CHF linker), in percentage points · z 252d">REAL vs USD %</th><th>LF z</th><th>COT</th><th style="text-align:left">flags</th></tr></thead><tbody>';
         b.book.forEach(function (r) {
             var fb = r.floor_badge === 'PRESSURE' ? ' class="badge-p"' : r.floor_badge === 'TIGHT' ? ' class="badge-t"' : '';
             h += '<tr><td>' + esc(r.ccy) + '</td><td>' + n2(r.nom) + '</td><td>' + n2(r.real) + '</td><td>' + n2(r.be) + '</td><td>' + n2(r.tp) +
                  '</td><td' + zc(r.tp_z) + '>' + (r.tp_z == null ? '—' : (r.tp_z >= 0 ? '+' : '') + n2(r.tp_z)) + '</td><td>' + n2(r.rfr) +
                  '</td><td' + fb + '>' + (r.floor_bp == null ? '—' : (r.floor_bp >= 0 ? '+' : '') + n2(r.floor_bp, 1)) +
-                 '</td><td>' + (r.vs_usd_bp == null ? '—' : (r.vs_usd_bp >= 0 ? '+' : '−') + Math.abs(r.vs_usd_bp / 100).toFixed(2).replace('.', ',')) +   /* v2.5.8: −1,44 (pp), no −144 bp */
-                 '</td><td' + zc(r.real_vs_usd_z) + '>' + (r.real_vs_usd_bp == null ? '—' : (r.real_vs_usd_bp >= 0 ? '+' : '−') + Math.abs(r.real_vs_usd_bp / 100).toFixed(2).replace('.', ',')) +   /* v2.6.1: REAL 10Y − REAL USD (linkers) */
+                 '</td><td>' + (r.vs_usd_bp == null ? '—' : (r.vs_usd_bp >= 0 ? '+' : '−') + Math.abs(r.vs_usd_bp / 100).toFixed(2)) +   /* v2.5.8: −1,44 (pp), no −144 bp */
+                 '</td><td' + zc(r.real_vs_usd_z) + '>' + (r.real_vs_usd_bp == null ? '—' : (r.real_vs_usd_bp >= 0 ? '+' : '−') + Math.abs(r.real_vs_usd_bp / 100).toFixed(2)) +   /* v2.6.1: REAL 10Y − REAL USD (linkers) */
                  '</td><td' + zc(r.lf_z) + '>' + (r.lf_z == null ? '—' : (r.lf_z >= 0 ? '+' : '') + n2(r.lf_z)) + '</td><td>' + esc(r.cot_state || '—') +
-                 '</td><td class="flags">' + esc((r.flags || []).join(' · ') || '—') + '</td></tr>';
+                 '</td><td class="flags">' + esc((r.flags || []).map(G8EN).join(' · ') || '—') + '</td></tr>';
         });
         h += '</tbody></table></div>';
     }
     h += '<ul class="brief-list">';
-    (b.bullets || []).forEach(function (x) { h += '<li><span class="sec">' + esc(briefSec(x.sec, b.section_numbering)) + '</span>' + esc(x.text) + '</li>'; });
+    (b.bullets || []).forEach(function (x) { h += '<li><span class="sec">' + esc(G8EN(briefSec(x.sec, b.section_numbering))) + '</span>' + esc(G8EN(x.text)) + '</li>'; });
     h += '</ul>';
     if (b.walls && b.walls.length) {
         h += '<div class="brief-walls">';
         b.walls.forEach(function (w) {
-            if (w.note) { h += '<div class="brief-wall"><span class="pair">' + esc(w.pair) + '</span> · ' + esc(w.note) + '</div>'; return; }
+            if (w.note) { h += '<div class="brief-wall"><span class="pair">' + esc(w.pair) + '</span> · ' + esc(G8EN(w.note)) + '</div>'; return; }
             /* v2.5.8: misma fila que §08 — strikes C/P (OI≥100), front OI (+Δ1D) y top-3 walls
                (nivel · lado dominante · OI), todo en convención de usuario (INV ya aplicado en brief.json) */
             var top = (w.top || []).map(function (t) {
@@ -3525,7 +3616,7 @@ function render(b) {
             h += '<div class="brief-wall"><span class="pair">' + esc(w.pair) + '</span> ' + fmtK(w.pair, w.spot) +
                  ' <span style="color:#5d6678">· ' + esc(w.expiry) + ' · ' + esc(w.gate0) + '</span><br>' +
                  'pin ' + fmtK(w.pair, w.pin) + ' · call ' + fmtK(w.pair, w.call) + ' · put ' + fmtK(w.pair, w.put) +
-                 (w.near_pct != null && w.near_pct < 0.5 ? '<br><span class="near">⚠ spot a ' + w.near_pct.toFixed(2) + ' % de ' + fmtK(w.pair, w.near_k) + '</span>' : '') +
+                 (w.near_pct != null && w.near_pct < 0.5 ? '<br><span class="near">⚠ spot ' + w.near_pct.toFixed(2) + '% from ' + fmtK(w.pair, w.near_k) + '</span>' : '') +
                  (w.front_oi != null ? '<br><span style="color:#8a93a6">strikes C/P <b style="color:#d7dce6">' + (w.strikes_c == null ? '·' : w.strikes_c) + '/' + (w.strikes_p == null ? '·' : w.strikes_p) +
                     '</b> · front OI <b style="color:#d7dce6">' + w.front_oi.toLocaleString() + '</b>' + d1 + (w.front && w.front !== w.expiry ? ' <span style="color:#5d6678">(front ' + esc(w.front) + ')</span>' : '') + '</span>' : '') +
                  (top ? '<br><span style="color:#8a93a6">top walls</span> ' + top : '') +
@@ -3533,7 +3624,7 @@ function render(b) {
         });
         h += '</div>';
     }
-    h += '<div class="brief-doctrine">' + esc(b.doctrine || '') + '</div>';
+    h += '<div class="brief-doctrine">' + esc(G8EN(b.doctrine || '')) + '</div>';
     el.innerHTML = h;
     /* header as-of chips (same brief.json) */
     var chips = document.getElementById('asof-chips');
@@ -3542,7 +3633,7 @@ function render(b) {
         chips.innerHTML = '<span' + ratesTitle(a) + '>rates <b>' + ratesLabel(a) + '</b></span><span>COT <b>' + esc(a.cot || '—') + '</b></span>' +
             '<span>options <b>' + esc(a.options || '—') + '</b></span><span>metals <b>' + esc(a.metals || '—') + '</b></span>' +
             '<span class="' + cls + '">twin POS ' + esc(pt.status || '—') + '</span>' +
-            (age.late ? '<span class="g-bad">BRIEF ATRASADO</span>' : '') +
+            (age.late ? '<span class="g-bad">BRIEF LATE</span>' : '') +
             ((b.dqm || []).length ? '<span class="g-bad">DQM ' + b.dqm.length + ' feed(s) STALE/DEAD</span>' : '');
     }
 }
@@ -3571,8 +3662,8 @@ function render(b) {
 function staleBanner(r) {
     var d = new Date(r.cachedTs), p = function (n) { return (n < 10 ? '0' : '') + n; };
     var when = isFinite(d) ? d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) : '—';
-    return '<div class="brief-gate g-bad" id="brief-stale">⚠ SIN RED — §00 muestra la última copia en caché de este navegador, descargada el ' + when +
-           ' (hora local). Error: ' + esc(r.error || '—') + '. Pulsa «↻ datos» cuando vuelva la conexión.</div>';
+    return '<div class="brief-gate g-bad" id="brief-stale">⚠ OFFLINE — §00 shows the last copy cached in this browser, downloaded on ' + when +
+           ' (local time). Error: ' + esc(r.error || '—') + '. Press «↻ data» when the connection is back.</div>';
 }
 /* P-2: through G8NET (direct → /proxy/raw/ → public proxies, 5 s per attempt) instead of one
    10 s fetch; network fully down → last cached copy with its time, never a silent old reading. */
@@ -3591,11 +3682,11 @@ function init(tries) {
             var el = document.getElementById('brief-body');
             el.insertAdjacentHTML('afterbegin', staleBanner(r));
             var chips = document.getElementById('asof-chips');
-            if (chips) chips.insertAdjacentHTML('afterbegin', '<span class="g-bad">§00 SIN RED · caché</span>');
+            if (chips) chips.insertAdjacentHTML('afterbegin', '<span class="g-bad">§00 OFFLINE · cache</span>');
         }
     }).catch(function (e) {
         document.getElementById('brief-body').innerHTML =
-            '<div class="attr-err">brief.json no disponible (' + esc(e.message) + ') — el bloque §00 se genera en el pipeline (dashboard_alerts.py). Sin copia en caché en este navegador.</div>';
+            '<div class="attr-err">brief.json unavailable (' + esc(e.message) + ') — block §00 is built in the pipeline (dashboard_alerts.py). No cached copy in this browser.</div>';
     });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); }); else init();
@@ -3608,10 +3699,10 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!f.querySelector('.footer-note')) return;
         f.classList.add('is-collapsed');
         var t = document.createElement('span');
-        t.className = 'footer-toggle'; t.textContent = 'ⓘ metodología';
+        t.className = 'footer-toggle'; t.textContent = 'ⓘ methodology';
         t.addEventListener('click', function () {
             f.classList.toggle('is-collapsed');
-            t.textContent = f.classList.contains('is-collapsed') ? 'ⓘ metodología' : 'ⓘ ocultar metodología';
+            t.textContent = f.classList.contains('is-collapsed') ? 'ⓘ methodology' : 'ⓘ hide methodology';
         });
         f.insertBefore(t, f.firstChild);
     });
@@ -3802,11 +3893,11 @@ function paint(metal, ids, st, rows) {
     var semCol   = dataStale ? C.mute : b.col;
     var semState = b.lbl + (dataStale ? ' · STALE' : '');
     var staleBanner = dataStale
-        ? '<div class="mfv-alert mfv-alert-hot">● DATOS CONGELADOS — última observación ' +
-          (lastDate ? ymd(lastDate) : '—') + ' · estado ' + dataStatus + '. El pipeline de este metal ' +
-          'no se está actualizando: PRECIO, FAIR VALUE y MDP-Z mostrados son de esa fecha, no del mercado ' +
-          'actual, así que la desviación no es una señal viva. Trátese como histórico hasta reanudar el ' +
-          'pipeline (vigilancia de publicaciones (cabecera)).</div>'
+        ? '<div class="mfv-alert mfv-alert-hot">● FROZEN DATA — last observation ' +
+          (lastDate ? ymd(lastDate) : '—') + ' · state ' + dataStatus + '. The pipeline of this metal ' +
+          'is not updating: the PRICE, FAIR VALUE and MDP-Z shown are from that date, not from the current ' +
+          'market, so the deviation is not a live signal. Treat it as history until the pipeline ' +
+          'resumes (publication watch, in the header).</div>'
         : '';
 
     // D1/D2: provenance badges. The operator must know which cascade tier feeds
@@ -3815,7 +3906,7 @@ function paint(metal, ids, st, rows) {
     if (metal === 'XAU' && st && st.debt_src) {
         var fresh = (/diaria|daily/i.test(st.debt_src));
         badges += '<span class="mfv-badge ' + (fresh ? 'mfv-badge-ok' : 'mfv-badge-warn') + '">' +
-                  'DEBT: ' + st.debt_src + (st.debt_asof ? ' · ' + st.debt_asof : '') + '</span>';
+                  'DEBT: ' + G8EN(st.debt_src) + (st.debt_asof ? ' · ' + st.debt_asof : '') + '</span>';
     }
     if (metal === 'XAG' && st && st.copper_mode) {
         var dual = (st.copper_mode === 'DUAL');
@@ -3830,7 +3921,7 @@ function paint(metal, ids, st, rows) {
     if (st && st.spec) {
         var richer = /enhanced|official|macro|dual/i.test(st.spec);
         badges += '<span class="mfv-badge ' + (richer ? 'mfv-badge-ok' : 'mfv-badge-neutral') +
-                  '" title="especificación elegida por walk-forward OOS (que decide el dato)">SPEC: ' + st.spec + '</span>';
+                  '" title="specification chosen by out-of-sample walk-forward (the data decide)">SPEC: ' + st.spec + '</span>';
     }
 
     // ── HERO: traffic-light + MDP read ────────────────────────────────────
@@ -3850,7 +3941,7 @@ function paint(metal, ids, st, rows) {
           mkStat('DEV.', devpct === null ? '—' : (devpct > 0 ? '+' : '') + pct(devpct, 1),
                  /* v2.7.0: +14.5 % painted green read as "good"; deviation carries no good/bad sign */
                  devpct === null ? C.mute : (Math.abs(devpct) > 0.15 ? C.gold : C.text)) +
-          mkStat('REGIME', (reg || '—') + (regInvalid ? ' · no válido (sin cointegración)' : (reg && !regTradeable ? ' ⚠' : '')),
+          mkStat('REGIME', (reg || '—') + (regInvalid ? ' · not valid (no cointegration)' : (reg && !regTradeable ? ' ⚠' : '')),
                  !regTradeable ? C.mute : (reg === 'REVERSION' ? C.green : reg === 'MOMENTUM' ? C.amber : C.mute)) +
         '</div>' +
         (badges ? '<div class="mfv-badges">' + badges + '</div>' : '') +
@@ -3879,9 +3970,9 @@ function paint(metal, ids, st, rows) {
     // one or more of its OWN institutional limits, so QUALITY is degraded to REVIEW
     // and the regime label is not tactically operable.
     if (!dataStale && breaches.length) {
-        alert += '<div class="mfv-alert mfv-alert-warn">⚠ GATE (display) — el modelo supera sus propios ' +
-                 'límites institucionales: ' + breaches.join(' · ') + '. QUALITY degradada a REVIEW; el ' +
-                 'veredicto de régimen no es operable tácticamente (deriva estructural, no reversión).</div>';
+        alert += '<div class="mfv-alert mfv-alert-warn">⚠ GATE (display) — the model breaches its own ' +
+                 'institutional limits: ' + breaches.join(' · ') + '. QUALITY downgraded to REVIEW; the ' +
+                 'regime verdict is not tactically tradeable (structural drift, not reversion).</div>';
     }
 
     // ── CONTROL PANEL: validation metrics with limits ─────────────────────
@@ -4180,8 +4271,8 @@ var B2_IDS = { XAU: 'mfv-b2-xau', XAG: 'mfv-b2-xag' };
 function b2Line(m) {
     var z = m.mdp_z == null || m.mdp_z === '' ? NaN : Number(m.mdp_z);
     var zs = isFinite(z) ? (z >= 0 ? '+' : '') + z.toFixed(2) : '—';
-    return 'DIARIO (B2): MDP-Z ' + zs + ' · precio/regresores ' + (m.mdp_as_of || '—') +
-        ' · ancla COT ' + (m.cot_as_of || '—') + ' · β ' + (m.beta_state || '—');
+    return 'DAILY (B2): MDP-Z ' + zs + ' · price/regressors ' + (m.mdp_as_of || '—') +
+        ' · COT anchor ' + (m.cot_as_of || '—') + ' · β ' + (m.beta_state || '—');
 }
 async function renderDailyB2() {
     var doc = null;
@@ -4193,11 +4284,11 @@ async function renderDailyB2() {
         var el = document.getElementById(B2_IDS[metal]);
         if (!el) return;
         var m = doc && doc.mode === 'SHADOW' && doc.metals ? doc.metals[metal] : null;
-        if (!m) { el.textContent = 'DIARIO (B2): sin datos (MFV_G8_shadow_state.json)'; el.style.color = C.mute; return; }
+        if (!m) { el.textContent = 'DAILY (B2): no data (MFV_G8_shadow_state.json)'; el.style.color = C.mute; return; }
         el.textContent = b2Line(m);
         el.style.color = C.amber;
-        el.title = 'MFV_G8_shadow_state.json · SHADOW · generado ' + (doc.generated || '—') +
-            ' · proyección diaria; no cambia el titular semanal de MFV_G8_state.json';
+        el.title = 'MFV_G8_shadow_state.json · SHADOW · generated ' + (doc.generated || '—') +
+            ' · daily projection; it does not change the weekly headline of MFV_G8_state.json';
     });
 }
 function refreshMetals() {

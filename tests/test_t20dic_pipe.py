@@ -9,7 +9,7 @@ class TwinAge(unittest.TestCase):
     def test_brief_gate_shows_window_age_and_amber_when_stale(self):
         html = open(HTML, encoding="utf-8").read()
         self.assertIn("TWIN_STALE_DAYS = 30", html)
-        self.assertIn("' · ventana ' + g.pos_twin.from + '→' + g.pos_twin.to", html)
+        self.assertIn("' · window ' + g.pos_twin.from + '→' + g.pos_twin.to", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         self.assertIn("st === 'PASSED' ? (twStale ? 'g-warn' : '')", html)
 
 

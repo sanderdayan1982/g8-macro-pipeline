@@ -26,15 +26,15 @@ const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': '
 
 // Sección → condición mínima de «pintada». Texto prohibido en cualquier panel.
 const REQUIRED = [
-  ['brief-body', el => el.innerText.trim().length > 200 && !/Cargando brief/.test(el.innerText)],
+  ['brief-body', el => el.innerText.trim().length > 200 && !/(Cargando|Loading) brief/.test(el.innerText)],
   ['attr-matrix', el => !!el.querySelector('table.attr-table tbody tr')],
   ['s01b-panel', el => !!el.querySelector('table tbody tr')],
   // B1 (2026-10-16): §05 DQM retirado; el único monitor es health.json pintado por js/health.js.
-  ['publication-health', el => /FRESCURA|VIGILANCIA/.test(el.innerText) && !!el.querySelector('table')],
+  ['publication-health', el => /FRESHNESS|WATCH/.test(el.innerText) && !!el.querySelector('table')],
   ['uf-panel', el => el.innerText.trim().length > 50],
   // A5 (2026-10-16): §09 retirada de la web (dueño 0-POS-G8); §03 fundida en §02 → la tabla de suelos debe traer la próxima reunión.
-  // El CSS de la cabecera aplica text-transform:uppercase, así que innerText llega como «PRÓXIMA REUNIÓN».
-  ['fls-table', el => !!el.querySelector('table tbody tr') && /pr[oó]xima reuni[oó]n/i.test(el.innerText)],
+  // El CSS de la cabecera aplica text-transform:uppercase, así que innerText llega como «NEXT MEETING».
+  ['fls-table', el => !!el.querySelector('table tbody tr') && /next meeting/i.test(el.innerText)],
   ['opt-surface', el => el.innerText.trim().length > 50],
 ];
 const FORBIDDEN = /Render error|is not defined|undefined is not|Cannot read propert|NaN%|\[object Object\]/;
