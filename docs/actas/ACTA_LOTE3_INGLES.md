@@ -24,3 +24,7 @@ Captura de la privada enviada por Sander. Solo pantalla; ningún cálculo cambia
 - Metales: «RICH vs fair» salía del z y contradecía a DEV (plata: z +0.13 con precio 13.2 % por debajo). Ahora «vs own history».
 - Línea DAILY (B2): se avisa de que el z diario y el semanal van en escalas distintas (oro: +0.99 el martes 22, −0.24 el 21 y el 23).
 **Pendiente de decisión del propietario (metodología):** unificar la escala del z diario B2.
+
+## v2.8.2 (24-dic-2026): tabla IV30-G8 con datos reales
+Segunda captura de Sander: con los textos reales, Regime seguía cortado y quedaba «día de cambio de contrato excluido».
+La v2.8.1 se había probado con datos inventados más cortos. Ahora el flujo 1d/1w va en dos líneas y la frase entera sale en inglés. Probado con los ficheros reales de opciones, en local.

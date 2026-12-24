@@ -32,6 +32,8 @@ class Translator(unittest.TestCase):
                "NOM/REAL/BE EST 23-12 ±6 pb (curva F2 RBA 16-12; vs USD y alertas con RBA)",
                "Fuera del presupuesto del registro (4.0 días hábiles GB|BOE_CURVE_PAUSE)",
                "8 rendimientos válidos del contrato 6EH7 (<21)",
+               "8 rendimientos válidos del contrato 6EH7 (<21); día de cambio de contrato excluido",
+               "sin historia de settlements", "sin contrato", "sin opciones CME",
                "La BoE publica su curva hasta 2026-12-17 sin el punto 0.5Y desde 2026-12-07 (9 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://x"]
         out = _translate(src)
         for a, b in zip(src, out):

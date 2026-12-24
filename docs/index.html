@@ -51,7 +51,8 @@
             [/retornos diarios BCE\(14:15 CET\) vs settle CME\(21:00 CET\) — relojes distintos; número, no veredicto/, 'daily returns ECB(14:15 CET) vs CME settle(21:00 CET) — different clocks; a number, not a verdict'],
             [/^SIN LIBRO$/, 'NO BOOK'], [/^SIN CANDIDATO$/, 'NO CANDIDATE'], [/^PENDIENTE$/, 'PENDING'], [/^DISPONIBLE$/, 'AVAILABLE'],
             /* options and metals */
-            [/OI no publicado por la fuente/g, 'OI not published by the source'], [/^incompleta\b/, 'incomplete'], [/^falta (dIV1w|RV21)/, '$1 missing'], [/^desv 0$/, 'st. dev. 0'], [/^(\d+) rendimientos válidos del contrato /, '$1 valid returns for contract '], [/\(diaria\)/, '(daily)'], [/\(mensual\)/, '(monthly)'], [/\(trimestral\)/, '(quarterly)'],
+            [/OI no publicado por la fuente/g, 'OI not published by the source'], [/^incompleta\b/, 'incomplete'], [/^falta (dIV1w|RV21)/, '$1 missing'], [/^desv 0$/, 'st. dev. 0'], [/^(\d+) rendimientos válidos del contrato /, '$1 valid returns for contract '], [/; día de cambio de contrato excluido$/, '; contract-change day excluded'],
+            [/^sin historia de settlements$/, 'no settlement history'], [/^sin contrato$/, 'no contract'], [/^sin opciones CME$/, 'no CME options'], [/\(diaria\)/, '(daily)'], [/\(mensual\)/, '(monthly)'], [/\(trimestral\)/, '(quarterly)'],
             /* central bank calendar */
             [/Consejo de Gobierno, reunión de política monetaria/, 'Governing Council, monetary policy meeting'], [/Anuncio de tipo/, 'Rate announcement'], [/Evaluación de política monetaria/, 'Monetary policy assessment'],
             [/TENTATIVA hasta confirmarse en la reunión previa/, 'TENTATIVE until confirmed at the previous meeting'], [/anuncio 2\.º día/, 'announcement on day 2'], [/confirmadas (\d+)-sep-(\d+)/, 'confirmed $1 Sep $2'], [/decisión el 2\.º día/, 'decision on day 2'], [/decisión 2\.º día/, 'decision on day 2'],
@@ -243,6 +244,7 @@
     .attr-val{font-weight:600;font-size:14px}
     .fxvol-table th,.fxvol-table td{padding-left:7px;padding-right:7px}
     .fxvol-table td .attr-sub{white-space:normal;min-width:130px}
+    @media (max-width:1700px){.fxvol-table th,.fxvol-table td{padding-left:5px;padding-right:5px}}
     .attr-sub{display:block;font-size:10px;color:#5d6678;margin-top:3px}
     .attr-up{color:#2fbf71}.attr-dn{color:#e0485a}.attr-fl{color:#5d6678}
     .attr-na{color:#3a4254}
@@ -398,7 +400,7 @@
     <div class="header-inner">
         <div class="header-left">
             <h1 class="brand">G8 MACRO PIPELINE</h1>
-            <span class="brand-sub">Institutional Dashboard v2.8.1 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
+            <span class="brand-sub">Institutional Dashboard v2.8.2 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
             <div class="asof-chips" id="asof-chips"></div>
         </div>
         <div class="header-right">
@@ -3425,7 +3427,7 @@ function render(doc, surface) {
             '<td>' + level(d.bf25) + '</td>' +
             '<td>' + (fut.oi_total == null ? '—' : thou(fut.oi_total)) +
                 '<div class="attr-sub">' + oiLine(fut) + '</div></td>' +
-            '<td>1d ' + flujo(ccy, f1.quadrant) + ' · 1w ' + flujo(ccy, fw.quadrant) + '</td>' +
+            '<td>1d ' + flujo(ccy, f1.quadrant) + '<br>1w ' + flujo(ccy, fw.quadrant) + '</td>' +
             (SHOW_06B_EXT ? '<td>' + esc(pct252Cell(d)) + '</td>' +
             '<td>' + rr5Cell(ccy, d) + '</td>' +
             '<td>' + rvCell(d) + '</td>' +
