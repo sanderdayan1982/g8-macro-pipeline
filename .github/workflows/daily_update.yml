@@ -33,6 +33,7 @@ jobs:
       G8_JOB: daily
       G8_JOB_RESERVE_S: '780'
       G8_BIS_BREAKER: '1'   # lote 1: si la API del BIS agota sus reintentos, los demás pasos BIS hacen un solo intento
+      G8_ECB_RECHECK: '1'   # si el BCE responde con un día menos del ya publicado, segunda consulta (g8common/ecb_fresh.py)
       # R2-1: cada paso g8step copia data/ antes de ejecutarse y, al terminar, restaura al último válido lo que
       # quede vacío, ilegible, retrocedido o escrito por un paso cortado → «git add data/» solo ve salidas válidas.
       G8_STEP_GUARD: data

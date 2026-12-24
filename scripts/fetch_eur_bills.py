@@ -60,6 +60,7 @@ from pathlib import Path
 import io as _io
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from g8common import ecb_fresh as _ecb  # noqa: E402  (segunda consulta si el BCE responde atrasado)
 from g8common import ingest as _ingest  # noqa: E402  (lote 3B: HTTP con reintentos + publicación segura)
 
 _ctx = None       # contexto de ingestión (lo crea main())
@@ -193,6 +194,7 @@ def main() -> int:
 
     successes = 0
     failures = 0
+    got = {}
 
     for tenor_label, (tenor_code, filename) in TENORS.items():
         output_path = OUTPUT_DIR / filename
@@ -217,6 +219,7 @@ def main() -> int:
             print(f"[{tenor_label}] ERROR: No rows returned", file=sys.stderr)
             failures += 1
             continue
+        got[tenor_code] = rows
 
         _rep = _ctx.publish(output_path.name, render_csv(rows), retain_from=date_from.strftime("%Y%m%d"))
         print(f"[{tenor_label}] {_rep['status']}: {len(rows)} filas descargadas para {filename} — {_rep.get('detail', '')}")
@@ -224,6 +227,14 @@ def main() -> int:
         print(f"        Earliest: {rows[0][0]} = {rows[0][1]:.4f}%")
         print()
         successes += 1
+
+    # Los plazos salen en consultas separadas: si alguno llega con un día menos, se pide otra vez (una sola petición).
+    fixed = _ecb.recheck(got, "YC", KEY_TEMPLATE.replace("{tenor}", "{}"), "12:00",
+                         _ctx.requests(provider='ecb', max_attempts=1))
+    for tenor_label, (tenor_code, filename) in TENORS.items():
+        if tenor_code in got and len(fixed[tenor_code]) > len(got[tenor_code]):
+            _rep = _ctx.publish(filename, render_csv(fixed[tenor_code]), retain_from=date_from.strftime("%Y%m%d"))
+            print(f"[{tenor_label}] segunda consulta: {_rep['status']} hasta {fixed[tenor_code][-1][0]}")
 
     print(f"Summary: {successes} OK, {failures} failed (of {len(TENORS)} total)")
     return _ctx.finish(0 if failures == 0 else 1)

@@ -16,6 +16,8 @@ jobs:
     env:
       G8_NO_SEND: '1'
       G8_JOB: recovery
+      G8_BIS_BREAKER: '1'   # igual que daily_update.yml e intraday_fetch.yml (24-dic-2026)
+      G8_ECB_RECHECK: '1'
     steps:
       - uses: actions/checkout@v4
         with:

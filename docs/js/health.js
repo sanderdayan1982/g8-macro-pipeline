@@ -13,9 +13,25 @@
         return f.indexOf('LAST_FETCH_FAILED') >= 0 && f.every(function (k) { return MILD[k]; }) && !!ON_TIME[x.state] &&
             !(x.have_max && x.expected_obs && x.have_max < x.expected_obs);
     }
+    /* v2.8.3 (24 Dec 2026): WAITING = nothing to repair here, the official source has not published it. Either a declared
+       source gap, or ONE business day missing that we asked for after the publication time and the source did not have yet.
+       A second missing day, a failed download or an unknown cause always goes back to TO CHECK. */
+    function weekdays(a, b) {
+        var n = 0, d = new Date(a + 'T00:00:00Z'), end = Date.parse(b + 'T00:00:00Z');
+        if (!isFinite(d.getTime()) || !isFinite(end)) return 99;
+        while (d.getTime() < end && n < 99) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() % 6) n++; }
+        return n;
+    }
+    function isWaiting(x) {
+        if ((x.flags || []).indexOf('LAST_FETCH_FAILED') >= 0) return false;
+        if (x.status === 'SOURCE_GAP') return true;
+        return x.state === 'OVERDUE' && x.cause === 'CONSULTADA_SIN_NOVEDAD' && !!x.have_max && !!x.expected_obs &&
+            weekdays(x.have_max, x.expected_obs) === 1;
+    }
     function split(issues) {
-        var retry = (issues || []).filter(isRetry);
-        return { retry: retry, attention: (issues || []).filter(function (x) { return retry.indexOf(x) < 0; }) };
+        var retry = (issues || []).filter(isRetry), waiting = (issues || []).filter(isWaiting);
+        return { retry: retry, waiting: waiting,
+            attention: (issues || []).filter(function (x) { return retry.indexOf(x) < 0 && waiting.indexOf(x) < 0; }) };
     }
     function tr(x) { return window.G8EN ? window.G8EN(x) : x; }
     function applyHeader() {
@@ -25,7 +41,8 @@
         if (old) { text = 'NOT VERIFIED'; color = '#ff8c42'; }
         else if (r.issues.length) {
             var g = split(r.issues);
-            text = g.attention.length ? g.attention.length + ' TO CHECK' + (g.retry.length ? ' · ' + g.retry.length + ' RETRY' : '') : g.retry.length + ' RETRY · DATA ON TIME';
+            text = [[g.attention, ' TO CHECK'], [g.waiting, ' WAITING FOR SOURCE'], [g.retry, g.attention.length || g.waiting.length ? ' RETRY' : ' RETRY · DATA ON TIME']]
+                .filter(function (k) { return k[0].length; }).map(function (k) { return k[0].length + k[1]; }).join(' · ');
             color = g.attention.length ? '#ff5c72' : '#fdb813';
         }
         else if (r.unknown_count) { text = 'PARTLY VERIFIED'; color = '#fdb813'; }
@@ -46,12 +63,14 @@
         var issues = report.issues || [], groups = split(issues);
         var title = document.createElement('strong');
         title.textContent = old ? 'WATCH NOT UPDATED — freshness cannot be confirmed' :
-            issues.length ? 'FRESHNESS: ' + groups.attention.length + ' to check · ' + groups.retry.length + ' with data on time and a failed last attempt' :
+            issues.length ? 'FRESHNESS: ' + groups.attention.length + ' to check · ' + groups.waiting.length + ' waiting for the official source · ' + groups.retry.length + ' with data on time and a failed last attempt' :
             report.unknown_count ? 'FRESHNESS: no delays found · ' + report.unknown_count + ' calendars not confirmed' :
             'FRESHNESS: all expected publications received';
         title.style.color = old || groups.attention.length ? '#ff8c42' : issues.length || report.unknown_count ? '#fdb813' : '#2fbf71';
         box.appendChild(title);
-        [['To check: ', groups.attention, function (x) { return x.file + (x.have_max ? ' (last ' + x.have_max + (x.expected_obs && x.have_max < x.expected_obs ? ', expected ' + x.expected_obs : '') + ')' : ' (' + (x.status || x.state) + ')'); }],
+        var dated = function (x) { return x.file + (x.have_max ? ' (last ' + x.have_max + (x.expected_obs && x.have_max < x.expected_obs ? ', expected ' + x.expected_obs : '') + ')' : ' (' + (x.status || x.state) + ')'); };
+        [['To check: ', groups.attention, dated],
+         ['Waiting for the official source, nothing to repair: ', groups.waiting, dated],
          ['Failed last attempt, data on time: ', groups.retry, function (x) { return x.file; }]].forEach(function (g) {
             if (!g[1].length) return;
             var line = document.createElement('p');

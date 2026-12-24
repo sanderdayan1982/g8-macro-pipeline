@@ -746,7 +746,13 @@ def _evaluate_derived(res, output, param, now, have_max, input_max_at, evidence,
             if apply_t360u:
                 _finish_derived_state(res, output, inputs, input_states, input_meta=input_meta, now=now, cals=cals)
             return res
-        need = min(known)
+        # 24-dic-2026: una entrada que llega ANTES de lo que exige su calendario (letras de EE. UU. por el Tesoro, T+0) no
+        # hace tarde al derivado, cuyos otros plazos (FRED 5Y/10Y) salen un día después. Se exige lo exigible, no lo adelantado.
+        for i, f in enumerate(drivers):
+            exp = _as_date(((input_meta or {}).get(f) or {}).get("expected_obs"))
+            if at_ref[i] and exp and exp < at_ref[i]:
+                at_ref[i] = exp
+        need = min(d for d in at_ref if d)
         res["expected_obs"] = need.isoformat()
         if have_max >= need:
             res["state"] = "CURRENT"
