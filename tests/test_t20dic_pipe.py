@@ -6,11 +6,12 @@ HTML = os.path.join(os.path.dirname(__file__), "..", "docs", "index.html")
 
 
 class TwinAge(unittest.TestCase):
-    def test_brief_gate_shows_window_age_and_amber_when_stale(self):
+    def test_the_pos_check_left_the_page(self):
         html = open(HTML, encoding="utf-8").read()
-        self.assertIn("TWIN_STALE_DAYS = 30", html)
-        self.assertIn("' · window ' + g.pos_twin.from + '→' + g.pos_twin.to", html)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
-        self.assertIn("st === 'PASSED' ? (twStale ? 'g-warn' : '')", html)
+        # Orden expresa de Sander, 25-dic-2026: «Sí, quítalo» (el COT del Brief y el aviso «POS check against TradingView», ya están en POS-G8).
+        # Antes este caso exigía el aviso con su antigüedad; ahora exige que no esté en la página.
+        self.assertNotIn("pos_twin", html)
+        self.assertNotIn("POS check against TradingView", html)
 
 
 if __name__ == "__main__":
