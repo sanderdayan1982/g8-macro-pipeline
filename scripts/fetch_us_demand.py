@@ -29,6 +29,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from g8common import ingest as ING  # noqa: E402
+from g8common import schedule as SC  # noqa: E402
 
 JOB = "fetch_us_demand"
 NY = ZoneInfo("America/New_York")
@@ -55,13 +56,22 @@ def _f(x):
     return v if v == v and abs(v) != float("inf") else None
 
 
+def offered_term(r):
+    """Plazo que se vendió ese día. El Tesoro a veces reabre un bono viejo como deuda más corta: el 26-ene-2026 vendió un 2 años
+    con el código de un 5 años de 2023, y el 25-feb-2025 un 5 años con el de un 7 años. «originalSecurityTerm» es el plazo con el
+    que nació el bono; «securityTerm», lo que le queda («9-Year 10-Month» en una reapertura normal). Manda el segundo si es un
+    plazo exacto de los nuestros; si no, el primero."""
+    now = r.get("securityTerm") or ""
+    return now if now in TENORS else r.get("originalSecurityTerm") or ""
+
+
 def parse_auctions(rows):
     """Resultados → {(fecha, plazo, cusip): fila}. Una subasta sin resultado completo no entra."""
     out = {}
     for r in rows or []:
         if r.get("inflationProtected") == "Yes" or r.get("floatingRate") == "Yes" or r.get("tips") == "Yes":
             continue
-        tenor = r.get("originalSecurityTerm") or ""
+        tenor = offered_term(r)
         day = (r.get("competitiveAuctionCloseDate") or r.get("auctionDate") or "")[:10]
         btc, hy = _f(r.get("bidToCoverRatio")), _f(r.get("highYield"))
         ind, dire, pd = (_f(r.get(k + "CompetitiveParAwarded")) for k in ("indirectBidders", "directBidders", "primaryDealers"))
@@ -84,7 +94,7 @@ def parse_dealers(payload):
 def parse_upcoming(rows, today):
     out = []
     for r in rows or []:
-        term = r.get("originalSecurityTerm") or r.get("securityTerm") or ""
+        term = offered_term(r)
         day = (r.get("competitiveAuctionCloseDate") or r.get("auctionDate") or "")[:10]
         if r.get("type") not in ("Note", "Bond") or term not in TENORS or not day or day < today:
             continue
@@ -172,6 +182,13 @@ def repo_view(rows):
             "history": tail[-1 - R_YEAR:]}
 
 
+def repo_due(day, cals):
+    """Cuándo sale el SOFR siguiente a `day`: el dato es del próximo día hábil y se publica en el hábil posterior, hacia las 8:00 de Nueva York."""
+    obs = SC.add_bd(cals, "US_REPO", date.fromisoformat(day), 1)
+    pub = SC.add_bd(cals, "US_REPO", obs, 1)
+    return datetime(pub.year, pub.month, pub.day, 8, 0, tzinfo=NY).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def missing_results(prev_doc, rows, today):
     """Subastas anunciadas que ya se celebraron (ayer o antes) y cuyo resultado no ha llegado."""
     have = {(r[0], r[1]) for r in rows}
@@ -230,6 +247,8 @@ def run(root=None):
             got.update(parse_auctions(r.json()))
         if not got:
             raise ValueError("ninguna subasta válida en la respuesta")
+        same = {(k[0], k[2]) for k in got}                    # misma subasta con otro plazo: se sustituye, nunca se cuenta dos veces
+        a = {k: v for k, v in a.items() if (k[0], k[2]) not in same}
         a.update(got)
         ok += 1
     except Exception as e:                                               # noqa: BLE001
@@ -283,7 +302,8 @@ def run(root=None):
         "version": 1, "generated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "lookback": LOOKBACK,
         "sources": {"auctions": "US Treasury, TreasuryDirect", "dealers": "New York Fed, Primary Dealer Statistics", "repo": "New York Fed, SOFR percentiles"},
         "auctions": auction_view(auctions), "next_auctions": upcoming,
-        "missing_results": [{"date": x, "tenor": t} for x, t in miss], "dealers": dealer_view(dealers), "repo": repo_view(repo)}, indent=1) + "\n")
+        "missing_results": [{"date": x, "tenor": t} for x, t in miss], "dealers": dealer_view(dealers), "repo": repo_view(repo),
+        "repo_next_due_utc": repo_due(repo[-1][0], SC.load_calendars()) if repo else None}, indent=1) + "\n")
     print("[%s] subastas %d (última %s) · dealers %d semanas (última %s) · repo %d días (último %s)" % (
         JOB, len(auctions), auctions[-1][0] if auctions else "—", len(dealers), dealers[-1][0] if dealers else "—",
         len(repo), repo[-1][0] if repo else "—"))

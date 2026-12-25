@@ -16,7 +16,7 @@ function sgn(x, d) { var r = Math.abs(x).toFixed(d); return (+r === 0 ? '' : x >
 function at(series, day) {                       /* last value on or before that day, never older than LATE days */
     for (var i = series.length - 1; i >= 0; i--) {
         var d = iso(series[i].d);
-        if (d <= day && isFinite(series[i].v)) return (Date.parse(day) - Date.parse(d)) / DAY > LATE ? null : series[i].v;
+        if (d <= day && isFinite(series[i].v)) return (Date.parse(day) - Date.parse(d)) / DAY > LATE ? null : { v: series[i].v, d: d };
     }
     return null;
 }
@@ -46,13 +46,13 @@ function ladder(data, k, win) {
     ok = ok.filter(function (r) { if ((Date.parse(newest) - Date.parse(r.last)) / DAY <= LATE) return true; out.push({ c: r.c, why: 'late, data to ' + r.last.slice(5) }); return false; });
     var end = ok.map(function (r) { return r.last; }).sort()[0] || '', from = end && win !== 'NOW' ? back(end, win === '1W' ? 7 : 30) : '';
     ok = ok.filter(function (r) {                   /* one end date and one start date for all: no currency gets an extra day */
-        var b = at(r.d[k].series, end), a = from ? at(r.d[k].series, from) : 0;
+        var b = at(r.d[k].series, end), a = from ? at(r.d[k].series, from) : { v: 0, d: '' };
         if (b === null || a === null) { out.push({ c: r.c, why: 'no data on ' + (b === null ? end : from).slice(5) }); return false; }
-        r.own = from ? (b - a) * 100 : b; r.est = isEst(r.d, k, end); return true;
+        r.own = from ? (b.v - a.v) * 100 : b.v; r.used = (a.d ? a.d.slice(5) + ' → ' : '') + b.d.slice(5); r.moved = b.d !== end || a.d !== from; r.est = isEst(r.d, k, end); return true;
     });
     if (ok.length < 6) return { k: k, end: end, from: from, rows: [], out: out };
     var sum = ok.reduce(function (s, r) { return s + r.own; }, 0);
-    var rows = ok.map(function (r) { return { c: r.c, own: r.own, rel: r.own - (sum - r.own) / (ok.length - 1), est: r.est, long: r.c === 'CAD' && (k === 'real' || k === 'be') }; });
+    var rows = ok.map(function (r) { return { c: r.c, own: r.own, rel: r.own - (sum - r.own) / (ok.length - 1), est: r.est, used: r.used, moved: r.moved, long: r.c === 'CAD' && (k === 'real' || k === 'be') }; });
     rows.sort(function (a, b) { return b.rel - a.rel; });
     return { k: k, end: end, from: from, rows: rows, out: out };
 }
@@ -97,12 +97,12 @@ function html(data, win) {
     h += '<div class="rk-g">' + L.map(function (l, i) {
         var c = COLS[i];
         return draw(c[1], (now ? 'level, highest to lowest' : c[2]) + (l.end ? '<br>' + (l.from ? l.from.slice(5) + ' → ' : 'on ') + l.end.slice(5) : ''), l.rows.map(function (r) {
-            return { c: r.c, rel: now ? r.rel * 100 : r.rel, est: r.est, tag: r.long ? 'LONG' : '', text: now ? r.own.toFixed(2) + '%' : sgn(r.rel, 0),
-                title: (r.long ? 'Long bond (RRB 2050): Canada has no 10-year inflation-linked bond. ' : '') + (now ? r.c + ' ' + r.own.toFixed(2) + '% · ' + sgn(r.rel * 100, 0) + ' bp against the other seven' : r.c + ' own change ' + sgn(r.own, 0) + ' bp · ' + sgn(r.rel, 0) + ' bp against the others') };
+            return { c: r.c, rel: now ? r.rel * 100 : r.rel, est: r.est, tag: (r.long ? 'LONG' : '') + (r.moved ? (r.long ? ' ' : '') + '*' : ''), text: now ? r.own.toFixed(2) + '%' : sgn(r.rel, 0),
+                title: (r.long ? 'Long bond (RRB 2050): Canada has no 10-year inflation-linked bond. ' : '') + (now ? r.c + ' ' + r.own.toFixed(2) + '% · ' + sgn(r.rel * 100, 0) + ' bp against the other seven' : r.c + ' own change ' + sgn(r.own, 0) + ' bp · ' + sgn(r.rel, 0) + ' bp against the others') + (r.moved ? ' · * no value on that exact day, the one before is used: ' + r.used : '') };
         }), { flat: FLAT, dec: 0, strength: c[3], out: l.out });
     }).join('') + '</div>';
     return h + '<div class="rk-s" style="margin:6px 0 14px">' + (now ? 'Number = level in %. Bar = distance to the mean of the others.' : 'Number = its own change minus the mean of the others, in basis points. Pass the mouse to see its own change.') +
-        ' Every column uses one start and one end date for all, so figures can differ a little from the matrix below, where each currency runs to its own last day. Grey = less than ' + FLAT + ' bp: a tie. Sorting only: there is no combined score.</div>';
+        ' Every column uses one start and one end date for all (* = no value on that exact day, the previous one is used; dates under the mouse), so figures can differ a little from the matrix below, where each currency runs to its own last day. Grey = less than ' + FLAT + ' bp: a tie. Sorting only: there is no combined score.</div>';
 }
 function paint() { var el = document.getElementById('attr-rank'); if (el && state.data) el.innerHTML = html(state.data, state.win); }
 function matrix(data) {
