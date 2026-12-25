@@ -83,7 +83,7 @@ Completa el mandato t683u/t687u (`docs/MANTENIMIENTO_ENZO_t683u.md`), que sigue 
 
 | Cuándo | Qué | Cómo |
 |---|---|---|
-| Cada pasada | Tipos oficiales en `sources/policy_evidence.json`: mira `expires_at` de cada banco | Si caduca en menos de 24 h, **abre la web del banco central**, confirma tipo y fecha, y renueva con esa prueba. Nunca alargues la fecha sin mirar la web |
+| Cada pasada | Tipos oficiales: **se comprueban solos** cada día (sección 14) | No escribas tipos a mano: los cambios de los bancos **entran solos**. Actúa solo con `UNREADABLE` repetido |
 | Antes del 1 de diciembre | Calendarios del año siguiente en `sources/calendars.csv` | Festivos desde la web oficial de cada uno. Añade también 24 y 31-dic a `BBK_PAR_CLOSED` (un test lo recuerda) |
 | 4-ene-2027 | GBP 0.5Y del BoE | Si vuelve a publicarse, entra solo. Comprueba que `GBP_BILL_6M` avanza |
 
@@ -146,3 +146,22 @@ Si no está instalado antes del **miércoles 30-dic 21:05 UTC**, el informe del 
 | RV21 con dos contratos debajo, p. ej. `9 d 6EH7 + 12 d 6EZ6` | Acaba de cambiar el contrato trimestral | Nada. En 21 sesiones queda uno solo |
 
 Si el aviso sigue en rojo (`DQM … STALE/DEAD`), `health.json` **no** ha podido probar la pausa: ahí sí hay que mirar.
+
+## 14. Tipos de los cinco bancos: entran solos (desde el 25-dic-2026)
+
+Orden de Sander: «todos los cambios que hagan ellos deberían entrar en los dashboards automáticamente». **Nadie aprueba un dato oficial.**
+
+`scripts/policy_daily_check.py` corre una vez al día (lun–vie). Las pasadas de intradía solo miran un banco si se ha reunido hoy o en los tres días anteriores, o si quedó algo pendiente. Mira la web oficial del BoE, BoJ, SNB y RBA. Del RBNZ lee su libro B2, que ya descarga el VPS: su página bloquea programas (403). **Ese bloqueo se respeta: no lo rodees.** Dólar, euro y Canadá ya entraban solos por FRED, BCE y Banco de Canadá.
+
+| Resultado en `data/_ingest/policy_check.json` | Qué significa | Qué haces |
+|---|---|---|
+| `MATCH` | Mismo tipo. Vigencia renovada (máx. 7 días y nunca más allá de la próxima reunión) | Nada |
+| `CHANGED` | El banco cambió el tipo y **ya ha entrado** en la serie | Nada. Copia el cambio en tu informe |
+| `ANNOUNCED` | Tipo nuevo publicado, con fecha efectiva futura | Nada. Entra solo ese día |
+| `WAIT_DECISION` | Hubo reunión y la fuente aún no puede mostrar el resultado | Nada. El RBNZ tarda uno o dos días |
+| `CONFIRMING` | Cambio raro (más de 0,50, o sin reunión reciente) | Nada. Entra solo si la segunda consulta lee lo mismo |
+| `UNREADABLE` | La web no respondió o cambió de diseño. Avisa a la segunda vez seguida | Abre la web a mano. Si cambió el diseño, arregla el lector con un extracto real como test |
+
+Los cambios leídos están en `data/_ingest/policy_decisions_auto.csv` y la prueba de cada consulta en `data/_ingest/policy_check_log.jsonl`. Solo crecen: no los edites ni los borres.
+
+**Regla para todos los dashboards:** si encuentras un dato oficial que espera a que alguien lo escriba o lo apruebe, dilo en el informe: hay que automatizarlo.

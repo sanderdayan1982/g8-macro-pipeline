@@ -284,6 +284,14 @@ jobs:
       # ── Tipos oficiales (BIS) AL FINAL de la descarga (lote 1, 24-dic-2026). Cambian ~8 veces al año y ya tienen
       # banco central directo + decisiones verificadas. Con stats.bis.org caído (503 desde el 23-dic) sus cinco pasos
       # gastaban ~750 s y dejaban SIN TIEMPO a ACM, reales y estimación AUD (§01 / §01-b): 9-14 pasos omitidos.
+      # Órdenes de Sander (25-dic-2026): el tipo se lee en la web oficial de los cinco bancos. Si coincide, la vigencia se
+      # renueva sola; si el banco lo ha cambiado, el cambio entra solo. Va ANTES del BIS para que las series lo recojan ya.
+      - name: Tipos oficiales leidos en la web de cada banco central
+        timeout-minutes: 3
+        run: python scripts/tools/g8step.py --name policy_check --cap 120 -- python scripts/policy_daily_check.py
+        continue-on-error: true
+        id: policy_check
+
       - name: Fetch NZD OCR via BIS (NZD reference)
         timeout-minutes: 6
         run: python scripts/tools/g8step.py --name bis_ocr --cap 240 -- python scripts/fetch_bis_ocr.py

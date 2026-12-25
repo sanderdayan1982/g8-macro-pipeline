@@ -33,6 +33,37 @@ def rate_rows(path, today):
         return []
 
 
+def _utc(text):
+    if not text:
+        return datetime.min.replace(tzinfo=timezone.utc)
+    return datetime.fromisoformat(str(text).replace('Z', '+00:00'))
+
+
+def with_daily_checks(policy, state):
+    """Orden de Sander (25-dic-2026): la web oficial manda, tanto en la VIGENCIA como en el TIPO.
+
+    data/_ingest/policy_check.json guarda la última lectura oficial. Si es más nueva que la nota
+    (sources/policy_evidence.json), su tipo y su fecha efectiva sustituyen a los de la nota, sin aprobación."""
+    out = dict(policy)
+    for name, chk in ((state or {}).get('checks') or {}).items():
+        ev = policy.get(name)
+        if not isinstance(ev, dict) or not isinstance(chk, dict):
+            continue
+        try:
+            eff = chk.get('effective_on_or_before') or ''
+            newer = eff > ev['effective_on_or_before'] or (
+                eff == ev['effective_on_or_before']
+                and (chk.get('verified_at') or '') > ev['verified_at'])
+            if newer and chk.get('verified_at'):
+                ev = out[name] = dict(ev, rate=float(chk['rate']), effective_on_or_before=eff,
+                                      verified_at=chk['verified_at'], expires_at=chk['expires_at'], source=chk['source'])
+            if chk.get('waiting_until'):
+                out[name] = dict(ev, waiting_until=chk['waiting_until'])
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
 # El calendario oficial es el dueño de la fecha de reunión. next_review_at solo se usa si el archivo no está.
 POLICY_CB = {
     "GB_POLICY.csv": "GB",
@@ -158,6 +189,9 @@ def refine(root, now, item, policy):
                     next_decision=next_decision)
         if now < verified:
             item.update(status='UNKNOWN', reason='Verificación oficial con fecha futura: no se puede certificar.')
+        elif now >= expires and now < _utc(evidence.get('waiting_until')):
+            item.update(status='PENDING', state='WAIT_DECISION',
+                        reason='Reunión celebrada o en curso: a la espera de que la fuente oficial publique el tipo resultante.')
         elif now >= expires:
             # B1 (2026-10-16): una verificación caducada (7 días o reunión ya celebrada) es una incidencia, no un
             # «sin confirmar»: entra en issues → needs_repair → el agente debe reverificar (mantenimiento.md §3).

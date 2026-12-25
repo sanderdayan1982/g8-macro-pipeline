@@ -167,6 +167,13 @@ Una discordancia exige investigar la decisión más reciente, no forzar el valor
 El calendario no excluye decisiones extraordinarias: la comprobación periódica
 sigue siendo necesaria. La compuerta existente conserva revisión para ese JSON.
 
+Desde el 25-dic-2026 (órdenes de Sander) `scripts/policy_daily_check.py` lee la web oficial una vez al día
+(más veces solo cuando hay reunión). Renueva
+la vigencia y, si el banco cambia el tipo, el cambio ENTRA SOLO (`data/_ingest/policy_decisions_auto.csv`), sin
+aprobación. Su lectura manda sobre `sources/policy_evidence.json` cuando es más nueva: no propongas otra renovación ni
+añadas la misma decisión a mano. No escribas en `policy_check.json` ni en `policy_decisions_auto.csv`. Con `UNREADABLE`
+repetido, arregla el lector.
+
 F1 (OWNER): si verificaste una renovación de `sources/policy_evidence.json`,
 guarda las URLs oficiales concretas, la fecha de consulta, el tipo y la próxima
 reunión en un acta `ACTA_AGENTE_*`. Compara el tipo con la serie/decisión vigente;

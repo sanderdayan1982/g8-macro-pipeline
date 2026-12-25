@@ -23,6 +23,9 @@ import os
 from datetime import date, datetime, timedelta
 
 FILE = os.path.join("data", "manual", "policy_decisions.csv")
+# Orden de Sander (25-dic-2026): «si un banco central cambia su tipo … debería entrar automáticamente». Las decisiones
+# leídas por scripts/policy_daily_check.py en la web oficial entran aquí solas, sin aprobación.
+AUTO_FILE = os.path.join("data", "_ingest", "policy_decisions_auto.csv")
 COUNTRIES = {"GB", "JP", "CH", "AU", "NZ"}
 RATE_MIN, RATE_MAX = -1.0, 10.0
 
@@ -32,8 +35,17 @@ class DecisionError(ValueError):
 
 
 def load(root):
+    """Decisiones escritas a mano + las leídas solas en la web oficial. Con la misma fecha manda la lectura oficial."""
+    auto = _load(root, AUTO_FILE)
+    seen = {(d["country"], d["effective"]) for d in auto}
+    out = [d for d in _load(root, FILE) if (d["country"], d["effective"]) not in seen] + auto
+    out.sort(key=lambda d: (d["country"], d["effective"]))
+    return out
+
+
+def _load(root, rel):
     """→ list[dict(country, effective, rate, source)] ordenada. Fichero ausente → []. Fila inválida → error."""
-    path = os.path.join(root, FILE)
+    path = os.path.join(root, rel)
     if not os.path.exists(path):
         return []
     out = []
