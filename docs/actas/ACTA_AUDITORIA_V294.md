@@ -31,3 +31,9 @@
 **Comprobado y sin avería:** España a 10 años (el Banco de España no tenía dato posterior al 21-dic en la consulta del 24-dic a las 22:40 UTC) y Japón (la identidad cuadra con todos los decimales).
 
 Pruebas: `tests/test_auditoria_v294.py`, `tests/test_swpt_catchup.py`. No se ha cambiado ningún test existente.
+
+## v2.9.5 · la alerta CTF enseña la estimación
+
+**Orden literal de Sander (25-dic-2026):** «MUESTRA LA ESTIMACION Y QUE SE SEPA QUE ES ESTIMACION , NO DATA NO APLICA YA QUE SI HAY DATA LO QUE ES ESTIMADO ASI QUE MENCIONANDOLO ES HONESTO Y SUFICIENTE CREO YO».
+
+Sin dato oficial reciente, §01-b y §00 muestran «ESTIMATE · BELOW / ABOVE / TOO CLOSE TO CALL» con la prima estimada, su error y el umbral publicado. «NO DATA» queda solo si tampoco hay estimación. La estimación no enciende la alerta: ON/OFF, Telegram y el motor siguen con dato oficial. El test `test_no_data_is_never_painted_as_off` se adapta por esta orden: ahora prueba el caso sin estimación.

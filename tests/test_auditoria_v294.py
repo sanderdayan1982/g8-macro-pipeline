@@ -50,11 +50,44 @@ class Ctf(unittest.TestCase):
         return j
 
     def test_no_data_is_never_painted_as_off(self):
-        out = board(self.j(), EST, "board(J)")
+        # Orden de Sander, 25-dic-2026: «MUESTRA LA ESTIMACION Y QUE SE SEPA QUE ES ESTIMACION , NO DATA NO APLICA YA QUE SI HAY DATA
+        # LO QUE ES ESTIMADO ASI QUE MENCIONANDOLO ES HONESTO Y SUFICIENTE CREO YO». «NO DATA» queda solo si tampoco hay estimación.
+        out = board(self.j(), {}, "board(J)")
         self.assertIn("0 on of 5 evaluated · no data: GBP, AUD · CHF reading only", out)
         self.assertEqual(out.count(">NO DATA<"), 2)
         self.assertEqual(out.count(">OFF<"), 5)
         self.assertEqual(out.count("reading only</span>"), 1)
+
+    def est(self, gbp=(4.4, 5.9), aud=(-4.8, 3.5)):
+        w = lambda x: {"window22": {"2026-12-23": {"date": "2026-12-23", "d_tp": x[0], "d_tp_err": x[1]}}}
+        return {"currencies": {"GBP": w(gbp), "AUD": w(aud)}}
+
+    def ests(self, **kw):
+        j = self.j()
+        j["currencies"]["GBP"].update(theta=24.09, d_tp=None)
+        j["currencies"]["AUD"].update(theta=18.09, d_tp=None)
+        return board(j, self.est(**kw), "board(J)")
+
+    def test_the_estimate_is_shown_and_named(self):
+        out = self.ests()
+        self.assertEqual((out.count("ESTIMATE · BELOW"), out.count(">NO DATA<"), out.count(">OFF<")), (2, 0, 5))
+        self.assertIn('premium +4<span class="s1-est">ᵉ</span> ±6 · needs +24', out)
+        self.assertIn("0 on of 5 with official data · 2 estimated: GBP below, AUD below · CHF reading only", out)
+
+    def test_an_estimate_is_never_a_signal(self):
+        out = self.ests(gbp=(40.0, 6.0), aud=(16.0, 3.5))
+        self.assertIn("ESTIMATE · ABOVE", out)
+        self.assertIn("ESTIMATE · TOO CLOSE TO CALL", out)
+        self.assertIn("0 on of 5 with official data", out)
+        self.assertNotIn(">ON<", out)
+
+    def test_brief_says_the_same(self):
+        t = "CTF: 0 on of 5 evaluated · ΔTP22 USD -1 · no data: GBP, AUD · CHF reading only"
+        f = lambda l: js("function ctfWithEst(", "window.g8CtfBrief = ", "ctfWithEst(%s,%s)" % (json.dumps(t), json.dumps(l)))
+        g, a = {"c": "GBP", "tp": 4.4, "theta": 24.09, "state": "below"}, {"c": "AUD", "tp": -4.8, "theta": 18.09, "state": "below"}
+        self.assertEqual(f([g, a]), "CTF: 0 on of 5 with official data · ΔTP22 USD -1 · estimated: GBP +4ᵉ below (needs +24), AUD -5ᵉ below (needs +18) · CHF reading only")
+        self.assertEqual(f([g]), "CTF: 0 on of 5 with official data · ΔTP22 USD -1 · estimated: GBP +4ᵉ below (needs +24) · no data: AUD · CHF reading only")
+        self.assertEqual(f([]), t)
 
     def test_brief_counts_the_same(self):
         f = lambda t: js("function ctfText(t)", "function ratesTitle", "ctfText(%s)" % json.dumps(t))
