@@ -28,6 +28,8 @@ def _row_html(html, ccy):
 
 def _fixture_doc_and_raw():
     # t343u, orden expresa Sander 23-nov: test desacoplado de datos vivos
+    # Orden expresa Sander 25-dic-2026: «TODOS LOS VALORES ESTIMADOS DENTRO DEL DASHBOARD SE DICEN , SE LES PONE : EST».
+    # En la ficha fija solo cambia la marca del franco (estimate, estimate_fields y el rótulo del 2Y); ningún número.
     with open(FIX_ARGOS_JSON, encoding="utf-8") as fh:
         doc = json.load(fh)
     raw = AR.render(doc["generated_at"], data_dir=FIX_ARGOS_DATA)

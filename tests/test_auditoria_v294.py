@@ -50,11 +50,44 @@ class Ctf(unittest.TestCase):
         return j
 
     def test_no_data_is_never_painted_as_off(self):
-        out = board(self.j(), EST, "board(J)")
+        # Orden de Sander, 25-dic-2026: «MUESTRA LA ESTIMACION Y QUE SE SEPA QUE ES ESTIMACION , NO DATA NO APLICA YA QUE SI HAY DATA
+        # LO QUE ES ESTIMADO ASI QUE MENCIONANDOLO ES HONESTO Y SUFICIENTE CREO YO». «NO DATA» queda solo si tampoco hay estimación.
+        out = board(self.j(), {}, "board(J)")
         self.assertIn("0 on of 5 evaluated · no data: GBP, AUD · CHF reading only", out)
         self.assertEqual(out.count(">NO DATA<"), 2)
         self.assertEqual(out.count(">OFF<"), 5)
         self.assertEqual(out.count("reading only</span>"), 1)
+
+    def est(self, gbp=(4.4, 5.9), aud=(-4.8, 3.5)):
+        w = lambda x: {"window22": {"2026-12-23": {"date": "2026-12-23", "d_tp": x[0], "d_tp_err": x[1]}}}
+        return {"currencies": {"GBP": w(gbp), "AUD": w(aud)}}
+
+    def ests(self, **kw):
+        j = self.j()
+        j["currencies"]["GBP"].update(theta=24.09, d_tp=None)
+        j["currencies"]["AUD"].update(theta=18.09, d_tp=None)
+        return board(j, self.est(**kw), "board(J)")
+
+    def test_the_estimate_is_shown_and_named(self):
+        out = self.ests()
+        self.assertEqual((out.count("EST · BELOW"), out.count(">NO DATA<"), out.count(">OFF<")), (2, 0, 5))
+        self.assertIn('premium +4 <span class="s1-est">EST</span> ±6 · needs +24', out)
+        self.assertIn("0 on of 5 with official data · 2 EST: GBP below, AUD below · CHF reading only", out)
+
+    def test_an_estimate_is_never_a_signal(self):
+        out = self.ests(gbp=(40.0, 6.0), aud=(16.0, 3.5))
+        self.assertIn("EST · ABOVE", out)
+        self.assertIn("EST · TOO CLOSE TO CALL", out)
+        self.assertIn("0 on of 5 with official data", out)
+        self.assertNotIn(">ON<", out)
+
+    def test_brief_says_the_same(self):
+        t = "CTF: 0 on of 5 evaluated · ΔTP22 USD -1 · no data: GBP, AUD · CHF reading only"
+        f = lambda l: js("function ctfWithEst(", "window.g8CtfBrief = ", "ctfWithEst(%s,%s)" % (json.dumps(t), json.dumps(l)))
+        g, a = {"c": "GBP", "tp": 4.4, "theta": 24.09, "state": "below"}, {"c": "AUD", "tp": -4.8, "theta": 18.09, "state": "below"}
+        self.assertEqual(f([g, a]), "CTF: 0 on of 5 with official data · ΔTP22 USD -1 · EST: GBP +4 EST below (needs +24), AUD -5 EST below (needs +18) · CHF reading only")
+        self.assertEqual(f([g]), "CTF: 0 on of 5 with official data · ΔTP22 USD -1 · EST: GBP +4 EST below (needs +24) · no data: AUD · CHF reading only")
+        self.assertEqual(f([]), t)
 
     def test_brief_counts_the_same(self):
         f = lambda t: js("function ctfText(t)", "function ratesTitle", "ctfText(%s)" % json.dumps(t))
@@ -71,10 +104,10 @@ class Headline(unittest.TestCase):
         out = board(j, EST, "board(J)")
         tile = re.search(r"Yield down most vs G8</span><b>(.*?)</b><i>(.*?)</i>", out)
         self.assertIn("GBP", tile.group(1))
-        self.assertIn("ᵉ", tile.group(1))
+        self.assertIn("EST", tile.group(1))
         self.assertIn("official data only (7): JPY", tile.group(2))
         up = re.search(r"Yield up most vs G8</span><b>(.*?)</b>", out).group(1)
-        self.assertNotIn("ᵉ", up)
+        self.assertNotIn("EST", up)
 
     def test_australian_real_and_breakeven_carry_the_estimate_mark(self):
         f = lambda d: js("function estLeg(d)", "function asOfLine(d)", "estLeg(%s)" % json.dumps(d))
@@ -92,6 +125,46 @@ class Headline(unittest.TestCase):
         self.assertIn("12-04", f("2026-12-04"))
         self.assertIn("spread-late", f("2026-12-16"))
         self.assertEqual((f("2026-12-22"), f("2026-12-24"), f(None)), ("", "", ""))
+
+
+class EveryEstimateSaysEst(unittest.TestCase):
+    """Orden de Sander, 25-dic-2026: «TODOS LOS VALORES ESTIMADOS DENTRO DEL DASHBOARD SE DICEN , SE LES PONE : EST»."""
+
+    def test_only_one_mark_on_the_page(self):
+        self.assertNotIn("ᵉ", HTML)
+
+    def test_swiss_model_rows_are_estimates(self):
+        j = sample()
+        j["currencies"]["CHF"].update(d_rny=3.6, d_tp=-0.3, quality_t="ACM_K3_NOWCAST_PARALLEL", quality_t0="ACM_K3_467m")
+        out = board(j, EST, "board(J)")
+        row = out[out.index('attr-ccy">CHF'):]
+        self.assertEqual(row.count("<small>EST</small>"), 2)                       # senda y prima; el nominal es oficial
+        self.assertIn('<small class="s1-est">EST</small></div>', row)              # y la frase que sale de ellas
+        j["currencies"]["CHF"].update(quality_t="ACM_K3_468m")
+        out = board(j, EST, "board(J)")
+        self.assertNotIn("EST</small>", out[out.index('attr-ccy">CHF'):])
+
+    def test_brief_marks_the_franc_model_change(self):
+        t = "CTF: 0 on of 5 evaluated · ΔTP22 USD -1 CHF -0 · no data: GBP"
+        self.assertEqual(js("function ctfWithEst(", "window.g8CtfBrief = ", "ctfWithEst(%s,[],['CHF'])" % json.dumps(t)),
+                         "CTF: 0 on of 5 evaluated · ΔTP22 USD -1 CHF -0 EST · no data: GBP")
+        self.assertEqual(HTML.count("n2(r.tp) + tpEst(r)"), 1)
+        self.assertEqual(HTML.count("n2(r.tp_z) + tpEst(r)"), 1)
+
+    def test_chart_draws_the_estimated_tail_apart(self):
+        c = (ROOT / "docs/js/charts.js").read_text(encoding="utf-8")
+        self.assertIn("dash: 'dot'", c)
+        self.assertIn("EST since", c)
+        self.assertIn("out[key].estTail = tail", (ROOT / "docs/js/data-loader.js").read_text(encoding="utf-8"))
+
+    def test_argos_reads_the_number_beside_est(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import argos_rates as A
+        self.assertEqual(A._s01b_cell('<td><span>-7 EST</span></td>'), (-7, True))
+        self.assertEqual(A._s01b_cell('<td><b>+4</b> <span>EST</span></td>'), (4, True))
+        self.assertEqual(A._s01b_cell('<td><span>-7ᵉ</span></td>'), (-7, True))
+        self.assertEqual(A._s01b_cell('<td>+12</td>'), (12, False))
 
 
 class Rest(unittest.TestCase):
