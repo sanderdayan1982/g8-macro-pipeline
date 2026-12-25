@@ -1,34 +1,12 @@
 {
- "deadline_utc": "2026-12-25T16:11:04Z",
+ "deadline_utc": "2026-12-25T19:38:25Z",
  "executor": "actions",
  "failed": [],
  "job": "intraday",
  "reserve_s": "300",
  "restored": [],
- "run_id": "51809853767",
+ "run_id": "51835239259",
  "steps": [
-  {
-   "allowed_s": 180.0,
-   "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_sofr.py",
-   "name": "sofr",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 0.8,
-   "started_utc": "2026-12-25T15:51:04Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 180.0,
-   "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_corra.py",
-   "name": "corra",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 0.8,
-   "started_utc": "2026-12-25T15:51:05Z",
-   "status": "OK"
-  },
   {
    "allowed_s": 180.0,
    "cap_s": 180.0,
@@ -36,8 +14,19 @@
    "name": "estr",
    "phase": "fetch",
    "rc": 0,
-   "secs": 5.2,
-   "started_utc": "2026-12-25T15:51:06Z",
+   "secs": 5.4,
+   "started_utc": "2026-12-25T19:18:25Z",
+   "status": "OK"
+  },
+  {
+   "allowed_s": 180.0,
+   "cap_s": 180.0,
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_sonia.py",
+   "name": "sonia",
+   "phase": "fetch",
+   "rc": 0,
+   "secs": 1.2,
+   "started_utc": "2026-12-25T19:18:31Z",
    "status": "OK"
   },
   {
@@ -47,111 +36,56 @@
    "name": "eur_bills",
    "phase": "fetch",
    "rc": 0,
-   "secs": 35.7,
-   "started_utc": "2026-12-25T15:51:11Z",
+   "secs": 146.1,
+   "started_utc": "2026-12-25T19:18:32Z",
    "status": "OK"
   },
   {
    "allowed_s": 180.0,
    "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_cad_bills.py",
-   "name": "cad_bills",
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_gbp_bills.py",
+   "name": "gbp_bills",
    "phase": "fetch",
    "rc": 0,
-   "secs": 1.1,
-   "started_utc": "2026-12-25T15:51:47Z",
+   "secs": 2.3,
+   "started_utc": "2026-12-25T19:20:58Z",
    "status": "OK"
   },
   {
    "allowed_s": 180.0,
    "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_cad_2y.py",
-   "name": "cad_2y",
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_eur_real.py",
+   "name": "eur_real",
    "phase": "fetch",
    "rc": 0,
-   "secs": 0.8,
-   "started_utc": "2026-12-25T15:51:48Z",
+   "secs": 2.3,
+   "started_utc": "2026-12-25T19:21:00Z",
    "status": "OK"
   },
   {
    "allowed_s": 180.0,
    "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_floor_spreads.py",
-   "name": "floors",
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/real_yields_g8.py GBP",
+   "name": "real_yields",
    "phase": "fetch",
    "rc": 0,
-   "secs": 6.3,
-   "started_utc": "2026-12-25T15:51:49Z",
+   "secs": 0.9,
+   "started_utc": "2026-12-25T19:21:03Z",
    "status": "OK"
   },
   {
    "allowed_s": 180.0,
    "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_acm.py",
-   "name": "acm_tp",
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_chf_cpi.py",
+   "name": "chf_cpi",
    "phase": "fetch",
    "rc": 0,
    "secs": 2.4,
-   "started_utc": "2026-12-25T15:51:55Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 180.0,
-   "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_bis_policy.py GB",
-   "name": "bis_gb",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 152.5,
-   "started_utc": "2026-12-25T15:51:58Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 180.0,
-   "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_bis_policy.py JP",
-   "name": "bis_jp",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 10.1,
-   "started_utc": "2026-12-25T15:54:30Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 180.0,
-   "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_bis_policy.py CH",
-   "name": "bis_ch",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 8.8,
-   "started_utc": "2026-12-25T15:54:40Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 180.0,
-   "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_bis_policy.py AU",
-   "name": "bis_au",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 9.6,
-   "started_utc": "2026-12-25T15:54:49Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 180.0,
-   "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_bis_ocr.py",
-   "name": "bis_ocr",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 9.5,
-   "started_utc": "2026-12-25T15:54:59Z",
+   "started_utc": "2026-12-25T19:21:04Z",
    "status": "OK"
   }
  ],
  "time_limited": [],
  "unrestorable": [],
- "written_utc": "2026-12-25T15:55:08Z"
+ "written_utc": "2026-12-25T19:21:06Z"
 }
