@@ -56,6 +56,15 @@ def _f(x):
     return v if v == v and abs(v) != float("inf") else None
 
 
+def auction_day(r):
+    """Día de la subasta, o vacío si la fecha no es legible: una fecha rota nunca entra en una comparación."""
+    day = (r.get("competitiveAuctionCloseDate") or r.get("auctionDate") or "")[:10]
+    try:
+        return date.fromisoformat(day).isoformat()
+    except ValueError:
+        return ""
+
+
 def offered_term(r):
     """Plazo que se vendió ese día. El Tesoro a veces reabre un bono viejo como deuda más corta: el 26-ene-2026 vendió un 2 años
     con el código de un 5 años de 2023, y el 25-feb-2025 un 5 años con el de un 7 años. «originalSecurityTerm» es el plazo con el
@@ -72,7 +81,7 @@ def parse_auctions(rows):
         if r.get("inflationProtected") == "Yes" or r.get("floatingRate") == "Yes" or r.get("tips") == "Yes":
             continue
         tenor = offered_term(r)
-        day = (r.get("competitiveAuctionCloseDate") or r.get("auctionDate") or "")[:10]
+        day = auction_day(r)
         btc, hy = _f(r.get("bidToCoverRatio")), _f(r.get("highYield"))
         ind, dire, pd = (_f(r.get(k + "CompetitiveParAwarded")) for k in ("indirectBidders", "directBidders", "primaryDealers"))
         if tenor not in TENORS or not day or btc is None or hy is None or None in (ind, dire, pd) or ind + dire + pd <= 0:
@@ -95,13 +104,13 @@ def parse_upcoming(rows, today):
     out = []
     for r in rows or []:
         term = offered_term(r)
-        day = (r.get("competitiveAuctionCloseDate") or r.get("auctionDate") or "")[:10]
+        day = auction_day(r)
         if r.get("type") not in ("Note", "Bond") or term not in TENORS or not day or day < today:
             continue
         if r.get("inflationProtected") == "Yes" or r.get("floatingRate") == "Yes":
             continue
         size = _f(r.get("offeringAmount"))
-        out.append({"date": day, "tenor": term, "size_bn": round(size / 1e9, 1) if size else None})
+        out.append({"date": day, "tenor": term, "size_bn": round(size / 1e9, 1) if size else None, "cusip": r.get("cusip") or ""})
     return sorted(out, key=lambda x: (x["date"], TENORS.index(x["tenor"])))
 
 
@@ -190,10 +199,48 @@ def repo_due(day, cals):
 
 
 def missing_results(prev_doc, rows, today):
-    """Subastas anunciadas que ya se celebraron (ayer o antes) y cuyo resultado no ha llegado."""
+    """Subastas anunciadas que ya se celebraron (ayer o antes) y cuyo resultado no ha llegado. La usa follow()."""
     have = {(r[0], r[1]) for r in rows}
     known = ((prev_doc or {}).get("next_auctions") or []) + ((prev_doc or {}).get("missing_results") or [])
     return sorted({(x["date"], x["tenor"]) for x in known if x["date"] < today and (x["date"], x["tenor"]) not in have})
+
+
+def follow(prev_doc, listed, both_read, rows, today):
+    """Seguimiento de cada subasta anunciada hasta que se cierra con una causa. Una subasta no se olvida porque desaparezca del calendario.
+
+    `listed`: anunciadas sin resultado según las listas del Tesoro (la de próximas y la de resultados, donde salen vacías).
+    `both_read`: las dos listas se leyeron bien; solo entonces una ausencia quiere decir que el Tesoro la retiró.
+    Cierres: resultado recibido · trasladada (mismo código, otra fecha a 14 días o menos; una reapertura normal va a un mes) · retirada
+    por el Tesoro antes de su día. Lo que se celebró y no trae resultado sigue pendiente hasta que llegue, sin caducidad."""
+    prev_doc = prev_doc or {}
+    key = lambda x: (x["date"], x["tenor"])
+    near = lambda a, b: abs((date.fromisoformat(a) - date.fromisoformat(b)).days) <= 14
+    have = {(r[0], r[1]) for r in rows}
+    now = {key(x): x for x in listed if key(x) not in have}
+    closed, out = list(prev_doc.get("closed") or []), {k: dict(v) for k, v in now.items()}
+    gone = {key(x): x for x in prev_doc.get("withdrawn") or []}
+    known = {key(x): x for n in ("next_auctions", "missing_results", "withdrawn") for x in prev_doc.get(n) or []}
+    withdrawn = []
+    for k, x in sorted(known.items()):
+        moved = next((d for d, t, c in [(r[0], r[1], r[2]) for r in rows] + [(y["date"], y["tenor"], y.get("cusip")) for y in now.values()]
+                      if c and c == x.get("cusip") and t == k[1] and d != k[0] and near(d, k[0])), None)
+        why = "result received" if k in have else None if k in now else "moved to " + moved if moved else None
+        if why:
+            closed.append({"date": k[0], "tenor": k[1], "why": why, "on": today})
+        elif k in now:
+            continue
+        elif k in gone or (both_read and k[0] > today):
+            if k[0] < today:
+                closed.append({"date": k[0], "tenor": k[1], "why": "withdrawn by the Treasury", "on": today})
+            else:
+                withdrawn.append(x)
+        else:
+            out[k] = x
+    order = lambda x: (x["date"], TENORS.index(x["tenor"]))
+    left = sorted(out.values(), key=order)
+    owed = set(missing_results({"next_auctions": left}, rows, today))
+    return {"next_auctions": [x for x in left if key(x) not in owed], "missing_results": [x for x in left if key(x) in owed],
+            "withdrawn": sorted(withdrawn, key=order), "closed": closed[-20:]}
 
 
 def read_csv(path, cols):
@@ -237,26 +284,34 @@ def run(root=None):
     # 1 · subastas
     a = {(r[0], r[1], r[2]): r for r in read_csv(out / "US_AUCTIONS.csv", A_COLS)}
     first = START if not a else (date.fromisoformat(max(k[0] for k in a)) - timedelta(days=60)).isoformat()
-    upcoming = doc.get("next_auctions") or []
+    owed = [x["date"] for x in doc.get("missing_results") or []]
+    first = min([first] + owed)                                          # lo pendiente se vuelve a pedir aunque sea antiguo
+    listed, lists_ok = {}, 0
     try:
-        got = {}
+        got, named = {}, []
         for kind in ("Note", "Bond"):
             r = web.get("%s/search?format=json&type=%s&dateFieldName=issueDate&startDate=%s&endDate=%s"
                         % (TA, kind, first, (date.fromisoformat(today) + timedelta(days=21)).isoformat()), timeout=45)
             r.raise_for_status()
             got.update(parse_auctions(r.json()))
+            named += parse_upcoming(r.json(), first)
         if not got:
             raise ValueError("ninguna subasta válida en la respuesta")
         same = {(k[0], k[2]) for k in got}                    # misma subasta con otro plazo: se sustituye, nunca se cuenta dos veces
         a = {k: v for k, v in a.items() if (k[0], k[2]) not in same}
         a.update(got)
+        listed.update({(x["date"], x["tenor"]): x for x in named})
+        lists_ok += 1
         ok += 1
     except Exception as e:                                               # noqa: BLE001
         ctx.fail("Subastas del Tesoro: %s" % str(e)[:120])
     try:
         r = web.get(TA + "/upcoming?format=json", timeout=30)
         r.raise_for_status()
-        upcoming = parse_upcoming(r.json(), today)
+        if not r.json():                                                 # siempre hay letras anunciadas: vacío es un fallo de la fuente
+            raise ValueError("calendario vacío")
+        listed.update({(x["date"], x["tenor"]): x for x in parse_upcoming(r.json(), today)})
+        lists_ok += 1
     except Exception as e:                                               # noqa: BLE001
         ctx.degraded("Calendario de subastas: %s" % str(e)[:120])
     auctions = [a[k] for k in sorted(a, key=lambda k: (k[0], TENORS.index(k[1]), k[2]))]
@@ -294,15 +349,14 @@ def run(root=None):
 
     if not ok:
         return ctx.finish(1)
-    miss = missing_results(doc, auctions, today)
+    track = follow(doc, listed.values(), lists_ok == 2, auctions, today)
     write(out / "US_AUCTIONS.csv", to_csv(A_COLS, auctions))
     write(out / "US_DEALERS.csv", to_csv(D_COLS, [[r[0]] + ["%.0f" % x for x in r[1:]] for r in dealers]))
     write(out / "US_REPO_TAIL.csv", to_csv(R_COLS, repo))
     write(out / "US_DEMAND.json", json.dumps({
         "version": 1, "generated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "lookback": LOOKBACK,
         "sources": {"auctions": "US Treasury, TreasuryDirect", "dealers": "New York Fed, Primary Dealer Statistics", "repo": "New York Fed, SOFR percentiles"},
-        "auctions": auction_view(auctions), "next_auctions": upcoming,
-        "missing_results": [{"date": x, "tenor": t} for x, t in miss], "dealers": dealer_view(dealers), "repo": repo_view(repo),
+        "auctions": auction_view(auctions), **track, "dealers": dealer_view(dealers), "repo": repo_view(repo),
         "repo_next_due_utc": repo_due(repo[-1][0], SC.load_calendars()) if repo else None}, indent=1) + "\n")
     print("[%s] subastas %d (última %s) · dealers %d semanas (última %s) · repo %d días (último %s)" % (
         JOB, len(auctions), auctions[-1][0] if auctions else "—", len(dealers), dealers[-1][0] if dealers else "—",
