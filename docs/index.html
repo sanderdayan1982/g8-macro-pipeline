@@ -422,7 +422,7 @@
     <div class="header-inner">
         <div class="header-left">
             <h1 class="brand">G8 MACRO PIPELINE</h1>
-            <span class="brand-sub">Institutional Dashboard v2.9.3 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
+            <span class="brand-sub">Institutional Dashboard v2.9.4 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
             <div class="asof-chips" id="asof-chips"></div>
         </div>
         <div class="header-right">
@@ -613,7 +613,8 @@
                     });
                     return rows;
                 }
-                function sgn(x, d) { var s = Math.abs(x).toFixed(d); return (+s === 0 ? '' : x > 0 ? '+' : '−') + s; }
+                function sgn(x, d) { if (!d) x = Math.round(x);   /* v2.9.4: same rounding as the technical detail (−12.5 read −13 here and −12 there) */
+                    var s = Math.abs(x).toFixed(d); return (+s === 0 ? '' : x > 0 ? '+' : '−') + s; }
                 function bNum(r, k, d, unit) {
                     if (r[k] === null || r[k] === undefined) return '<span class="s1-na">n/a</span>';
                     var t = r.est && r.est[k];
@@ -641,6 +642,7 @@
                 function boardCtf(r) {
                     var v = r.v;
                     if (!v.emitter) return '<span class="s1-na">reading only</span>';
+                    if (v.avail === 'NO_DATA') return '<b style="color:' + AMBER + '">NO DATA</b><div class="s1-sub">not evaluated: official data pending</div>';
                     var on = v.signal === 'ON', d = nz(v.d_tp) && nz(v.theta) ? 'premium ' + sgn(v.d_tp, 0) + ' · needs +' + Math.round(v.theta) : 'no official data today';
                     return '<b style="color:' + (on ? RED : MUTE) + '">' + esc(v.signal) + '</b><div class="s1-sub">' + d + '</div>';
                 }
@@ -653,13 +655,26 @@
                     var fs = rows.filter(function (r) { return r.fxRel !== null; }).sort(function (a, b) { return b.fxRel - a.fxRel; });
                     var div = rows.filter(function (r) { return r.side === 'div'; }), on = rows.filter(function (r) { return r.v.emitter && r.v.signal === 'ON'; });
                     var t0 = rows[0].v.t0;
+                    /* v2.9.4: the estimate mark stays in the headline, with the extreme that only uses official data under it */
+                    function yTile(l, r, pick) {
+                        var sub = r.driver || '';
+                        if (r.est.yRel) {
+                            var off = rows.filter(function (x) { return x.nom !== null && !x.est.nom; }), sum = off.reduce(function (a, x) { return a + x.nom; }, 0);
+                            var o = off.length < 5 ? null : off.map(function (x) { return { c: x.c, v: x.nom - (sum - x.nom) / (off.length - 1) }; }).sort(function (a, b) { return pick * (b.v - a.v); })[0];
+                            sub = 'estimate' + (o ? ' · official data only (' + off.length + '): ' + o.c + ' ' + sgn(o.v, 0) + ' bp' : '');
+                        }
+                        return tile(l, r.c + ' ' + sgn(r.yRel, 0) + ' bp' + (r.est.yRel ? '<span class="s1-est" style="display:inline">ᵉ</span>' : ''), sub);
+                    }
+                    var evald = rows.filter(function (r) { return r.v.emitter && r.v.avail !== 'NO_DATA'; }), nodata = rows.filter(function (r) { return r.v.emitter && r.v.avail === 'NO_DATA'; });
+                    var ctfTxt = 'fiscal-stress alert (CTF): ' + on.length + ' on of ' + evald.length + ' evaluated' + (on.length ? ' (' + on.map(function (r) { return r.c; }).join(' · ') + ')' : '') +
+                        (nodata.length ? ' · no data: ' + nodata.map(function (r) { return r.c; }).join(', ') : '') + ' · CHF reading only';
                     function tile(l, a, b) { return '<div class="s1-tile"><span>' + l + '</span><b>' + a + '</b><i>' + b + '</i></div>'; }
                     var h = '<div class="s1-head"><b>§01-b · WHAT MOVED EACH 10Y YIELD, AND DID THE CURRENCY FOLLOW?</b><span>22 sessions · ' + esc(t0) + ' → ' + esc(j.as_of) + ' · context, no vote</span></div>';
                     if (ys.length && fs.length) h += '<div class="s1-tiles">' +
-                        tile('Yield up most vs G8', ys[0].c + ' ' + sgn(ys[0].yRel, 0) + ' bp', ys[0].driver || '') +
-                        tile('Yield down most vs G8', ys[ys.length - 1].c + ' ' + sgn(ys[ys.length - 1].yRel, 0) + ' bp', ys[ys.length - 1].driver || '') +
+                        yTile('Yield up most vs G8', ys[0], 1) +
+                        yTile('Yield down most vs G8', ys[ys.length - 1], -1) +
                         tile('Currency vs G8', fs[0].c + ' ' + sgn(fs[0].fxRel, 1) + '%', 'weakest ' + fs[fs.length - 1].c + ' ' + sgn(fs[fs.length - 1].fxRel, 1) + '%') +
-                        tile('Yield and currency disagree', div.length ? div.map(function (r) { return r.c; }).join(' · ') : 'none', 'fiscal-stress alert (CTF): ' + (on.length ? on.map(function (r) { return r.c; }).join(' · ') + ' ON' : 'none on')) + '</div>';
+                        tile('Yield and currency disagree', div.length ? div.map(function (r) { return r.c; }).join(' · ') : 'none', ctfTxt) + '</div>';
                     h += '<div class="s1-leg"><span><i style="background:' + C_PATH + '"></i>rate path: what the market expects from the central bank</span><span><i style="background:' + C_TP + '"></i>term premium: extra yield asked for holding long debt</span><span class="s1-est">ᵉ estimate</span></div>';
                     h += '<div class="attr-wrap"><table class="attr-table s1-table"><thead><tr><th>Currency</th><th title="Change of the 10-year yield in 22 sessions, basis points">10Y yield (bp)</th>' +
                         '<th title="Its change minus the mean of the other currencies">Yield vs G8</th><th class="s1-mid">What moved it (bp)</th><th title="Change of the 2-year yield, bp">2Y (bp)</th>' +
@@ -670,11 +685,11 @@
                         h += '<tr' + (r.side === 'div' ? ' class="s1-hot"' : '') + '><td><span class="attr-ccy">' + r.c + '</span><span class="attr-sub">to ' + esc(d || '·') + '</span></td>' +
                             '<td>' + bNum(r, 'nom', 0) + '</td><td><b>' + bNum(r, 'yRel', 0) + '</b></td><td class="s1-mid">' + bar(r, max) + '</td>' +
                             '<td>' + (r.c === 'CHF' && r.y2 === null ? '<span class="s1-na" title="The SNB publishes the 2-year yield once a month">monthly</span>' : bNum(r, 'y2', 0)) + '</td>' +
-                            '<td>' + (r.c === 'CHF' && r.be === null ? '<span class="s1-na" title="Switzerland has no inflation-linked bonds">no market</span>' : bNum(r, 'be', 0)) + '</td>' +
+                            '<td>' + (r.c === 'CHF' && r.be === null ? '<span class="s1-na" title="Switzerland has no inflation-linked bonds">no market</span>' : bNum(r, 'be', 0) + (r.c === 'CAD' ? '<div class="s1-sub" title="Canada has no 10-year inflation-linked bond: this breakeven is from the long bond (RRB 2050)">long bond</div>' : '')) + '</td>' +
                             '<td title="' + esc(r.c === 'USD' ? 'Dollar against the mean of the other seven' : 'Against the dollar ' + (r.fx === null ? 'n/a' : sgn(r.fx, 2) + '%') + (r.fxDerived ? ' (from the §07 dollar basket)' : '')) + '"><b>' + bNum(r, 'fxRel', 1, '%') + '</b></td>' +
                             '<td class="s1-l s1-read">' + boardRead(r) + '</td><td class="s1-l">' + boardCtf(r) + '</td></tr>';
                     });
-                    return h + '</tbody></table></div><div class="attr-sub" style="margin:6px 0 10px">vs G8 = its own change minus the mean of the other seven. Aligned = yield and currency moved to the same side of the G8; divergence = opposite sides. ' +
+                    return h + '</tbody></table></div><div class="attr-sub" style="margin:6px 0 10px">vs G8 = its own change minus the mean of the other seven. That mean includes the estimates marked ᵉ. Aligned = yield and currency moved to the same side of the G8; divergence = opposite sides. ' +
                         'Smaller gaps than ' + FLAT_BP + ' bp or ' + FLAT_FX + '% are not read. The bars split the model yield; the part the model does not explain is «RESID» in the technical detail.</div>';
                 }
                 function render(j) {
@@ -2006,12 +2021,12 @@ function ryBadge(ccy, fallbackQ, kind) {
     var cls = m.tier === 1 ? 'attr-q-clean' : m.tier === 2 ? 'attr-q-proxy' : 'attr-q-synth';
     var tierLbl = m.tier === 1 ? 'LINKER' : m.tier === 2 ? 'PROXY' : 'INDIC';
     var hzMismatch = (m.hz === 'const' || m.hz.indexOf('\u2192') >= 0);
-    var why = m.tier === 1 ? 'Tier 1 — market 10Y inflation linker (' + m.instr + '), BE horizon ' + m.hz :
+    var why = m.hz === 'long' ? LONG_CAD : m.tier === 1 ? 'Tier 1 — market 10Y inflation linker (' + m.instr + '), BE horizon ' + m.hz :
               m.tier === 2 ? 'Tier 2 — model proxy (' + m.instr + '), derived from market, BE horizon ' + m.hz :
               'Tier 3 — INDICATIVE (' + m.instr + '): not a 10Y market breakeven' +
                   (m.hz.indexOf('\u2192') >= 0 ? '; 2Y survey applied to a 10Y nominal — horizon mismatch' : '; constant CPI forecast, does not move with inflation expectations');
     return '<span class="attr-q ' + cls + '" title="' + why + '">' + tierLbl + ' · ' + m.instr +
-        (hzMismatch ? ' <span style="color:#ff8c42;font-weight:700">' + m.hz + '</span>' : '') + '</span>';
+        (hzMismatch || m.hz === 'long' ? ' <span style="color:#ff8c42;font-weight:700">' + (m.hz === 'long' ? 'LONG' : m.hz) + '</span>' : '') + '</span>';
 }
 
 function qBadge(q, kind) {
@@ -2123,6 +2138,11 @@ function estTag(err, e, what) {
     return ' <span class="attr-z" style="color:#fdb813" title="' + escAttr(what + ' ESTIMATED to ' + e.date + '. Last official value: ' + (e.base || e.rba) + ' (' + e.src +
         '). Expected error (1 sigma): ±' + err + ' bp. Model ' + (e.model || 'EST') + '. Spreads, alerts and the §01-b signal use official data only.') + '">EST ±' + Number(err).toFixed(1) + ' bp</span>';
 }
+/* v2.9.4: Australia's real and breakeven are estimated together with its nominal; until now only the date line said so. */
+function estLeg(d) {
+    return d.est && !d.estNom ? '<span class="attr-z" style="color:#fdb813" title="ESTIMATED to ' + d.nomAsOf + ', together with the nominal. Last official value: ' + d.est.rba +
+        '. The spreads vs USD and the alerts use the official value.">EST</span>' : '';
+}
 function asOfLine(d) {
     var nom = d.nomAsOf, acm = d.acmAsOf;
     if (!nom) return acm || '';
@@ -2145,6 +2165,13 @@ function asOfLine(d) {
 }
 
 /* P-10: CHF — etiqueta de las celdas REAL/BE calculadas con el IPC mensual (no son linkers ni breakeven de mercado) */
+/* v2.9.4: Canada has no 10-year inflation-linked bond. NOMINAL is the 10-year bond; REAL and BE belong to the long bond, so
+   they do not add up to it and are not comparable with a 10-year real yield. Say it beside every number. */
+var LONG_CAD = 'Canada: the Bank of Canada only publishes a LONG real return bond (RRB 2050). REAL and BREAKEVEN come from that long bond and its long nominal ' +
+    'pair, not from the 10-year bond. They do not add up to the 10-year nominal, and the gap with other countries mixes maturities.';
+function longTag(ccy) {
+    return ccy === 'CAD' ? '<span class="attr-z attr-z-md" title="' + LONG_CAD + '">LONG BOND</span>' : '';
+}
 function cpiTag(label, month) {
     return '<span class="attr-z attr-z-md" title="' + label + ': Switzerland issues no inflation-linked bonds. REAL ex post = nominal 10Y (SNB) − year-on-year CPI inflation (BFS, ' +
         month + '). The BE column shows CPI y/y, which is NOT a market breakeven (past inflation, not expected). Record P-10.">' + label + ' · ' + month.slice(2).replace('-', '/') + '</span>';
@@ -2245,8 +2272,8 @@ function build(data) {
             nomCell +
             cell(fmtVal(d.tp) + tpFlag(d), fmtDelta(d.tp), fmtZ(d.tp) + (d.estAcm ? estTag(d.estAcm.tp, d.estAcm, 'Term premium 10Y') : '')) +
             cell(fmtVal(d.rny), fmtDelta(d.rny), d.estAcm ? estTag(d.estAcm.rny, d.estAcm, 'Risk-neutral yield 10Y') : '') +
-            cell(fmtVal(d.real), fmtDelta(d.real), d.estNom ? estTag(d.estNom.errReal, d.estNom, 'Real 10Y') : d.cpiMonth ? cpiTag('REAL ex post', d.cpiMonth) : staleTag(d.real)) +
-            cell(fmtVal(d.be), fmtDelta(d.be), d.estNom ? estTag(d.estNom.errBe, d.estNom, 'Breakeven 10Y') : d.cpiMonth ? cpiTag('CPI y/y', d.cpiMonth) : staleTag(d.be)) +
+            cell(fmtVal(d.real), fmtDelta(d.real), d.estNom ? estTag(d.estNom.errReal, d.estNom, 'Real 10Y') : d.cpiMonth ? cpiTag('REAL ex post', d.cpiMonth) : estLeg(d) + longTag(c) + staleTag(d.real)) +
+            cell(fmtVal(d.be), fmtDelta(d.be), d.estNom ? estTag(d.estNom.errBe, d.estNom, 'Breakeven 10Y') : d.cpiMonth ? cpiTag('CPI y/y', d.cpiMonth) : estLeg(d) + longTag(c) + staleTag(d.be)) +
             '<td>' + ryBadge(c, d.quality, d.qkind) + '</td></tr>';
     });
 
@@ -2318,8 +2345,8 @@ function build(data) {
             '<td>' + sp(d.nom, usd.nom) + (data[c].official ? ' <span class="attr-z attr-z-lo">OFFICIAL</span>' : '') + '</td>' +
             '<td>' + sp(d.tp, usd.tp) + '</td>' +
             '<td>' + sp(d.rny, usd.rny) + '</td>' +
-            '<td>' + sp(d.real, usd.real) + '</td>' +
-            '<td>' + beSpread(c, d, usd) + '</td><td></td></tr>';
+            '<td>' + sp(d.real, usd.real) + (c === 'CAD' ? ' ' + longTag(c) : '') + '</td>' +
+            '<td>' + beSpread(c, d, usd) + (c === 'CAD' ? ' ' + longTag(c) : '') + '</td><td></td></tr>';
     });
 
     html += '</tbody></table>' +
@@ -3430,12 +3457,15 @@ function escInc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, functi
 function renderInc(doc) {
     var el = document.getElementById('opt-incomplete');
     if (!el || !doc || !doc.sessions || !doc.sessions.length) { return; }
-    var html = '';
+    /* v2.9.4: an old hole is history, not a warning of today. Same text, folded and grey after seven days. */
+    var html = '', old = '', nOld = 0, lim = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
     doc.sessions.forEach(function (x) {
-        html += '<div class="attr-err" style="color:#fdb813;margin-bottom:8px">⚠ Session ' + escInc(x.session) + ' ' +
+        var past = String(x.session) < lim, line = '<div class="attr-err" style="color:' + (past ? '#8a93a6' : '#fdb813') + ';margin-bottom:8px">' + (past ? '' : '⚠ ') + 'Session ' + escInc(x.session) + ' ' +
             escInc(G8EN(x.label || 'incompleta')) + ' — ' + escInc((x.products || []).join(', ')) +
             ' · empty (neither zero nor a copy of another day); no OI calculation uses it</div>';
+        if (past) { old += line; nOld++; } else html += line;
     });
+    if (nOld) html += '<details style="margin-bottom:8px"><summary style="cursor:pointer;color:#8a93a6;font-size:12px">Past incidents: ' + nOld + ' (nothing to do today)</summary>' + old + '</details>';
     el.innerHTML = html;
 }
 function bootInc(tries) {
@@ -3749,6 +3779,22 @@ function spreadDate(r, usd) {
     return ' <span class="spread-date' + (n > 1 ? ' spread-late' : '') + '" title="' + esc(r.ccy + ' 10Y of ' + d + ' minus USD 10Y of ' + (u < d ? u : d) +
         (n > 1 ? '. USD NOM 10Y in this table is of ' + u + ', so the two levels do not subtract to this number' : '')) + '">' + esc(d.slice(5)) + '</span>';
 }
+/* v2.9.4: an old figure carries its date on screen, not only in the tooltip (GBP term premium of 4 Dec beside a 24 Dec dollar). */
+function oldDate(d, ref, what) {
+    if (!d || !ref || d >= ref) return '';
+    var n = 0, t = new Date(d + 'T00:00:00Z');
+    while (t.toISOString().slice(0, 10) < ref && n < 99) { t.setUTCDate(t.getUTCDate() + 1); if (t.getUTCDay() % 6) n++; }
+    return n > 2 ? ' <span class="spread-date spread-late" title="' + esc(what + ' of ' + d + ': last official value') + '">' + esc(d.slice(5)) + '</span>' : '';
+}
+/* v2.9.4: how many currencies the CTF alert really evaluated. Seven can emit; CHF is a reading only. */
+function ctfText(t) {
+    if (!/^CTF ON:/.test(t)) return t;
+    var miss = (t.match(/not evaluated: (.*)$/) || [])[1], n = 7 - (miss ? (miss.match(/\b[A-Z]{3}(?=\()/g) || []).length : 0);
+    return t.replace(/^CTF ON: ([^·]*?)( ·|$)/, function (all, on, end) {
+        on = on.trim(); var k = on === 'none' ? 0 : (on.match(/\b[A-Z]{3}\b/g) || []).length;
+        return 'CTF: ' + k + ' on of ' + n + ' evaluated' + (k ? ' (' + on + ')' : '') + end;
+    }).replace(/\(NO_DATA\)/g, '').replace('not evaluated:', 'no data:') + ' · CHF reading only';
+}
 function ratesTitle(a) {
     var m = a.rates_by_ccy || {}, k = Object.keys(m);
     return k.length ? ' title="10Y data date by currency: ' + k.map(function (c) { return esc(c + ' ' + m[c] + (c === 'CHF' ? ' (SNB)' : '')); }).join(' · ') + '"' : '';
@@ -3817,7 +3863,10 @@ function render(b) {
         twAge = null; var TWIN_STALE_DAYS = 30, twTo = g.pos_twin.to ? Date.parse(String(g.pos_twin.to).slice(0, 10) + 'T00:00:00Z') : NaN;
         if (isFinite(twTo)) twAge = Math.floor((Date.now() - twTo) / 86400000);
         twStale = twAge !== null && twAge > TWIN_STALE_DAYS;
+        /* v2.9.4: the label mixed the weeks the test has been open with the weeks actually compared */
         var twLabel = G8EN(g.pos_twin.label) + (twAge !== null ? ' · window ' + g.pos_twin.from + '→' + g.pos_twin.to + ' (' + twAge + ' d ago)' : '');
+        var twM = twLabel.match(/^POS twin-test: ([A-Z]+) \((\d+) bars, ([\d.]+) weeks\) · window (\S+)→(\S+) \((\d+) d ago\)$/);
+        if (twM) twLabel = 'POS check against TradingView: ' + twM[1] + ' · ' + twM[2] + ' readings compared, reports of ' + twM[4] + ' to ' + twM[5] + ' · last comparison ' + twM[6] + ' d ago · open for ' + twM[3] + ' weeks';
         var st = g.pos_twin.status, cls = st === 'PASSED' ? (twStale ? 'g-warn' : '') : st === 'FAILED' ? 'g-bad' : 'g-warn';
         h += '<span class="brief-gate ' + cls + '" title="' + esc(twLabel) + '">' + esc(twLabel) + '</span>';
     }
@@ -3831,21 +3880,22 @@ function render(b) {
         var zc = function (z) { if (z == null) return ''; var a = Math.abs(z); return a >= 2 ? ' class="z-x"' : a >= 1 ? ' class="z-hi"' : ''; };
         h += '<div class="brief-scroll"><table class="book"><thead><tr><th>CCY</th><th>NOM 10Y</th><th>REAL</th><th>BE</th><th>TP</th><th>TP z</th><th>RFR</th><th>floor bp</th><th title="Nominal 10Y spread vs USD, in percentage points. The small date (MM-DD) is the day of the spread; amber = more than 1 business day behind USD">vs USD %</th><th title="REAL 10Y spread vs USD (market linkers; no CHF linker), in percentage points · same date as the nominal spread · z 252d">REAL vs USD %</th><th>LF z</th><th>COT</th><th style="text-align:left">flags</th></tr></thead><tbody>';
         var usdRow = b.book.filter(function (r) { return r.ccy === 'USD'; })[0];
+        var longBrief = function (r) { return r.ccy === 'CAD' ? ' <span class="spread-date spread-late" title="Canada has no 10-year inflation-linked bond: REAL and BE come from the long bond (RRB 2050). They do not add up to the 10-year nominal and are not a 10-year comparison">long</span>' : ''; };
         b.book.forEach(function (r) {
             var fb = r.floor_badge === 'PRESSURE' ? ' class="badge-p"' : r.floor_badge === 'TIGHT' ? ' class="badge-t"' : '';
-            h += '<tr><td>' + esc(r.ccy) + '</td><td' + (r.nom_asof ? ' title="10Y nominal of ' + esc(r.nom_asof + (r.nom_est ? ' (estimate; last official ' + r.nom_rba_asof + ')' : '')) + '"' : '') + '>' + n2(r.nom) + '</td><td>' + n2(r.real) + '</td><td>' + n2(r.be) +
-                 '</td><td' + (r.tp_asof ? ' title="Term premium of ' + esc(r.tp_asof) + '"' : '') + '>' + n2(r.tp) +
+            h += '<tr><td>' + esc(r.ccy) + '</td><td' + (r.nom_asof ? ' title="10Y nominal of ' + esc(r.nom_asof + (r.nom_est ? ' (estimate; last official ' + r.nom_rba_asof + ')' : '')) + '"' : '') + '>' + n2(r.nom) + (r.nom_est ? '<span class="spread-date spread-late">ᵉ</span>' : oldDate(r.nom_asof, usdRow && usdRow.nom_asof, '10Y nominal')) + '</td><td>' + n2(r.real) + (r.nom_est ? '<span class="spread-date spread-late">ᵉ</span>' : longBrief(r)) + '</td><td>' + n2(r.be) + (r.nom_est ? '<span class="spread-date spread-late">ᵉ</span>' : longBrief(r)) +
+                 '</td><td' + (r.tp_asof ? ' title="Term premium of ' + esc(r.tp_asof) + '"' : '') + '>' + n2(r.tp) + oldDate(r.tp_asof, usdRow && usdRow.nom_asof, 'Term premium') +
                  '</td><td' + zc(r.tp_z) + '>' + (r.tp_z == null ? '—' : (r.tp_z >= 0 ? '+' : '') + n2(r.tp_z)) + '</td><td>' + n2(r.rfr) +
                  '</td><td' + fb + '>' + (r.floor_bp == null ? '—' : (r.floor_bp >= 0 ? '+' : '') + n2(r.floor_bp, 1)) +
                  '</td><td>' + (r.vs_usd_bp == null ? '—' : (r.vs_usd_bp >= 0 ? '+' : '−') + Math.abs(r.vs_usd_bp / 100).toFixed(2) + spreadDate(r, usdRow)) +   /* v2.5.8: −1,44 (pp), no −144 bp */
-                 '</td><td' + zc(r.real_vs_usd_z) + '>' + (r.real_vs_usd_bp == null ? '—' : (r.real_vs_usd_bp >= 0 ? '+' : '−') + Math.abs(r.real_vs_usd_bp / 100).toFixed(2)) +   /* v2.6.1: REAL 10Y − REAL USD (linkers) */
+                 '</td><td' + zc(r.real_vs_usd_z) + '>' + (r.real_vs_usd_bp == null ? '—' : (r.real_vs_usd_bp >= 0 ? '+' : '−') + Math.abs(r.real_vs_usd_bp / 100).toFixed(2) + longBrief(r)) +   /* v2.6.1: REAL 10Y − REAL USD (linkers) */
                  '</td><td' + zc(r.lf_z) + '>' + (r.lf_z == null ? '—' : (r.lf_z >= 0 ? '+' : '') + n2(r.lf_z)) + '</td><td>' + esc(r.cot_state || '—') +
                  '</td><td class="flags">' + esc((r.flags || []).map(G8EN).join(' · ') || '—') + '</td></tr>';
         });
         h += '</tbody></table></div>';
     }
     h += '<ul class="brief-list">';
-    (b.bullets || []).forEach(function (x) { h += '<li><span class="sec">' + esc(G8EN(briefSec(x.sec, b.section_numbering))) + '</span>' + esc(factorText(metalsText(x, G8EN(x.text)))) + '</li>'; });
+    (b.bullets || []).forEach(function (x) { h += '<li><span class="sec">' + esc(G8EN(briefSec(x.sec, b.section_numbering))) + '</span>' + esc(ctfText(factorText(metalsText(x, G8EN(x.text))))) + '</li>'; });
     h += '</ul>';
     if (b.walls && b.walls.length) {
         h += '<div class="brief-walls">';
@@ -4144,8 +4194,10 @@ function paint(metal, ids, st, rows) {
     // The tactical regime label is only trustworthy when the gate is clean AND data fresh.
     var regTradeable = !dataStale && !gateWhy.length;
     var regInvalid = !!(st && st.regime_valid === false);
-    var semCol   = dataStale ? C.mute : b.col;
-    var semState = b.lbl + (dataStale ? ' · STALE' : '');
+    /* v2.9.4: without statistical support the verdict goes first, in grey; the band of the z is only context */
+    var semCol   = dataStale || regInvalid ? C.mute : b.col;
+    var semState = (regInvalid ? 'NOT VALID' : b.lbl) + (dataStale ? ' · STALE' : '');
+    var pubZ     = st && isFinite(st.mdp_z) && st.mdp_z !== null ? Math.round(st.mdp_z * 1000) / 1000 : null;   /* the three decimals of the published file: one figure in §00, Telegram and here */
     var staleBanner = dataStale
         ? '<div class="mfv-alert mfv-alert-hot">● FROZEN DATA — last observation ' +
           (lastDate ? ymd(lastDate) : '—') + ' · state ' + dataStatus + '. The pipeline of this metal ' +
@@ -4181,21 +4233,21 @@ function paint(metal, ids, st, rows) {
     // ── HERO: traffic-light + MDP read ────────────────────────────────────
     var hero =
       '<div class="mfv-hero">' +
-        '<div class="mfv-sem" style="--sem:' + semCol + ';--semfill:' + b.bg + '">' +
+        '<div class="mfv-sem" style="--sem:' + semCol + ';--semfill:' + (regInvalid ? '#1a1f2b' : b.bg) + '">' +
           '<div class="mfv-sem-dot"></div>' +
           '<div class="mfv-sem-txt">' +
             '<span class="mfv-sem-state">' + semState + '</span>' +
-            '<span class="mfv-sem-sub" title="MDP-Z compares today\'s gap with its own past. DEV. is the gap itself: price above (+) or below (−) fair value.">' + dir(st ? st.mdp_z : null) + '</span>' +
+            '<span class="mfv-sem-sub" title="MDP-Z compares today\'s gap with its own past. DEV. is the gap itself: price above (+) or below (−) fair value.">' + (regInvalid ? 'no cointegration · z band ' + b.lbl + ', ' : '') + dir(st ? st.mdp_z : null) + '</span>' +
           '</div>' +
         '</div>' +
         '<div class="mfv-hero-grid">' +
-          mkStat('MDP-Z', fmt(st ? st.mdp_z : null, 2), b.col) +
+          mkStat('MDP-Z', fmt(pubZ, 2), regInvalid ? C.mute : b.col) +
           mkStat('PRICE', fmt(px, 2), C.text) +
           mkStat('FAIR VALUE', fmt(fair, 2), C.blue) +
           mkStat('DEV.', devpct === null ? '—' : (devpct > 0 ? '+' : '') + pct(devpct, 1),
                  /* v2.7.0: +14.5 % painted green read as "good"; deviation carries no good/bad sign */
                  devpct === null ? C.mute : (Math.abs(devpct) > 0.15 ? C.gold : C.text)) +
-          mkStat('REGIME', (reg || '—') + (regInvalid ? ' · not valid (no cointegration)' : (reg && !regTradeable ? ' ⚠' : '')),
+          mkStat('REGIME', regInvalid ? 'NOT VALID' + (reg ? ' <span style="font-size:10px" title="Raw label of the model. It has no statistical support today: no cointegration">model says ' + reg + '</span>' : '') : (reg || '—') + (reg && !regTradeable ? ' ⚠' : ''),
                  !regTradeable ? C.mute : (reg === 'REVERSION' ? C.green : reg === 'MOMENTUM' ? C.amber : C.mute)) +
         '</div>' +
         (badges ? '<div class="mfv-badges">' + badges + '</div>' : '') +

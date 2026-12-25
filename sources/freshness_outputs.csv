@@ -46,7 +46,7 @@ AUD_NOM_2Y.csv,AUD_F2,AU,Australia/Sydney,,,,,step:acm_g8,
 RY_G8_USD.csv,USD_RY,US,America/New_York,,,,,step:real_yields,
 RY_G8_GBP.csv,GBP_RY,GB|BOE_CURVE_PAUSE,Europe/London,,,,,actions:fetch_gbp_real|step:real_yields,
 RY_G8_CAD.csv,CAD_RY,CA,America/Toronto,,,,,step:real_yields,
-RY_G8_EUR.csv,EUR_RY,TARGET,Europe/Berlin,,,,,actions:fetch_eur_real|step:eur_real,
+RY_G8_EUR.csv,EUR_RY,TARGET|BBK_PAR_CLOSED,Europe/Berlin,,,,,actions:fetch_eur_real|step:eur_real,
 RY_G8_JPY.csv,JPY_RY,JP,Asia/Tokyo,,,,,actions:fetch_jpy_real|step:jpy_real,
 ACM_TP_10Y.csv,ACM_TP,US,America/New_York,,,,,actions:fetch_acm|step:acm_tp,
 NZD_BILL_30D.csv,NZ_B2,NZ,Pacific/Auckland,,,,,mac:NZ-B2/nzd,
@@ -138,4 +138,4 @@ CHF_CURVE_MONTH_END_CONTROL.csv,CHF_CURVE_MONTH_END,CH,Europe/Zurich,,,,,vps:snb
 DE_10Y_PAR_DAILY.csv,DE10Y_PAR,TARGET|BBK_PAR_CLOSED,Europe/Berlin,,,,,scripts:fetch_sovereign_10y_daily,t334u
 ES_10Y_DAILY.csv,ES10Y_DAILY,TARGET,Europe/Madrid,,,,,scripts:fetch_sovereign_10y_daily,t334u
 ES_DE_10Y_SPREAD_DAILY.csv,ES_DE_10Y_SPREAD,TARGET|BBK_PAR_CLOSED,Europe/Berlin,,DE_10Y_PAR_DAILY.csv;ES_10Y_DAILY.csv,DE_10Y_PAR_DAILY.csv;ES_10Y_DAILY.csv,,scripts:fetch_sovereign_10y_daily,t334u: misma sesión
-SWPT.csv,SWPT,US,America/New_York,,,,,scripts:fetch_swpt,t336u
+SWPT.csv,SWPT,US,America/New_York,,,,,actions:fetch_swpt|scripts:fetch_swpt,t336u

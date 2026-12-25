@@ -1,0 +1,31 @@
+# ACTA · Tercera auditoría de Astra, página v2.9.4 (25-dic-2026)
+
+**Órdenes literales de Sander (25-dic-2026):**
+- «QUE REMEDIO MIJO , ARREGLA A VER SI DE VERDAD SE ARREGLA .»
+- «TODO ES IMPORTANTE PORQUE UN ERROR EN EL DASHBOARD SE ARRASTRA HASTA LA COMPARACION DE DIVISAS , QUE ENTONCES SIEMPRE SERA ENGAÑOSA SI EL DASHBOARD TIENE ERRORES .»
+- «ASTRA NO SABE QUE DEJAMOS EL COMPARE CURRENCY PARA EL FINAL ASI QUE ESO NO LO TENGAS EN CUENTA .»
+
+| Nº | Qué pasaba | Arreglo |
+|---|---|---|
+| 1 | Las líneas swap de la Fed (`SWPT.csv`) solo entraban a mano: cinco cargas desde el 22-nov, ninguna del timer del VPS. Un retraso de la Fed dejaba el dato fuera una semana | `scripts/swpt_catchup.py` en intradía: consulta solo si ya tocaba y falta |
+| 2 | Canadá: nominal a 10 años junto a real e inflación del bono largo (RRB 2050), sin decirlo | Etiqueta «LONG BOND» en §00, §01 y §01-b |
+| 3 | CTF: GBP y AUD salían «OFF» sin dato | «NO DATA» y «0 on of 5 evaluated» |
+| 4 | El titular de §01-b perdía la marca de estimación | Marca ᵉ y, debajo, el extremo solo con datos oficiales |
+| 5 | §00: la fecha de una prima antigua solo se veía al pasar el ratón | Fecha en pantalla si tiene más de dos días hábiles de retraso respecto al dólar |
+| 6 | Mismo número con dos redondeos (−12,5 → −12 y −13; plata 0,13 y 0,14) | Un solo redondeo |
+| 7 | `RY_G8_EUR` se marcaba tarde el 24-dic: el Bundesbank no publica ni el 24 ni el 31 (ningún dato en 2018–2025) | Calendario `BBK_PAR_CLOSED` |
+| 8 | Oro y plata: «NEUTRAL» en verde con régimen no válido | «NOT VALID» en gris; la banda del z queda como contexto |
+| 9 | POS: 17,3 semanas (prueba abierta) junto a 5 semanas (comparadas) | Texto que separa las dos |
+| 10 | Opciones: el hueco del 3-dic parecía de hoy | Plegado como incidencia pasada a los siete días |
+
+**Error que llegaba a la ficha de pares (repo privado):** `d_real` se calculaba como nominal − breakeven. En Canadá eso mezcla el bono a 10 años con el largo: daba +3 pb cuando el real largo subió 10. No existe un real canadiense a 10 años: la ficha lo deja vacío, lo dice, y Canadá sale de la mediana G8 de esas dos filas. El resto de la ficha no se toca.
+
+**Segundo error heredado por la ficha (visto en la revisión visual):** los registros de cierre `data/s01b/log/` hasta el 23-dic-2026 guardan para Canadá la variación del bono largo como si fuera el de 10 años (+14 pb el 23-dic; el de 10 años subió 5). El dato se corrigió el 24-dic (`d8d74fa7`), pero los registros están sellados y no se reescriben. La ficha deja vacíos el 10 años de Canadá y su residuo en esos cierres, y lo dice. Desde el cierre del 24-dic el registro ya es correcto.
+
+**Añadido:** el real y el breakeven de Australia llevan la marca de estimación junto al número (§00 y §01); antes solo la llevaba la línea de fecha.
+
+**No cambia:** fórmulas de los motores, umbrales, señales ni filas que lee ARGOS (`#s01b-panel`, `#fls-table`).
+
+**Comprobado y sin avería:** España a 10 años (el Banco de España no tenía dato posterior al 21-dic en la consulta del 24-dic a las 22:40 UTC) y Japón (la identidad cuadra con todos los decimales).
+
+Pruebas: `tests/test_auditoria_v294.py`, `tests/test_swpt_catchup.py`. No se ha cambiado ningún test existente.

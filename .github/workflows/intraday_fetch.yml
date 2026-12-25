@@ -81,6 +81,15 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: python scripts/policy_daily_check.py --intraday
+      # Orden de Sander (25-dic-2026): las líneas swap de la Fed entran solas. Solo consulta si ya tocaba el dato del miércoles
+      # y aún falta (jueves 16:30 de Nueva York en adelante, también si la Fed retrasa la publicación por un festivo).
+      - name: Lineas swap de la Fed (H.4.1)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python scripts/swpt_catchup.py
       # Lote 2: rehace la cola ESTIMADA GBP/AUD con lo recién descargado (solo lee el repo; escribe EST_TAIL*). Un fallo aquí no
       # bloquea la publicación: la página sigue con el dato oficial y la última estimación válida.
       - name: Refresh daily estimate tails GBP/AUD (acta LOTE2)
