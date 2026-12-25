@@ -12,4 +12,6 @@
 
 **6. Auditoría privada de las 04:00 (rótulos).** «new money buying/selling» pasa a «price and OI fit new … longs/shorts»: el interés abierto no identifica quién inicia. El reloj de la cabecera se llama LAST RUN. En la ficha de pares (repo privado): «PARTIAL CHECK · NO OBJECTION» con la fecha del cierre y lo que se comprueba; aviso cuando las dos divisas acaban en días distintos; «vs G8 median»; E21 con su ventana de 21 sesiones; fecha de beta y volatilidad. El régimen RISK sigue fuera de la ficha por orden de Sander del 25-dic. Alinear las ventanas y unificar la referencia relativa quedan para el rediseño de la ficha, después de la matriz de escenarios.
 
+**7. Opciones (§06b, solo página privada).** Por orden de Sander del 25-dic («PROCEDE») salen dos columnas repetidas: el percentil a 252 sesiones, igual a Pct IV, y el cambio a 5 sesiones del RR, igual a ΔRR 1w. Comprobado en las seis divisas. Los campos siguen en el fichero de datos; el régimen usa el percentil.
+
 Sin cambios de motor, votos, pesos, umbrales ni señales.

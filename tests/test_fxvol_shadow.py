@@ -392,8 +392,12 @@ class FxvolShadow(unittest.TestCase):
         self.assertIn("IV30-G8 — Section 06b module · v1 (SHADOW)", html)
         self.assertIn("CME_FXVOL: Object.assign(", html)
         self.assertIn("IV30-G8 · VOL IMPLÍCITA CME · SKEW 25Δ · OI FUTUROS", html)
-        self.assertIn("<th>Pct 252</th>", html)
-        self.assertIn("<th>ΔRR 5d</th>", html)
+        # Orden expresa de Sander, 25-dic-2026 («...hay dos columnas que Astra ve repetidas, el percentil de la volatilidad y el
+        # cambio semanal del RR. No quito nada sin que me lo digas..........PROCEDE»): eran Pct IV y ΔRR 1w otra vez.
+        self.assertNotIn("Pct 252</th>", html)
+        self.assertNotIn("ΔRR 5d</th>", html)
+        self.assertIn("<th>Pct IV</th>", html)
+        self.assertIn("<th>ΔRR 1d · 1w</th>", html)
         self.assertIn("<th>RV21</th>", html)
         self.assertIn("<th>VRP</th>", html)
         self.assertIn("<th>Régimen</th>", html)

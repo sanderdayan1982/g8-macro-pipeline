@@ -3562,15 +3562,11 @@ function flujo(ccy, q) {
     if (q === 'ROLL') return 'roll (not read)';
     return '—';
 }
-/* t202u (Sander 15-nov): las 5 columnas ampliadas de §06b (Pct 252, ΔRR 5d, RV21, VRP, Régimen)
+/* 25-dic-2026, orden de Sander («PROCEDE»): fuera las dos columnas repetidas, percentil a 252 (= Pct IV) y cambio a 5 sesiones del RR
+   (= ΔRR 1w). Los campos siguen en el fichero: el régimen usa el percentil.
+   t202u (Sander 15-nov): las columnas ampliadas de §06b (RV21, VRP, Régimen)
    no se pintan en la web pública. Activar SOLO cuando la vista esté protegida con token (plan g8-macro-data). */
 var SHOW_06B_EXT = false;
-function pct252Cell(d) {
-    if (!d || d.iv30_pct252 == null || d.iv30_pct252 === 'UNAVAILABLE') return 'UNAVAILABLE';
-    if (d.iv30_pct252 === 'NA') return 'NA · ' + (d.iv30_pct252_days == null ? '—' : d.iv30_pct252_days) + ' d';
-    var n = num(d.iv30_pct252);
-    return n == null ? 'UNAVAILABLE' : n.toFixed(1);
-}
 function rvCell(d) {
     if (!d || d.rv21 == null || d.rv21 === 'UNAVAILABLE') return 'UNAVAILABLE';
     if (d.rv21 === 'NA') {
@@ -3584,10 +3580,6 @@ function vrpCell(d) {
     if (!d || d.vrp == null || d.vrp === 'UNAVAILABLE') return 'UNAVAILABLE';
     if (d.vrp === 'NA') return 'NA';
     return signed(d.vrp);
-}
-function rr5Cell(ccy, d) {
-    if (!d || d.rr25_d5 === 'UNAVAILABLE' || d.rr25_d5 == null) return d && d.rr25_d5 === 'UNAVAILABLE' ? 'UNAVAILABLE' : '—';
-    return signed(pairRR(ccy, d.rr25_d5));
 }
 function markCell(d, key) {
     if (!d || d[key] == null || d[key] === '') return '—';
@@ -3618,15 +3610,14 @@ function render(doc, surface) {
         '<th>Pair</th><th>Gate 0</th><th>IV30 %</th><th>ΔIV 1d · 1w · 1m</th><th>Pct IV</th>' +
         '<th>RR25 (pair)</th><th>ΔRR 1d · 1w</th><th>Pct RR</th><th>BF25</th>' +
         '<th>OI fut.</th><th>Flow 1d · 1w</th>' +
-        (SHOW_06B_EXT ? '<th>Pct 252</th><th>ΔRR 5d</th><th>RV21</th><th>VRP</th><th>Regime</th>' : '') +
+        (SHOW_06B_EXT ? '<th>RV21</th><th>VRP</th><th>Regime</th>' : '') +
         '</tr></thead><tbody>';
     ORDER.forEach(function (ccy) {
         var d = (doc.currencies || {})[ccy];
         if (!d || d.status !== 'OK') {
             html += '<tr><td>' + PAIR[ccy] + '</td><td>' + gateCell(d && d.gate0) + '</td>' +
                 '<td colspan="9">' + esc(G8EN((d && d.reason) || 'NA')) + '</td>' +
-                (SHOW_06B_EXT ? '<td>' + esc(pct252Cell(d)) + '</td><td>' + rr5Cell(ccy, d) + '</td>' +
-                '<td>' + rvCell(d) + '</td><td>' + vrpCell(d) + '</td>' +
+                (SHOW_06B_EXT ? '<td>' + rvCell(d) + '</td><td>' + vrpCell(d) + '</td>' +
                 '<td>' + markCell(d, 'vol_regime') + '</td>' : '') + '</tr>';
             return;
         }
@@ -3659,19 +3650,17 @@ function render(doc, surface) {
             '<td>' + (fut.oi_total == null ? '—' : thou(fut.oi_total)) +
                 '<div class="attr-sub">' + oiLine(fut) + '</div></td>' +
             '<td>1d ' + flujo(ccy, f1.quadrant) + '<br>1w ' + flujo(ccy, fw.quadrant) + '</td>' +
-            (SHOW_06B_EXT ? '<td>' + esc(pct252Cell(d)) + '</td>' +
-            '<td>' + rr5Cell(ccy, d) + '</td>' +
-            '<td>' + rvCell(d) + '</td>' +
+            (SHOW_06B_EXT ? '<td>' + rvCell(d) + '</td>' +
             '<td>' + vrpCell(d) + '</td>' +
             '<td>' + markCell(d, 'vol_regime') + '</td>' : '') +
             '</tr>';
     });
     html += '<tr><td>NZDUSD</td><td>' + gateCell('NA') + '</td>' +
         '<td colspan="9">no CME options (NO_CME_OPTIONS)</td>' +
-        (SHOW_06B_EXT ? '<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>' : '') + '</tr>';
+        (SHOW_06B_EXT ? '<td>—</td><td>—</td><td>—</td>' : '') + '</tr>';
     html += '</tbody></table></div>' +
         '<div class="attr-sub">IV30-G8 = constant 30-day ATM implied vol (Black-76 on the official CME settlement, Databento). It is not the official CVOL: on 17 Aug 2026 it was between 3.5% and 8.1% below it, in all six currencies. RR25 in pair convention: positive = the market pays more to protect against the pair going UP. SHADOW: no vote, creates no situation, does not change size.</div>' +
-        (SHOW_06B_EXT ? '<div class="attr-sub">Pct 252 = 252-session percentile of its own IV30; with fewer sessions, NA and the days available. ΔRR 5d = 5-session change (same figure as ΔRR 1w), pair convention. RV21 = sample σ (N−1) of 21 log returns of the same future, × √252, in % (same as IV30). The day the contract changes is left out: there is no return between different contracts. For 21 sessions after a change the missing days come from the previous contract, each return inside one contract (shown under the number). VRP = IV30 − RV21, in vol points. Regime (display only, no vote): COMPRESSION if the 252 percentile &lt; 20 and VRP &gt; 0; EXPANSION if the percentile &gt; 80; NEUTRAL otherwise; UNAVAILABLE if the percentile or the VRP is NA.</div>' : '');
+        (SHOW_06B_EXT ? '<div class="attr-sub">Pct IV = percentile of its own IV30 / sessions used (up to 252). ΔRR 1w = 5-session change, pair convention. RV21 = sample σ (N−1) of 21 log returns of the same future, × √252, in % (same as IV30). The day the contract changes is left out: there is no return between different contracts. For 21 sessions after a change the missing days come from the previous contract, each return inside one contract (shown under the number). VRP = IV30 − RV21, in vol points. Regime (display only, no vote): COMPRESSION if the 252-session percentile &lt; 20 and VRP &gt; 0; EXPANSION if the percentile &gt; 80; NEUTRAL otherwise; UNAVAILABLE if the percentile or the VRP is NA.</div>' : '');
     el.innerHTML = html;
     if (window.G8DQM && window.G8DQM.report) {
         try {
