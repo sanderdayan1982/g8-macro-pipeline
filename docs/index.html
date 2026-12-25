@@ -367,7 +367,7 @@
     .book .z-hi{color:#ff8c42}.book .z-x{color:#ff5c72}.book .badge-t{color:#fdb813}.book .badge-p{color:#ff5c72}
     .fls-chart{margin:4px 0 10px}
     /* v2.5.5 §00 brief */
-    .dashboard-section{scroll-margin-top:34px}
+    .dashboard-section{scroll-margin-top:66px}
     .brief-wrap{display:grid;grid-template-columns:1fr;gap:10px;font-family:'JetBrains Mono',monospace;font-size:12px}
     .brief-asof{display:flex;flex-wrap:wrap;gap:14px;color:#8a93a6}
     .brief-asof b{color:#e6e9ef;font-weight:600}
@@ -422,7 +422,7 @@
     <div class="header-inner">
         <div class="header-left">
             <h1 class="brand">G8 MACRO PIPELINE</h1>
-            <span class="brand-sub">Institutional Dashboard v2.9.8 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
+            <span class="brand-sub">Institutional Dashboard v2.9.9 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
             <div class="asof-chips" id="asof-chips"></div>
         </div>
         <div class="header-right">
@@ -442,8 +442,8 @@
 </header>
     <aside id="publication-health" class="dqm-attn" style="margin:12px 24px;overflow-x:auto" aria-live="polite">Checking data freshness by publication…</aside>
 <nav class="desk-nav" id="desk-nav" aria-label="sections">
-    <a href="#section-brief" data-key="0">0 Brief</a><a href="#section-attribution" data-key="1">1 Rates</a><a href="#section-floors" data-key="2">2 Floors</a><a href="#section-acm" data-key="3">3 TP</a><a href="#section-gold" data-key="4">4 Gold</a><a href="#section-silver" data-key="5">5 Silver</a><a href="#section-options" data-key="6">6 Walls</a><a href="#section-factor" data-key="7">7 Factor</a><a href="#publication-health" data-key="s">s Health</a>
-    <span class="desk-nav-hint">keys 0–7 · s</span>
+    <a href="#section-brief" data-key="0">0 Brief</a><a href="#section-attribution" data-key="1">1 Rates</a><a href="#section-floors" data-key="2">2 Floors</a><a href="#section-acm" data-key="3">3 TP</a><a href="#section-gold" data-key="4">4 Gold</a><a href="#section-silver" data-key="5">5 Silver</a><a href="#section-options" data-key="6">6 Walls</a><a href="#section-factor" data-key="7">7 Factor</a><a href="#section-demand" data-key="8">8 US debt</a><a href="#publication-health" data-key="s">s Health</a>
+    <span class="desk-nav-hint">keys 0–8 · s</span>
     <button type="button" id="nav-refresh" style="background:none;border:1px solid #1c2330;color:#8a93a6;font:inherit;padding:2px 8px;border-radius:2px;cursor:pointer;margin-left:8px" title="Clears the local 15-min CSV/JSON cache and reloads the data the pipeline has just published" onclick="if(window.G8NET&&G8NET.clearCache)G8NET.clearCache();location.reload();">↻ data</button>
 </nav>
 <main class="dashboard-main">
@@ -977,6 +977,31 @@
         </div>
         <div class="section-footer">
             <span class="section-meta">composition and risk: how much dollar sits in each leg, what is left without the dollar, how much common risk the book carries · never an entry signal</span>
+        </div>
+    </div>
+</section>
+
+<!-- ══ 08 — WHO BUYS US DEBT (order of Sander, 25-dic-2026) · painted by js/us-demand.js from data/flows/US_DEMAND.json ══ -->
+<style>
+#section-demand .attr-table{font-size:15px}
+#section-demand .attr-table th{font-size:12.5px;color:#e6eaf0}
+#section-demand .attr-table td{padding:8px 12px;color:#e6eaf0;white-space:nowrap}
+#section-demand .attr-table svg{vertical-align:middle}
+#section-demand .mfv-kv-lbl{font-size:11.5px;color:#d7dce6}
+#section-demand .mfv-kv-val{font-size:19px}
+#section-demand .mfv-kv-sub{font-size:12px;color:#c5ccd6}
+#section-demand .ud-s{font-size:12px;color:#aeb6c6}
+#section-demand .attr-note{font-size:12.5px;color:#dfe4ec}
+#section-demand .dqm-ts,#section-demand .section-meta{font-size:12.5px;color:#e6eaf0}
+</style>
+<section class="dashboard-section" id="section-demand">
+    <div class="section-header">
+        <h2 class="section-title">08 — WHO BUYS US DEBT · AUCTIONS AND DEALERS (CONTEXT)</h2>
+        <span class="section-meta">US Treasury results, same day · New York Fed dealer positions, weekly · official data · no vote · ACTA_V299</span>
+    </div>
+    <div class="section-body">
+        <div id="ud-panel">
+            <div class="attr-err" style="color:#aeb6c6">Loading US_DEMAND.json from pipeline repo…</div>
         </div>
     </div>
 </section>
@@ -3893,7 +3918,7 @@ function factorText(t) {
         return today === band ? all : 'dispersion ' + band + ' confirmed, candidate ' + today + ' (p' + p + ')';
     });
 }
-/* v2.9.8 (25 Dec 2026, owner's order: the dashboard shows only what the TradingView suite does not have): positioning lives in
+/* v2.9.9 (25 Dec 2026, owner's order: the dashboard shows only what the TradingView suite does not have): positioning lives in
    0-POS-G8. Its column, line, flags, date and the POS check left this page; brief.json keeps them for the rest of the system. */
 function notCot(t) { return !/^(§09 )?COT\b/.test(String(t || '')); }
 function render(b) {
@@ -4677,5 +4702,6 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 <script src="js/health.js?v=72b7bc4c"></script>
+<script src="js/us-demand.js?v=91a98b92"></script>
 </body>
 </html>
