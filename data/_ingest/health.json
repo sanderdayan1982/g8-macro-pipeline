@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-25T00:26:25.855213Z",
+ "generated_utc": "2026-12-25T01:29:03.541679Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -23,40 +23,83 @@
  "issues": [
   {
    "file": "GBP_BILL_6M.csv",
-   "state": "SOURCE_RANGE_GAP",
+   "state": "STALE",
    "have_max": "2026-12-04",
    "expected_obs": "2026-12-17",
    "calendar": "GB|BOE_CURVE_PAUSE",
-   "basis": "PROVISIONAL",
-   "reason": "La BoE publica su curva hasta 2026-12-17 sin el punto 0.5Y desde 2026-12-07 (9 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves",
-   "cause": "CONSULTADA_SIN_NOVEDAD",
-   "flags": [
-    "RULE_PROVISIONAL",
-    "BOE_0_5Y_NOT_PUBLISHED"
-   ],
-   "status": "SOURCE_GAP",
-   "publication_frequency": "daily",
-   "slow_fallback": false,
-   "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
-   "gap_since": "2026-12-07",
-   "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-24T22:38:35Z"
-  },
-  {
-   "file": "RY_G8_EUR.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-23",
-   "expected_obs": "2026-12-24",
-   "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": "CONSULTADA_SIN_NOVEDAD",
    "flags": [
     "CAUSA_CONSULTADA_SIN_NOVEDAD",
-    "RULE_PROVISIONAL"
+    "RULE_PROVISIONAL",
+    "LAST_FETCH_FAILED"
    ],
-   "status": "LATE",
-   "age_business_days": 1,
+   "status": "ERROR",
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "GBP_BILL_1Y.csv",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-17",
+   "expected_obs": "2026-12-17",
+   "calendar": "GB|BOE_CURVE_PAUSE",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": null,
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "GBP_BILL_2Y.csv",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-17",
+   "expected_obs": "2026-12-17",
+   "calendar": "GB|BOE_CURVE_PAUSE",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": null,
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "GBP_BILL_5Y.csv",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-17",
+   "expected_obs": "2026-12-17",
+   "calendar": "GB|BOE_CURVE_PAUSE",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": null,
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "GBP_BILL_10Y.csv",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-17",
+   "expected_obs": "2026-12-17",
+   "calendar": "GB|BOE_CURVE_PAUSE",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": null,
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -80,7 +123,7 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-24T22:38:35Z"
+   "evidence_verified_utc": "2026-12-25T01:25:26Z"
   },
   {
    "file": "ES_10Y_DAILY.csv",
@@ -121,9 +164,9 @@
    "calendar": "US",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
-   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "cause": "CONSULTADA_SIN_NOVEDAD",
    "flags": [
-    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA"
+    "CAUSA_CONSULTADA_SIN_NOVEDAD"
    ],
    "status": "LATE",
    "publication_frequency": "weekly:THU",
@@ -132,14 +175,6 @@
  ],
  "unknown_count": 1,
  "source_gaps": [
-  {
-   "file": "GBP_BILL_6M.csv",
-   "state": "SOURCE_RANGE_GAP",
-   "have_max": "2026-12-04",
-   "gap_since": "2026-12-07",
-   "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
-   "reason": "La BoE publica su curva hasta 2026-12-17 sin el punto 0.5Y desde 2026-12-07 (9 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves"
-  },
   {
    "file": "ACM_G8_GBP.csv",
    "state": "INPUT_SOURCE_GAP",
@@ -198,15 +233,15 @@
   {
    "file": "TONA.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-23",
-   "expected_obs": "2026-12-22",
+   "have_max": "2026-12-24",
+   "expected_obs": "2026-12-23",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -259,7 +294,7 @@
   {
    "file": "FLOOR_EUR.csv",
    "state": "NO_PUBLICATION",
-   "have_max": "2026-12-24",
+   "have_max": "2026-12-25",
    "expected_obs": "2026-12-23",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
@@ -519,24 +554,21 @@
   },
   {
    "file": "GBP_BILL_6M.csv",
-   "state": "SOURCE_RANGE_GAP",
+   "state": "STALE",
    "have_max": "2026-12-04",
    "expected_obs": "2026-12-17",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
-   "reason": "La BoE publica su curva hasta 2026-12-17 sin el punto 0.5Y desde 2026-12-07 (9 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves",
+   "reason": null,
    "cause": "CONSULTADA_SIN_NOVEDAD",
    "flags": [
+    "CAUSA_CONSULTADA_SIN_NOVEDAD",
     "RULE_PROVISIONAL",
-    "BOE_0_5Y_NOT_PUBLISHED"
+    "LAST_FETCH_FAILED"
    ],
-   "status": "SOURCE_GAP",
+   "status": "ERROR",
    "publication_frequency": "daily",
-   "slow_fallback": false,
-   "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
-   "gap_since": "2026-12-07",
-   "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-24T22:38:35Z"
+   "slow_fallback": false
   },
   {
    "file": "GBP_BILL_1Y.csv",
@@ -547,8 +579,10 @@
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
-   "flags": [],
-   "status": "CURRENT",
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -561,8 +595,10 @@
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
-   "flags": [],
-   "status": "CURRENT",
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -575,8 +611,10 @@
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
-   "flags": [],
-   "status": "CURRENT",
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -589,92 +627,94 @@
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
+   "flags": [
+    "LAST_FETCH_FAILED"
+   ],
+   "status": "ERROR",
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "JPY_BILL_1Y.csv",
+   "state": "CURRENT",
+   "have_max": "2026-12-24",
+   "expected_obs": "2026-12-23",
+   "calendar": "JP",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": null,
    "flags": [],
    "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
-   "file": "JPY_BILL_1Y.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-23",
-   "expected_obs": "2026-12-23",
-   "calendar": "JP",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": null,
-   "flags": [],
-   "status": "PENDING",
-   "publication_frequency": "daily",
-   "slow_fallback": false
-  },
-  {
    "file": "JPY_BILL_2Y.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-23",
+   "state": "CURRENT",
+   "have_max": "2026-12-24",
    "expected_obs": "2026-12-23",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "JPY_BILL_3Y.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-23",
+   "state": "CURRENT",
+   "have_max": "2026-12-24",
    "expected_obs": "2026-12-23",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "JPY_BILL_5Y.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-23",
+   "state": "CURRENT",
+   "have_max": "2026-12-24",
    "expected_obs": "2026-12-23",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "JPY_BILL_10Y.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-23",
+   "state": "CURRENT",
+   "have_max": "2026-12-24",
    "expected_obs": "2026-12-23",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "JPY_BILL_20Y.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-23",
+   "state": "CURRENT",
+   "have_max": "2026-12-24",
    "expected_obs": "2026-12-23",
    "calendar": "JP",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -854,18 +894,15 @@
   },
   {
    "file": "RY_G8_EUR.csv",
-   "state": "OVERDUE",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-23",
-   "expected_obs": "2026-12-24",
-   "calendar": "TARGET",
+   "expected_obs": "2026-12-23",
+   "calendar": "TARGET|BBK_PAR_CLOSED",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": "CONSULTADA_SIN_NOVEDAD",
-   "flags": [
-    "CAUSA_CONSULTADA_SIN_NOVEDAD",
-    "RULE_PROVISIONAL"
-   ],
-   "status": "LATE",
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
    "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -1325,8 +1362,8 @@
   },
   {
    "file": "ACM_G8_JPY.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-23",
+   "state": "CURRENT",
+   "have_max": "2026-12-24",
    "expected_obs": "2026-12-23",
    "calendar": "",
    "basis": "PROVISIONAL",
@@ -1336,8 +1373,8 @@
     "EXTERNAL_INPUTS_UNVERSIONED",
     "INPUT_VERSION_UNKNOWN"
    ],
-   "status": "PENDING",
-   "age_business_days": 2,
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1361,7 +1398,7 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-24T22:38:35Z"
+   "evidence_verified_utc": "2026-12-25T01:25:26Z"
   },
   {
    "file": "ACM_G8_CAD.csv",
@@ -2478,9 +2515,9 @@
    "calendar": "US",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
-   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "cause": "CONSULTADA_SIN_NOVEDAD",
    "flags": [
-    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA"
+    "CAUSA_CONSULTADA_SIN_NOVEDAD"
    ],
    "status": "LATE",
    "publication_frequency": "weekly:THU",
@@ -2499,7 +2536,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-25T00:26:24Z",
+   "have_max": "2026-12-25T01:29:02Z",
    "flags": []
   },
   {
