@@ -1,8 +1,8 @@
 {
  "active": {
   "actions:daily_update:duplicate_turn": {
-   "sent_ts": 1798126325.1985602,
-   "text": "mismo feed publicado dos veces en el mismo turno (daily_update: 4 publicaciones, cabían 1, turno 2026-12-23T21:30Z–2026-12-24T21:30Z, commits 9ce176cd, 8326fa13, d01e4284, 604ab31e). — su registro ya no existe: sin evidencia de recuperación"
+   "sent_ts": 1798163114.1890383,
+   "text": "mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1, turno 2026-12-24T21:30Z–2026-12-25T21:30Z, commits ac996c6a, d8d74fa7)."
   },
   "actions:fetch_bis_ocr:degraded": {
    "sent_ts": 1798133516.1489546,
@@ -23,6 +23,14 @@
   "actions:fetch_bis_policy_JP:degraded": {
    "sent_ts": 1798126325.1985602,
    "text": "Actions fetch_bis_policy_JP: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallback verified on 20 observations. Se publicó lo disponible; la parte afectada puede no estar al día."
+  },
+  "actions:fetch_gbp_bills:fail": {
+   "sent_ts": 1798163114.1890383,
+   "text": "Actions fetch_gbp_bills: fallo declarado por el descargador — fuente sin actualizar: el 10Y más reciente es 20261217 (8 días, límite 7). Se conserva lo publicado; el dato no se actualizó."
+  },
+  "actions:job:intraday:step:gbp_bills": {
+   "sent_ts": 1798163114.1890383,
+   "text": "Actions intraday: el paso gbp_bills terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
   },
   "actions:job:recovery_steps:step:recovery_feeds": {
    "sent_ts": 1798126325.1985602,
@@ -51,68 +59,16 @@
  },
  "notified_day": {
   "actions:daily_update:duplicate_turn": {
-   "day": "2026-12-24",
-   "ts": 1798126325.1985602
+   "day": "2026-12-25",
+   "ts": 1798163114.1890383
   },
-  "actions:fetch_bis_ocr:degraded": {
-   "day": "2026-12-24",
-   "ts": 1798133516.1489546
+  "actions:fetch_gbp_bills:fail": {
+   "day": "2026-12-25",
+   "ts": 1798163114.1890383
   },
-  "actions:fetch_bis_policy_AU:degraded": {
-   "day": "2026-12-24",
-   "ts": 1798133516.1489546
-  },
-  "actions:fetch_bis_policy_CH:degraded": {
-   "day": "2026-12-24",
-   "ts": 1798126325.1985602
-  },
-  "actions:fetch_bis_policy_GB:degraded": {
-   "day": "2026-12-24",
-   "ts": 1798126325.1985602
-  },
-  "actions:fetch_bis_policy_JP:degraded": {
-   "day": "2026-12-24",
-   "ts": 1798126325.1985602
-  },
-  "actions:fetch_eur_bills:fail": {
-   "day": "2026-12-24",
-   "ts": 1798086512.6348073
-  },
-  "actions:job:daily:restored": {
-   "day": "2026-12-24",
-   "ts": 1798148464.2037914
-  },
-  "actions:job:daily:step:acm_g8": {
-   "day": "2026-12-24",
-   "ts": 1798148464.2037914
-  },
-  "actions:job:daily:time": {
-   "day": "2026-12-24",
-   "ts": 1798148464.2037914
-  },
-  "actions:job:intraday:restored": {
-   "day": "2026-12-24",
-   "ts": 1798126325.1985602
-  },
-  "actions:job:recovery_steps:step:recovery_feeds": {
-   "day": "2026-12-24",
-   "ts": 1798126325.1985602
-  },
-  "actions:job:recovery_steps:step:recovery_nzd_b2": {
-   "day": "2026-12-24",
-   "ts": 1798133516.1489546
-  },
-  "actions:metals:duplicate_turn": {
-   "day": "2026-12-24",
-   "ts": 1798133516.1489546
-  },
-  "actions:usd_factor:duplicate_turn": {
-   "day": "2026-12-24",
-   "ts": 1798133516.1489546
-  },
-  "proxy:active:NZD_CASH_ON": {
-   "day": "2026-12-24",
-   "ts": 1798133516.1489546
+  "actions:job:intraday:step:gbp_bills": {
+   "day": "2026-12-25",
+   "ts": 1798163114.1890383
   }
  },
  "pending": []
