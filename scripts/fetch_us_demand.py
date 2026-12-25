@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """fetch_us_demand.py — §08: quién compra la deuda de EE. UU. (orden de Sander, 25-dic-2026: «LAS OTRAS PROCEDEN SIN PROBLEMA»).
 
-Dos fuentes oficiales, gratuitas y sin clave:
+Tres datos oficiales, gratuitos y sin clave:
   1. Tesoro de EE. UU. (TreasuryDirect, TA_WS): resultado de cada subasta de notas y bonos nominales a 2, 3, 5, 7, 10, 20 y
      30 años. Sale el mismo día, a las 13:00 de Nueva York. Quedan fuera letras, TIPS y notas de tipo variable.
   2. Fed de Nueva York (Primary Dealer Statistics): posición NETA de los dealers en bonos nominales por vencimiento. Es el
      saldo del miércoles y sale el jueves de la semana siguiente a las 16:15 de Nueva York.
+  3. Fed de Nueva York (SOFR y sus percentiles): la COLA del repo, P99 − SOFR: lo que paga de más quien peor consigue
+     dólares a un día contra bonos del Tesoro. Sale cada mañana con el dato del día hábil anterior. Orden de Sander,
+     25-dic-2026 («ESTO PONLO»). TradingView no tiene los percentiles, por eso está aquí y no en el XCCY.
 
 Solo describe: cada subasta contra las 12 anteriores del MISMO plazo y cada posición contra su propia historia. Sin umbrales,
 sin voto y sin señal. No escribe ningún fichero que lean los motores ni los avisos.
 
-Salidas (data/flows/): US_AUCTIONS.csv y US_DEALERS.csv (historia que nunca encoge) y US_DEMAND.json (lo que pinta la página).
+Salidas (data/flows/): US_AUCTIONS.csv, US_DEALERS.csv y US_REPO_TAIL.csv (historia que nunca encoge) y US_DEMAND.json (lo que pinta la página).
 """
 from __future__ import annotations
 
@@ -31,6 +34,7 @@ JOB = "fetch_us_demand"
 NY = ZoneInfo("America/New_York")
 TA = "https://www.treasurydirect.gov/TA_WS/securities"
 PD = "https://markets.newyorkfed.org/api/pd/get/%s.json"
+RF = "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate=%s&endDate=%s"
 START = "2023-01-01"
 TENORS = ["2-Year", "3-Year", "5-Year", "7-Year", "10-Year", "20-Year", "30-Year"]
 BUCKETS = [("0-2Y", "PDPOSGSC-L2"), ("2-3Y", "PDPOSGSC-G2L3"), ("3-6Y", "PDPOSGSC-G3L6"), ("6-7Y", "PDPOSGSC-G6L7"),
@@ -39,6 +43,8 @@ LOOKBACK = 12            # subastas anteriores del mismo plazo
 WEEKS = 156              # ventana máxima del percentil de los dealers
 A_COLS = ["Date", "Tenor", "Cusip", "Reopening", "SizeBn", "HighYield", "BidToCover", "IndirectPct", "DirectPct", "DealerPct"]
 D_COLS = ["Date"] + [b for b, _ in BUCKETS]
+R_COLS = ["Date", "SOFR", "P75", "P99", "VolumeBn"]
+R_YEAR, R_MONTH = 252, 22  # sesiones: percentil y máximo de la cola
 
 
 def _f(x):
@@ -141,6 +147,31 @@ def dealer_view(rows):
     return {"as_of": last[0], "next_due_utc": due.strftime("%Y-%m-%dT%H:%M:%SZ"), "rows": out}
 
 
+def parse_repo(payload):
+    """{fecha: fila}. Un día sin SOFR o sin P99 se salta: nunca se rellena."""
+    out = {}
+    for x in (payload or {}).get("refRates") or []:
+        v = [_f(x.get(k)) for k in ("percentRate", "percentPercentile75", "percentPercentile99")]
+        if x.get("type") == "SOFR" and x.get("effectiveDate") and None not in v and v[2] >= v[1] >= 0 and v[2] >= v[0]:
+            out[x["effectiveDate"]] = [x["effectiveDate"]] + ["%.2f" % k for k in v] + ["%.0f" % (_f(x.get("volumeInBillions")) or 0)]
+    return out
+
+
+def repo_view(rows):
+    """Cola = P99 − SOFR en puntos básicos, contra su propia historia. Sin umbral y sin voto."""
+    if not rows:
+        return {"as_of": None}
+    tail = [round((float(r[3]) - float(r[1])) * 100) for r in rows]
+    prev, last = tail[-1 - R_YEAR:-1], rows[-1]
+    hi = max(range(max(0, len(tail) - R_MONTH), len(tail)), key=lambda i: (tail[i], i))
+    top = max(range(max(0, len(tail) - 1 - R_YEAR), len(tail)), key=lambda i: (tail[i], i))
+    return {"as_of": last[0], "sofr": float(last[1]), "p75": float(last[2]), "p99": float(last[3]), "volume_bn": float(last[4]), "tail_bp": tail[-1],
+            "chg1w_bp": tail[-1] - tail[-6] if len(tail) > 5 else None, "high1m_bp": tail[hi], "high1m_date": rows[hi][0],
+            "high1y_bp": tail[top], "high1y_date": rows[top][0],
+            "pctile": round(100 * (sum(x < tail[-1] for x in prev) + 0.5 * sum(x == tail[-1] for x in prev)) / len(prev)) if len(prev) >= 120 else None,
+            "history": tail[-1 - R_YEAR:]}
+
+
 def missing_results(prev_doc, rows, today):
     """Subastas anunciadas que ya se celebraron (ayer o antes) y cuyo resultado no ha llegado."""
     have = {(r[0], r[1]) for r in rows}
@@ -228,19 +259,35 @@ def run(root=None):
         ctx.fail("Posiciones de los dealers: %s" % str(e)[:120])
     dealers = [d[k] for k in sorted(d)]
 
+    # 3 · cola del repo
+    t = {r[0]: r for r in read_csv(out / "US_REPO_TAIL.csv", R_COLS)}
+    try:
+        r = web.get(RF % (START if not t else (date.fromisoformat(max(t)) - timedelta(days=30)).isoformat(), today), timeout=30)
+        r.raise_for_status()
+        got = parse_repo(r.json())
+        if not got:
+            raise ValueError("ningún día válido en la respuesta")
+        t.update(got)
+        ok += 1
+    except Exception as e:                                               # noqa: BLE001
+        ctx.fail("Cola del repo (SOFR P99): %s" % str(e)[:120])
+    repo = [t[k] for k in sorted(t)]
+
     if not ok:
         return ctx.finish(1)
     miss = missing_results(doc, auctions, today)
     write(out / "US_AUCTIONS.csv", to_csv(A_COLS, auctions))
     write(out / "US_DEALERS.csv", to_csv(D_COLS, [[r[0]] + ["%.0f" % x for x in r[1:]] for r in dealers]))
+    write(out / "US_REPO_TAIL.csv", to_csv(R_COLS, repo))
     write(out / "US_DEMAND.json", json.dumps({
         "version": 1, "generated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "lookback": LOOKBACK,
-        "sources": {"auctions": "US Treasury, TreasuryDirect", "dealers": "New York Fed, Primary Dealer Statistics"},
+        "sources": {"auctions": "US Treasury, TreasuryDirect", "dealers": "New York Fed, Primary Dealer Statistics", "repo": "New York Fed, SOFR percentiles"},
         "auctions": auction_view(auctions), "next_auctions": upcoming,
-        "missing_results": [{"date": x, "tenor": t} for x, t in miss], "dealers": dealer_view(dealers)}, indent=1) + "\n")
-    print("[%s] subastas %d (última %s) · dealers %d semanas (última %s)" % (
-        JOB, len(auctions), auctions[-1][0] if auctions else "—", len(dealers), dealers[-1][0] if dealers else "—"))
-    return ctx.finish(0 if ok == 2 else 1)
+        "missing_results": [{"date": x, "tenor": t} for x, t in miss], "dealers": dealer_view(dealers), "repo": repo_view(repo)}, indent=1) + "\n")
+    print("[%s] subastas %d (última %s) · dealers %d semanas (última %s) · repo %d días (último %s)" % (
+        JOB, len(auctions), auctions[-1][0] if auctions else "—", len(dealers), dealers[-1][0] if dealers else "—",
+        len(repo), repo[-1][0] if repo else "—"))
+    return ctx.finish(0 if ok == 3 else 1)
 
 
 if __name__ == "__main__":
