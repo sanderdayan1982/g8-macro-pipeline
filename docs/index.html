@@ -427,7 +427,7 @@
         </div>
         <div class="header-right">
             <div class="status-block">
-                <span class="status-label">LAST PIPELINE RUN</span>
+                <span class="status-label">LAST RUN</span>
                 <span class="status-value" id="last-update">—</span>
             </div>
             <div class="status-block">
@@ -3776,7 +3776,7 @@ function briefSec(sec, numbering) {
 /* The newest leg used to hide the oldest one (24 Dec: "rates 24 Dec" with GBP dated 17 Dec). */
 function ratesLabel(a) {
     var out = esc(a.rates || '—'), old = a.rates_oldest, ccy = a.rates_oldest_ccy || [];
-    if (old && a.rates && old < a.rates) out = 'newest ' + out + ' <span style="color:#fdb813">· oldest ' + esc(ccy.join('/')) + ' ' + esc(old) + '</span>';
+    if (old && a.rates && old < a.rates) out += ' <span style="color:#fdb813">· oldest ' + esc(ccy.join('/')) + ' ' + esc(old) + '</span>';
     return out;
 }
 /* v2.9.5: §00 repeats the estimates of §01-b, whichever of the two is painted last. No estimate, no change: it stays «no data». */

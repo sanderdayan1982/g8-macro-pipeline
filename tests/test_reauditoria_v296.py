@@ -66,9 +66,6 @@ class HealthTable(unittest.TestCase):
         self.assertEqual(out[3][1], "x")
         self.assertEqual(out[4][1], "—")
 
-    def test_header_names_newest_and_oldest(self):
-        self.assertIn("out = 'newest ' + out +", HTML)
-
 
 class PrivateAudit(unittest.TestCase):
     """Auditoría privada de las 04:00: rótulos que afirmaban más de lo que el dato dice."""
@@ -78,7 +75,7 @@ class PrivateAudit(unittest.TestCase):
         self.assertIn("price and OI fit new ' + ccy + ' longs'", HTML)
 
     def test_the_header_clock_says_what_it_is(self):
-        self.assertIn(">LAST PIPELINE RUN<", HTML)
+        self.assertIn(">LAST RUN<", HTML)
 
 
 if __name__ == "__main__":
