@@ -18,7 +18,7 @@ HTML = (ROOT / "docs/index.html").read_text(encoding="utf-8")
 class Assets(unittest.TestCase):
     def test_page_points_to_the_current_content(self):
         self.assertEqual(SA.stamp(HTML, ROOT / "docs"), HTML, "ejecuta: python3 scripts/tools/stamp_assets.py")
-        self.assertEqual(len(re.findall(r'(?:src|href)="(?:js|css)/[^"]+\?v=[0-9a-f]{8}"', HTML)), 4)
+        self.assertEqual(len(re.findall(r'(?:src|href)="(?:js|css)/[^"]+\?v=[0-9a-f]{8}"', HTML)), 5)  # v2.9.9 · orden expresa de Sander 25-dic-2026 («LAS OTRAS PROCEDEN SIN PROBLEMA»): quinto fichero, js/us-demand.js (§08)
 
     def test_a_changed_program_gets_a_new_address(self):
         import tempfile

@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""fetch_us_demand.py — §08: quién compra la deuda de EE. UU. (orden de Sander, 25-dic-2026: «LAS OTRAS PROCEDEN SIN PROBLEMA»).
+
+Dos fuentes oficiales, gratuitas y sin clave:
+  1. Tesoro de EE. UU. (TreasuryDirect, TA_WS): resultado de cada subasta de notas y bonos nominales a 2, 3, 5, 7, 10, 20 y
+     30 años. Sale el mismo día, a las 13:00 de Nueva York. Quedan fuera letras, TIPS y notas de tipo variable.
+  2. Fed de Nueva York (Primary Dealer Statistics): posición NETA de los dealers en bonos nominales por vencimiento. Es el
+     saldo del miércoles y sale el jueves de la semana siguiente a las 16:15 de Nueva York.
+
+Solo describe: cada subasta contra las 12 anteriores del MISMO plazo y cada posición contra su propia historia. Sin umbrales,
+sin voto y sin señal. No escribe ningún fichero que lean los motores ni los avisos.
+
+Salidas (data/flows/): US_AUCTIONS.csv y US_DEALERS.csv (historia que nunca encoge) y US_DEMAND.json (lo que pinta la página).
+"""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import sys
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from g8common import ingest as ING  # noqa: E402
+
+JOB = "fetch_us_demand"
+NY = ZoneInfo("America/New_York")
+TA = "https://www.treasurydirect.gov/TA_WS/securities"
+PD = "https://markets.newyorkfed.org/api/pd/get/%s.json"
+START = "2023-01-01"
+TENORS = ["2-Year", "3-Year", "5-Year", "7-Year", "10-Year", "20-Year", "30-Year"]
+BUCKETS = [("0-2Y", "PDPOSGSC-L2"), ("2-3Y", "PDPOSGSC-G2L3"), ("3-6Y", "PDPOSGSC-G3L6"), ("6-7Y", "PDPOSGSC-G6L7"),
+           ("7-11Y", "PDPOSGSC-G7L11"), ("11-21Y", "PDPOSGSC-G11L21"), (">21Y", "PDPOSGSC-G21")]
+LOOKBACK = 12            # subastas anteriores del mismo plazo
+WEEKS = 156              # ventana máxima del percentil de los dealers
+A_COLS = ["Date", "Tenor", "Cusip", "Reopening", "SizeBn", "HighYield", "BidToCover", "IndirectPct", "DirectPct", "DealerPct"]
+D_COLS = ["Date"] + [b for b, _ in BUCKETS]
+
+
+def _f(x):
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if v == v and abs(v) != float("inf") else None
+
+
+def parse_auctions(rows):
+    """Resultados → {(fecha, plazo, cusip): fila}. Una subasta sin resultado completo no entra."""
+    out = {}
+    for r in rows or []:
+        if r.get("inflationProtected") == "Yes" or r.get("floatingRate") == "Yes" or r.get("tips") == "Yes":
+            continue
+        tenor = r.get("originalSecurityTerm") or ""
+        day = (r.get("competitiveAuctionCloseDate") or r.get("auctionDate") or "")[:10]
+        btc, hy = _f(r.get("bidToCoverRatio")), _f(r.get("highYield"))
+        ind, dire, pd = (_f(r.get(k + "CompetitiveParAwarded")) for k in ("indirectBidders", "directBidders", "primaryDealers"))
+        if tenor not in TENORS or not day or btc is None or hy is None or None in (ind, dire, pd) or ind + dire + pd <= 0:
+            continue
+        tot = ind + dire + pd                      # solo lo adjudicado en competencia: sin SOMA ni minoristas
+        out[(day, tenor, r.get("cusip") or "")] = [
+            day, tenor, r.get("cusip") or "", "Y" if r.get("reopening") == "Yes" else "N",
+            "%.3f" % ((_f(r.get("offeringAmount")) or 0) / 1e9), "%.3f" % hy, "%.2f" % btc,
+            "%.2f" % (100 * ind / tot), "%.2f" % (100 * dire / tot), "%.2f" % (100 * pd / tot)]
+    return out
+
+
+def parse_dealers(payload):
+    """{fecha: millones USD}. El asterisco (dato no publicado) se salta: nunca se convierte en cero."""
+    return {r["asofdate"]: _f(r.get("value")) for r in ((payload or {}).get("pd") or {}).get("timeseries") or []
+            if r.get("asofdate") and _f(r.get("value")) is not None}
+
+
+def parse_upcoming(rows, today):
+    out = []
+    for r in rows or []:
+        term = r.get("originalSecurityTerm") or r.get("securityTerm") or ""
+        day = (r.get("competitiveAuctionCloseDate") or r.get("auctionDate") or "")[:10]
+        if r.get("type") not in ("Note", "Bond") or term not in TENORS or not day or day < today:
+            continue
+        if r.get("inflationProtected") == "Yes" or r.get("floatingRate") == "Yes":
+            continue
+        size = _f(r.get("offeringAmount"))
+        out.append({"date": day, "tenor": term, "size_bn": round(size / 1e9, 1) if size else None})
+    return sorted(out, key=lambda x: (x["date"], TENORS.index(x["tenor"])))
+
+
+def _mean(v):
+    return sum(v) / len(v) if v else None
+
+
+def auction_view(rows):
+    out = []
+    for t in TENORS:
+        h = sorted((r for r in rows if r[1] == t), key=lambda r: r[0])
+        if not h:
+            continue
+        last, prev = h[-1], h[-1 - LOOKBACK:-1]
+        val = {"btc": float(last[6]), "indirect": float(last[7]), "direct": float(last[8]), "dealer": float(last[9])}
+        avg = {k: _mean([float(r[i]) for r in prev]) for k, i in (("btc", 6), ("indirect", 7), ("direct", 8), ("dealer", 9))}
+        view = None
+        if len(prev) == LOOKBACK:
+            up, few = val["btc"] >= avg["btc"], val["dealer"] <= avg["dealer"]
+            view = "STRONGER" if up and few else "WEAKER" if not up and not few else "MIXED"
+        out.append({"tenor": t, "date": last[0], "reopening": last[3] == "Y", "size_bn": float(last[4]), "high_yield": float(last[5]),
+                    "n_prev": len(prev), "view": view, "history": [[r[0], float(r[6]), float(r[9])] for r in h[-1 - LOOKBACK:]],
+                    **{k: round(v, 2) for k, v in val.items()},
+                    **{k + "_avg": None if v is None else round(v, 2) for k, v in avg.items()}})
+    return out
+
+
+def dealer_view(rows):
+    """rows: [[fecha, v1..v7 en millones]] ascendente, semanas completas."""
+    if not rows:
+        return {"as_of": None, "rows": []}
+    by = {r[0]: r for r in rows}
+    last = rows[-1]
+    d0 = date.fromisoformat(last[0])
+
+    def at(weeks):
+        return by.get((d0 - timedelta(days=7 * weeks)).isoformat())       # sin esa semana exacta, el cambio queda vacío
+
+    def line(name, pick):
+        v = pick(last)
+        prev = [pick(r) for r in rows[-1 - WEEKS:-1]]
+        w1, w4 = at(1), at(4)
+        return {"bucket": name, "net_bn": round(v / 1e3, 1),
+                "chg1w_bn": None if w1 is None else round((v - pick(w1)) / 1e3, 1),
+                "chg4w_bn": None if w4 is None else round((v - pick(w4)) / 1e3, 1),
+                "pctile": round(100 * (sum(x < v for x in prev) + 0.5 * sum(x == v for x in prev)) / len(prev)) if len(prev) >= 52 else None,
+                "n_weeks": len(prev), "history": [round(pick(r) / 1e3, 1) for r in rows[-53:]]}
+
+    out = [line(b, lambda r, i=i: r[i + 1]) for i, (b, _) in enumerate(BUCKETS)]
+    out.append(line("TOTAL", lambda r: sum(r[1:])))
+    pub = d0 + timedelta(days=15)                  # el miércoles siguiente se publica ocho días después, en jueves
+    due = datetime(pub.year, pub.month, pub.day, 16, 15, tzinfo=NY).astimezone(timezone.utc)
+    return {"as_of": last[0], "next_due_utc": due.strftime("%Y-%m-%dT%H:%M:%SZ"), "rows": out}
+
+
+def missing_results(prev_doc, rows, today):
+    """Subastas anunciadas que ya se celebraron (ayer o antes) y cuyo resultado no ha llegado."""
+    have = {(r[0], r[1]) for r in rows}
+    known = ((prev_doc or {}).get("next_auctions") or []) + ((prev_doc or {}).get("missing_results") or [])
+    return sorted({(x["date"], x["tenor"]) for x in known if x["date"] < today and (x["date"], x["tenor"]) not in have})
+
+
+def read_csv(path, cols):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            rows = list(csv.reader(fh))
+    except OSError:
+        return []
+    return rows[1:] if rows and rows[0] == cols else []
+
+
+def write(path, text):
+    tmp = str(path) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.replace(tmp, path)
+
+
+def to_csv(cols, rows):
+    b = io.StringIO()
+    w = csv.writer(b, lineterminator="\n")
+    w.writerow(cols)
+    w.writerows(rows)
+    return b.getvalue()
+
+
+def run(root=None):
+    root = Path(root or ING.ROOT)
+    out = root / "data" / "flows"
+    out.mkdir(parents=True, exist_ok=True)
+    ctx = ING.Ingest(JOB, root=str(root), budget_s=110)
+    now = datetime.fromtimestamp(ctx.now(), tz=timezone.utc).replace(microsecond=0)
+    today = now.astimezone(NY).date().isoformat()
+    web = ctx.requests("generic", max_attempts=2)
+    try:
+        doc = json.loads((out / "US_DEMAND.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        doc = {}
+    ok = 0
+
+    # 1 · subastas
+    a = {(r[0], r[1], r[2]): r for r in read_csv(out / "US_AUCTIONS.csv", A_COLS)}
+    first = START if not a else (date.fromisoformat(max(k[0] for k in a)) - timedelta(days=60)).isoformat()
+    upcoming = doc.get("next_auctions") or []
+    try:
+        got = {}
+        for kind in ("Note", "Bond"):
+            r = web.get("%s/search?format=json&type=%s&dateFieldName=issueDate&startDate=%s&endDate=%s"
+                        % (TA, kind, first, (date.fromisoformat(today) + timedelta(days=21)).isoformat()), timeout=45)
+            r.raise_for_status()
+            got.update(parse_auctions(r.json()))
+        if not got:
+            raise ValueError("ninguna subasta válida en la respuesta")
+        a.update(got)
+        ok += 1
+    except Exception as e:                                               # noqa: BLE001
+        ctx.fail("Subastas del Tesoro: %s" % str(e)[:120])
+    try:
+        r = web.get(TA + "/upcoming?format=json", timeout=30)
+        r.raise_for_status()
+        upcoming = parse_upcoming(r.json(), today)
+    except Exception as e:                                               # noqa: BLE001
+        ctx.degraded("Calendario de subastas: %s" % str(e)[:120])
+    auctions = [a[k] for k in sorted(a, key=lambda k: (k[0], TENORS.index(k[1]), k[2]))]
+
+    # 2 · dealers: solo semanas con los siete vencimientos
+    d = {r[0]: [r[0]] + [float(x) for x in r[1:]] for r in read_csv(out / "US_DEALERS.csv", D_COLS)}
+    try:
+        cols = []
+        for _, key in BUCKETS:
+            r = web.get(PD % key, timeout=30)
+            r.raise_for_status()
+            cols.append(parse_dealers(r.json()))
+        weeks = set.intersection(*(set(c) for c in cols))
+        if not weeks:
+            raise ValueError("ninguna semana completa en la respuesta")
+        d.update({w: [w] + [c[w] for c in cols] for w in weeks if w >= START})
+        ok += 1
+    except Exception as e:                                               # noqa: BLE001
+        ctx.fail("Posiciones de los dealers: %s" % str(e)[:120])
+    dealers = [d[k] for k in sorted(d)]
+
+    if not ok:
+        return ctx.finish(1)
+    miss = missing_results(doc, auctions, today)
+    write(out / "US_AUCTIONS.csv", to_csv(A_COLS, auctions))
+    write(out / "US_DEALERS.csv", to_csv(D_COLS, [[r[0]] + ["%.0f" % x for x in r[1:]] for r in dealers]))
+    write(out / "US_DEMAND.json", json.dumps({
+        "version": 1, "generated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "lookback": LOOKBACK,
+        "sources": {"auctions": "US Treasury, TreasuryDirect", "dealers": "New York Fed, Primary Dealer Statistics"},
+        "auctions": auction_view(auctions), "next_auctions": upcoming,
+        "missing_results": [{"date": x, "tenor": t} for x, t in miss], "dealers": dealer_view(dealers)}, indent=1) + "\n")
+    print("[%s] subastas %d (última %s) · dealers %d semanas (última %s)" % (
+        JOB, len(auctions), auctions[-1][0] if auctions else "—", len(dealers), dealers[-1][0] if dealers else "—"))
+    return ctx.finish(0 if ok == 2 else 1)
+
+
+if __name__ == "__main__":
+    sys.exit(run())

@@ -22,10 +22,11 @@ TITLES = [
     "05 — SILVER FAIR VALUE / MDP (KALMAN TVP / DUAL)",
     "06 — OPTIONS SURFACE · CME FX WALLS (GATE 0)",
     "07 — USD FACTOR · RESIDUALS · BOOK (CONTEXT)",  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
+    "08 — WHO BUYS US DEBT · AUCTIONS AND DEALERS (CONTEXT)",  # v2.9.9 · orden expresa de Sander 25-dic-2026 («LAS OTRAS PROCEDEN SIN PROBLEMA»): sección nueva §08
 ]
 IDS = (
     "section-brief", "section-attribution", "section-floors", "section-acm",
-    "section-gold", "section-silver", "section-options", "section-factor",
+    "section-gold", "section-silver", "section-options", "section-factor", "section-demand",  # v2.9.9 §08
 )
 # re-congelado SALUD-1: orden t186u (Sander, 15-nov-2026) — cme_options_collector.py y cme_options.yml
 FROZEN = [
@@ -64,17 +65,17 @@ def _node(program):
 
 
 class U1DashboardIntegration(unittest.TestCase):
-    def test_titles_are_consecutive_00_to_07(self):
+    def test_titles_are_consecutive_00_to_08(self):
         titles = re.findall(r'<h2 class="section-title">(.*?)</h2>', _read(HTML))
         self.assertEqual(titles, TITLES)
-        self.assertEqual([t[:2] for t in titles], [f"{i:02d}" for i in range(8)])
+        self.assertEqual([t[:2] for t in titles], [f"{i:02d}" for i in range(9)])
 
     def test_nav_keys_and_kept_ids(self):
         html = _read(HTML)
         nav = re.search(r'<nav class="desk-nav" id="desk-nav".*?</nav>', html, re.S).group(0)
-        self.assertEqual(re.findall(r'data-key="([^"]+)"', nav), list("01234567") + ["s"])
+        self.assertEqual(re.findall(r'data-key="([^"]+)"', nav), list("012345678") + ["s"])
         self.assertIn('href="#publication-health" data-key="s"', nav)
-        self.assertIn("keys 0–7 · s", nav)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
+        self.assertIn("keys 0–8 · s", nav)  # LOTE3 · orden expresa de Sander 24-dic-2026 («SI PASALO A INGLES TODO»)
         for section_id in IDS:
             self.assertIn(f'id="{section_id}"', html)
 

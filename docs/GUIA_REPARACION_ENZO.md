@@ -91,6 +91,8 @@ Completa el mandato t683u/t687u (`docs/MANTENIMIENTO_ENZO_t683u.md`), que sigue 
 
 `data/est/EST_LOG.csv` solo crece: **no lo edites, no lo ordenes y no lo borres**. El marcador está en `EST_TAILS.json`, campo `score`. Lunes y viernes, copia en el informe `n`, `mae_bp` y `carry_mae_bp` de `TP10` y `NOM10`. Con `n` de 10 o más, avisa a Sander si `mae_bp` es mayor que `carry_mae_bp`: estimar sería peor que repetir el último dato. No cambies el modelo.
 
+**§08 Deuda de EE. UU. (v2.9.9).** Lo carga `scripts/fetch_us_demand.py` en la tarea diaria; escribe solo en `data/flows/`. Si la página dice TO CHECK: mira `data/_ingest/latest/actions__fetch_us_demand.json` y relanza la tarea diaria una vez. Una subasta sale el mismo día a las 13:00 de Nueva York; los dealers, el jueves a las 16:15. Nunca edites los CSV a mano ni desactives la verificación del certificado.
+
 ## 8. Antes de decir «la fuente no ha publicado»
 
 Compara la fuente con nuestro fichero **ese mismo momento**. Un `200 OK` no prueba que el dato sea el último: puede ser una copia vieja (caso BCE, 24-dic). Pide de nuevo con una ventana corta de fechas y mira la última fila.
