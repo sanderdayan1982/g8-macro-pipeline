@@ -262,6 +262,17 @@
     .s1-hot td{background:#17130f}.s1-hot td:first-child{box-shadow:inset 3px 0 0 #ff8c42}
     .s1-table td .attr-sub{white-space:nowrap}
     @media (max-width:1400px){.s1-table td,.s1-table th{padding:8px 6px}.s1-table td{font-size:14px}.s1-table .s1-read{min-width:170px}.s1-table svg{width:140px}}
+    .rk-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:8px}.rk-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .rk-card{background:#0e131c;border:1px solid #1c2433;border-radius:4px;padding:10px 12px;font-family:'IBM Plex Sans Condensed',sans-serif}
+    .rk-t{font-weight:700;font-size:14px;letter-spacing:.05em;color:#fdb813}.rk-s{font-size:12px;color:#aeb6c6;min-height:15px;margin-bottom:4px}.rk-o{font-size:12px;color:#aeb6c6;margin-top:5px}
+    .rk-g:not(.rk-g2) .rk-s{min-height:46px}
+    .rk-r{display:grid;grid-template-columns:16px 38px minmax(30px,1fr) 88px;gap:6px;align-items:center;padding:4px 0;border-top:1px solid #161d2a}
+    .rk-r i{font-style:normal;color:#8b93a7;font-size:12px}.rk-r b{color:#eef1f6;font:700 15px 'JetBrains Mono',monospace}.rk-r em{font:600 14px 'JetBrains Mono',monospace;color:#eef1f6;text-align:right;white-space:nowrap}
+    .rk-r em small{font-size:10px;font-weight:600;color:#aeb6c6}.rk-r em small.s1-est{color:#ff8c42}.rk-b{position:relative;height:10px;background:linear-gradient(#3a4254,#3a4254) center/1px 100% no-repeat}.rk-b u{position:absolute;top:0;height:10px;border-radius:2px}
+    .rk-w{margin-left:auto;display:flex;gap:6px}.rk-w button{background:#0e131c;border:1px solid #2a3547;border-radius:3px;color:#d7dce6;font:600 12px 'IBM Plex Sans Condensed',sans-serif;padding:5px 10px;cursor:pointer}.rk-w button.on{background:#fdb813;border-color:#fdb813;color:#11151d}
+    .rk-n{display:inline-block;width:18px;color:#8b93a7;font-size:12px}
+    @media (max-width:1250px){.rk-g{grid-template-columns:repeat(3,minmax(0,1fr))}.rk-g2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:760px){.rk-g,.rk-g2{grid-template-columns:1fr}.rk-g:not(.rk-g2) .rk-s{min-height:0}.rk-w{margin-left:0}}
     .s1-more{margin-top:6px}.s1-more summary{cursor:pointer;color:#aeb6c6;font-size:13px;padding:8px 0}
     .fxvol-table th,.fxvol-table td{padding-left:7px;padding-right:7px}
     .fxvol-table td .attr-sub{white-space:normal;min-width:130px}
@@ -422,7 +433,7 @@
     <div class="header-inner">
         <div class="header-left">
             <h1 class="brand">G8 MACRO PIPELINE</h1>
-            <span class="brand-sub">Institutional Dashboard v2.9.9 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
+            <span class="brand-sub">Institutional Dashboard v2.10.0 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
             <div class="asof-chips" id="asof-chips"></div>
         </div>
         <div class="header-right">
@@ -462,6 +473,7 @@
         </div>
     </section>
 
+    <script src="js/rank.js?v=b51c986e"></script>
     <!-- ══ 01 — LONG-END ATTRIBUTION MATRIX ══════════════════════════════ -->
     <section class="dashboard-section" id="section-attribution">
         <div class="section-header">
@@ -469,6 +481,7 @@
             <span class="section-meta">y10 = RNY (expected path) + TP (duration premium) · NOM = REAL + BE · Z 252D</span>
         </div>
         <div class="section-body">
+            <div id="attr-rank"></div>
             <div class="attr-wrap" id="attr-matrix">
                 <div class="attr-err" style="color:#5d6678">Fetching attribution feeds — repo ACM/RY CSVs + ECB / SNB / RBNZ external (resolves to data or explained error)…</div>
             </div>
@@ -694,6 +707,10 @@
                         yTile('Yield down most vs G8', ys[ys.length - 1], -1) +
                         tile('Currency vs G8', fs[0].c + ' ' + sgn(fs[0].fxRel, 1) + '%', 'weakest ' + fs[fs.length - 1].c + ' ' + sgn(fs[fs.length - 1].fxRel, 1) + '%') +
                         tile('Yield and currency disagree', div.length ? div.map(function (r) { return r.c; }).join(' · ') : 'none', ctfTxt) + '</div>';
+                    if (typeof window !== 'undefined' && window.G8RANK && ys.length && fs.length) h += window.G8RANK.board(rows, FLAT_BP, FLAT_FX);
+                    /* v2.10.0 (owner's order, 25 Dec 2026): the table goes from the strongest currency to the weakest */
+                    var place = {}; fs.forEach(function (r, i) { place[r.c] = i + 1; });
+                    rows = fs.concat(rows.filter(function (r) { return r.fxRel === null; }));
                     h += '<div class="s1-leg"><span><i style="background:' + C_PATH + '"></i>rate path: what the market expects from the central bank</span><span><i style="background:' + C_TP + '"></i>term premium: extra yield asked for holding long debt</span><span class="s1-est">EST = estimated, not official</span></div>';
                     h += '<div class="attr-wrap"><table class="attr-table s1-table"><thead><tr><th>Currency</th><th title="Change of the 10-year yield in 22 sessions, basis points">10Y yield (bp)</th>' +
                         '<th title="Its change minus the mean of the other currencies">Yield vs G8</th><th class="s1-mid">What moved it (bp)</th><th title="Change of the 2-year yield, bp">2Y (bp)</th>' +
@@ -701,7 +718,7 @@
                         '<th class="s1-l">Reading</th><th class="s1-l" title="Term premium up by its own threshold and more, while the currency falls 0.5% or more">CTF alert</th></tr></thead><tbody>';
                     rows.forEach(function (r) {
                         var cl = (r.v.context_last || {}).nominal || {}, d = nz(r.v.d_nom) ? cl.date : r.e && r.e.date, m = nz(r.v.d_nom) && r.v.acm_asof_t && cl.date && r.v.acm_asof_t < cl.date ? ' title="Rate path and premium go to ' + esc(r.v.acm_asof_t) + ', the last day of the model"' : '';
-                        h += '<tr' + (r.side === 'div' ? ' class="s1-hot"' : '') + '><td><span class="attr-ccy">' + r.c + '</span><span class="attr-sub"' + m + '>to ' + esc(d || '·') + '</span></td>' +
+                        h += '<tr' + (r.side === 'div' ? ' class="s1-hot"' : '') + '><td><span class="rk-n" title="Place by strength of the currency vs G8">' + (place[r.c] || '·') + '</span><span class="attr-ccy">' + r.c + '</span><span class="attr-sub"' + m + '>to ' + esc(d || '·') + '</span></td>' +
                             '<td>' + bNum(r, 'nom', 0) + '</td><td><b>' + bNum(r, 'yRel', 0) + '</b></td><td class="s1-mid">' + bar(r, max) + '</td>' +
                             '<td>' + (r.c === 'CHF' && r.y2 === null ? '<span class="s1-na" title="The SNB publishes the 2-year yield once a month">monthly</span>' : bNum(r, 'y2', 0)) + '</td>' +
                             '<td>' + (r.c === 'CHF' && r.be === null ? '<span class="s1-na" title="Switzerland has no inflation-linked bonds">no market</span>' : bNum(r, 'be', 0) + (r.c === 'CAD' ? '<div class="s1-sub" title="Canada has no 10-year inflation-linked bond: this breakeven is from the long bond (RRB 2050)">long bond</div>' : '')) + '</td>' +
@@ -997,7 +1014,7 @@
 <section class="dashboard-section" id="section-demand">
     <div class="section-header">
         <h2 class="section-title">08 — WHO BUYS US DEBT · AUCTIONS AND DEALERS (CONTEXT)</h2>
-        <span class="section-meta">US Treasury results, same day · New York Fed dealer positions, weekly · official data · no vote · ACTA_V299</span>
+        <span class="section-meta">US Treasury results, same day · New York Fed dealer positions, weekly, and repo tail, daily · official data · no vote · ACTA_V299</span>
     </div>
     <div class="section-body">
         <div id="ud-panel">
@@ -2403,6 +2420,7 @@ function build(data) {
         '<b style="color:#9d7bd8">NZD / CHF live via the operator Mac</b>: RBNZ B2 and the SNB data portal reject datacenter IPs, so a launchd job on the Mac fetches them daily (fetch_nzd_b2.py / fetch_chf_snb.py) and pushes the CSVs through the GitHub API; Actions then runs the ACM and real-yield builds. NZD nominal = RBNZ B2 10Y daily close (manual_inputs.json only as fallback when the file exceeds its budget). CHF nominal = SNB 10Y spot (curve month-end + official RSS daily); CHF TP = own ACM K=3 on the SNB zero curve, NOWCAST rows flagged until the SNB publishes the month; without a current SNB print or a monthly fallback from the current/previous month CHF shows UNAVAILABLE (record P-9: nothing older than monthly).</div>';
 
     document.getElementById('attr-matrix').innerHTML = html;
+    try { if (window.G8RANK) window.G8RANK.matrix(data); } catch (e) { console.error('[rank]', e); }   /* v2.10.0: a fault in the ranking never touches the matrix */
 
     /* wire the manual inputs */
     var inputs = document.querySelectorAll('.attr-input');
@@ -4702,6 +4720,6 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 <script src="js/health.js?v=72b7bc4c"></script>
-<script src="js/us-demand.js?v=91a98b92"></script>
+<script src="js/us-demand.js?v=90e1f3aa"></script>
 </body>
 </html>

@@ -56,6 +56,24 @@ class Collector(unittest.TestCase):
         self.assertEqual(F.missing_results(doc, [row("2026-12-28", 2.6, 9, "2-Year")], "2026-12-29"), [])
 
 
+class RepoTail(unittest.TestCase):
+    def day(self, d="2026-12-23", **k):
+        x = {"effectiveDate": d, "type": "SOFR", "percentRate": 4.19, "percentPercentile75": 4.25, "percentPercentile99": 4.27, "volumeInBillions": 3241}
+        x.update(k)
+        return x
+
+    def test_a_day_without_its_percentiles_is_skipped(self):
+        got = F.parse_repo({"refRates": [self.day(), self.day("2026-12-22", percentPercentile99=None), self.day("2026-12-21", type="BGCR")]})
+        self.assertEqual(got, {"2026-12-23": ["2026-12-23", "4.19", "4.25", "4.27", "3241"]})
+
+    def test_tail_change_high_and_place(self):
+        rows = [["2026-%03d" % i, "4.00", "4.05", "4.%02d" % (8 if i != 150 else 40), "3000"] for i in range(200)] + [["2026-999", "4.00", "4.05", "4.12", "3000"]]
+        v = F.repo_view(rows)
+        self.assertEqual((v["tail_bp"], v["chg1w_bp"], v["high1m_bp"], v["high1y_bp"], v["high1y_date"], v["pctile"]), (12, 4, 12, 40, "2026-150", 100))      # 199 de 200 = 99,5
+        self.assertIsNone(F.repo_view(rows[-50:])["pctile"])
+        self.assertEqual(F.repo_view([]), {"as_of": None})
+
+
 class Published(unittest.TestCase):
     def test_the_json_matches_the_history(self):
         d = json.loads((ROOT / "data/flows/US_DEMAND.json").read_text(encoding="utf-8"))
@@ -65,6 +83,7 @@ class Published(unittest.TestCase):
         self.assertGreater(len(w), 200)
         self.assertEqual(d["auctions"], json.loads(json.dumps(F.auction_view(a))))
         self.assertEqual(d["dealers"], json.loads(json.dumps(F.dealer_view(w))))
+        self.assertEqual(d["repo"], json.loads(json.dumps(F.repo_view(F.read_csv(ROOT / "data/flows/US_REPO_TAIL.csv", F.R_COLS)))))
 
     def test_the_daily_job_runs_it_and_no_engine_reads_it(self):
         self.assertIn("scripts/fetch_us_demand.py", (ROOT / ".github/workflows/daily_update.yml").read_text(encoding="utf-8"))
@@ -79,13 +98,15 @@ class Page(unittest.TestCase):
 
     def test_paints_every_row_without_broken_numbers(self):
         h = self.node("M.render(d,Date.parse('2026-12-25T12:00:00Z'))")
-        self.assertEqual(len(re.findall(r"<tr[ >]", h)), 7 + 8 + 2)
+        self.assertEqual(len(re.findall(r"<tr[ >]", h)), 7 + 8 + 2 + 2)   # v2.10.0 · orden expresa de Sander 25-dic-2026 («ESTO PONLO»): entra la cola del repo (cabecera y fila)
         self.assertNotRegex(h, r"NaN|undefined|null")
         self.assertIn("UP TO DATE", h)
 
     def test_late_follows_each_calendar(self):
         self.assertEqual(self.node("M.late(d,Date.parse('2026-12-29T12:00:00Z'))"), [])
-        self.assertEqual(len(self.node("M.late(d,Date.parse('2026-12-31T23:00:00Z'))")), 3)   # tres subastas sin resultado
+        # v2.10.0 · orden expresa de Sander 25-dic-2026 («ESTO PONLO»): la cola del repo añade su propio aviso; las subastas siguen siendo tres
+        late = self.node("M.late(d,Date.parse('2026-12-31T23:00:00Z'))")
+        self.assertEqual((sum("auction" in x for x in late), sum("repo tail" in x for x in late), len(late)), (3, 1, 4))
         self.assertTrue(any("dealer" in x for x in self.node("M.late(d,Date.parse('2027-01-03T12:00:00Z'))")))
 
 
