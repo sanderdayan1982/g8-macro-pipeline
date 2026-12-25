@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-25T06:23:40.622918Z",
+ "generated_utc": "2026-12-25T09:38:25.540971Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -23,103 +23,24 @@
  "issues": [
   {
    "file": "GBP_BILL_6M.csv",
-   "state": "STALE",
+   "state": "SOURCE_RANGE_GAP",
    "have_max": "2026-12-04",
    "expected_obs": "2026-12-17",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
-   "reason": null,
+   "reason": "La BoE publica su curva hasta 2026-12-17 sin el punto 0.5Y desde 2026-12-07 (9 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves",
    "cause": "CONSULTADA_SIN_NOVEDAD",
    "flags": [
-    "CAUSA_CONSULTADA_SIN_NOVEDAD",
     "RULE_PROVISIONAL",
-    "LAST_FETCH_FAILED"
+    "BOE_0_5Y_NOT_PUBLISHED"
    ],
-   "status": "ERROR",
+   "status": "SOURCE_GAP",
    "publication_frequency": "daily",
-   "slow_fallback": false
-  },
-  {
-   "file": "GBP_BILL_1Y.csv",
-   "state": "NO_PUBLICATION",
-   "have_max": "2026-12-17",
-   "expected_obs": "2026-12-17",
-   "calendar": "GB|BOE_CURVE_PAUSE",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": null,
-   "flags": [
-    "LAST_FETCH_FAILED"
-   ],
-   "status": "ERROR",
-   "publication_frequency": "daily",
-   "slow_fallback": false
-  },
-  {
-   "file": "GBP_BILL_2Y.csv",
-   "state": "NO_PUBLICATION",
-   "have_max": "2026-12-17",
-   "expected_obs": "2026-12-17",
-   "calendar": "GB|BOE_CURVE_PAUSE",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": null,
-   "flags": [
-    "LAST_FETCH_FAILED"
-   ],
-   "status": "ERROR",
-   "publication_frequency": "daily",
-   "slow_fallback": false
-  },
-  {
-   "file": "GBP_BILL_5Y.csv",
-   "state": "NO_PUBLICATION",
-   "have_max": "2026-12-17",
-   "expected_obs": "2026-12-17",
-   "calendar": "GB|BOE_CURVE_PAUSE",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": null,
-   "flags": [
-    "LAST_FETCH_FAILED"
-   ],
-   "status": "ERROR",
-   "publication_frequency": "daily",
-   "slow_fallback": false
-  },
-  {
-   "file": "GBP_BILL_10Y.csv",
-   "state": "NO_PUBLICATION",
-   "have_max": "2026-12-17",
-   "expected_obs": "2026-12-17",
-   "calendar": "GB|BOE_CURVE_PAUSE",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": null,
-   "flags": [
-    "LAST_FETCH_FAILED"
-   ],
-   "status": "ERROR",
-   "publication_frequency": "daily",
-   "slow_fallback": false
-  },
-  {
-   "file": "ACM_G8_USD.csv",
-   "state": "BEHIND_INPUTS",
-   "have_max": "2026-12-22",
-   "expected_obs": "2026-12-23",
-   "calendar": "",
-   "basis": "PROVISIONAL",
-   "reason": null,
-   "cause": null,
-   "flags": [
-    "EXTERNAL_INPUTS_UNVERSIONED",
-    "INPUT_VERSION_UNKNOWN"
-   ],
-   "status": "LATE",
-   "age_business_days": 2,
-   "publication_frequency": "derived",
-   "slow_fallback": false
+   "slow_fallback": false,
+   "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
+   "gap_since": "2026-12-07",
+   "last_official_obs": "2026-12-04",
+   "evidence_verified_utc": "2026-12-25T09:36:45Z"
   },
   {
    "file": "ACM_G8_GBP.csv",
@@ -141,7 +62,7 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-25T01:39:30Z"
+   "evidence_verified_utc": "2026-12-25T09:36:45Z"
   },
   {
    "file": "ES_10Y_DAILY.csv",
@@ -193,6 +114,14 @@
  ],
  "unknown_count": 1,
  "source_gaps": [
+  {
+   "file": "GBP_BILL_6M.csv",
+   "state": "SOURCE_RANGE_GAP",
+   "have_max": "2026-12-04",
+   "gap_since": "2026-12-07",
+   "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
+   "reason": "La BoE publica su curva hasta 2026-12-17 sin el punto 0.5Y desde 2026-12-07 (9 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves"
+  },
   {
    "file": "ACM_G8_GBP.csv",
    "state": "INPUT_SOURCE_GAP",
@@ -572,21 +501,24 @@
   },
   {
    "file": "GBP_BILL_6M.csv",
-   "state": "STALE",
+   "state": "SOURCE_RANGE_GAP",
    "have_max": "2026-12-04",
    "expected_obs": "2026-12-17",
    "calendar": "GB|BOE_CURVE_PAUSE",
    "basis": "PROVISIONAL",
-   "reason": null,
+   "reason": "La BoE publica su curva hasta 2026-12-17 sin el punto 0.5Y desde 2026-12-07 (9 días hábiles): no falta ninguna observación exigible. NO es dato nuevo: último dato oficial 2026-12-04, sin imputar. Regla oficial: https://www.bankofengland.co.uk/statistics/yield-curves",
    "cause": "CONSULTADA_SIN_NOVEDAD",
    "flags": [
-    "CAUSA_CONSULTADA_SIN_NOVEDAD",
     "RULE_PROVISIONAL",
-    "LAST_FETCH_FAILED"
+    "BOE_0_5Y_NOT_PUBLISHED"
    ],
-   "status": "ERROR",
+   "status": "SOURCE_GAP",
    "publication_frequency": "daily",
-   "slow_fallback": false
+   "slow_fallback": false,
+   "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
+   "gap_since": "2026-12-07",
+   "last_official_obs": "2026-12-04",
+   "evidence_verified_utc": "2026-12-25T09:36:45Z"
   },
   {
    "file": "GBP_BILL_1Y.csv",
@@ -597,10 +529,8 @@
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
-   "flags": [
-    "LAST_FETCH_FAILED"
-   ],
-   "status": "ERROR",
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -613,10 +543,8 @@
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
-   "flags": [
-    "LAST_FETCH_FAILED"
-   ],
-   "status": "ERROR",
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -629,10 +557,8 @@
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
-   "flags": [
-    "LAST_FETCH_FAILED"
-   ],
-   "status": "ERROR",
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -645,10 +571,8 @@
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
-   "flags": [
-    "LAST_FETCH_FAILED"
-   ],
-   "status": "ERROR",
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1345,8 +1269,8 @@
   },
   {
    "file": "ACM_G8_USD.csv",
-   "state": "BEHIND_INPUTS",
-   "have_max": "2026-12-22",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-24",
    "expected_obs": "2026-12-23",
    "calendar": "",
    "basis": "PROVISIONAL",
@@ -1356,8 +1280,8 @@
     "EXTERNAL_INPUTS_UNVERSIONED",
     "INPUT_VERSION_UNKNOWN"
    ],
-   "status": "LATE",
-   "age_business_days": 2,
+   "status": "CURRENT",
+   "age_business_days": 0,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1416,7 +1340,7 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-25T01:39:30Z"
+   "evidence_verified_utc": "2026-12-25T09:36:45Z"
   },
   {
    "file": "ACM_G8_CAD.csv",
@@ -1928,7 +1852,7 @@
    "age_business_days": 2,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Inconsistencia en opciones: Incomplete canonical session"
+   "note": "Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta."
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -2554,7 +2478,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-25T06:23:39Z",
+   "have_max": "2026-12-25T01:45:12Z",
    "flags": []
   },
   {
