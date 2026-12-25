@@ -29,7 +29,7 @@
            is late is listed on its own line, so nothing is hidden. */
         if (x.publication_frequency === 'derived' && x.state === 'OVERDUE' && !!x.have_max && x.have_max === x.expected_obs) return true;
         return x.state === 'OVERDUE' && x.cause === 'CONSULTADA_SIN_NOVEDAD' && !!x.have_max && !!x.expected_obs &&
-            weekdays(x.have_max, x.expected_obs) === 1;
+            weekdays(x.have_max, x.expected_obs) === (/^weekly/.test(x.publication_frequency || '') ? 5 : 1);   /* 25 Dec 2026: one missing WEEKLY release is also one release (Fed H.4.1 delayed by a holiday) */
     }
     function split(issues) {
         var retry = (issues || []).filter(isRetry), waiting = (issues || []).filter(isWaiting);
