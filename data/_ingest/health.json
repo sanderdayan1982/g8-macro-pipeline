@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-24T23:23:11.077871Z",
+ "generated_utc": "2026-12-25T00:13:15.647623Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -21,24 +21,6 @@
  "source_priority": "daily > weekly > monthly as last resort; quarterly and slower prohibited",
  "needs_repair": true,
  "issues": [
-  {
-   "file": "GB_POLICY.csv",
-   "state": "EVIDENCE_EXPIRED",
-   "have_max": "2026-12-23",
-   "expected_obs": null,
-   "calendar": "",
-   "basis": "PROVISIONAL",
-   "reason": "Verificación oficial caducada (2026-12-24T20:30:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
-   "cause": null,
-   "flags": [],
-   "status": "LATE",
-   "age_business_days": 1,
-   "publication_frequency": "event",
-   "slow_fallback": false,
-   "evidence_source": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026",
-   "evidence_expires_utc": "2026-12-24T20:30:00+00:00",
-   "next_decision": "2027-02-04"
-  },
   {
    "file": "GBP_BILL_6M.csv",
    "state": "SOURCE_RANGE_GAP",
@@ -200,7 +182,7 @@
   },
   {
    "file": "SONIA.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-22",
    "expected_obs": "2026-12-22",
    "calendar": "GB",
@@ -224,7 +206,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -261,7 +243,7 @@
   {
    "file": "FLOOR_USD.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-24",
+   "have_max": "2026-12-25",
    "expected_obs": "2026-12-22",
    "calendar": "US",
    "basis": "PROVISIONAL",
@@ -306,20 +288,20 @@
   },
   {
    "file": "GB_POLICY.csv",
-   "state": "EVIDENCE_EXPIRED",
+   "state": "VERIFIED_POLICY",
    "have_max": "2026-12-23",
    "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
-   "reason": "Verificación oficial caducada (2026-12-24T20:30:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
+   "reason": "Tipo vigente contrastado con decisión oficial; verificación limitada a siete días y a la próxima reunión. No es una nueva observación diaria.",
    "cause": null,
    "flags": [],
-   "status": "LATE",
+   "status": "CURRENT",
    "age_business_days": 1,
    "publication_frequency": "event",
    "slow_fallback": false,
-   "evidence_source": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026",
-   "evidence_expires_utc": "2026-12-24T20:30:00+00:00",
+   "evidence_source": "https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate",
+   "evidence_expires_utc": "2026-12-31T23:21:16+00:00",
    "next_decision": "2027-02-04"
   },
   {
@@ -333,11 +315,11 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "event",
    "slow_fallback": false,
-   "evidence_source": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf",
-   "evidence_expires_utc": "2026-12-28T00:56:00+00:00",
+   "evidence_source": "https://www.boj.or.jp/en/index.htm",
+   "evidence_expires_utc": "2026-12-31T23:21:16+00:00",
    "next_decision": "2027-01-22"
   },
   {
@@ -354,8 +336,8 @@
    "age_business_days": 2,
    "publication_frequency": "event",
    "slow_fallback": false,
-   "evidence_source": "https://www.snb.ch/en/publications/communication/press-releases-restricted/pre_20261210",
-   "evidence_expires_utc": "2026-12-26T21:51:00+00:00",
+   "evidence_source": "https://www.snb.ch/public/en/rss/interestRates",
+   "evidence_expires_utc": "2026-12-31T23:21:16+00:00",
    "next_decision": "2027-03-18"
   },
   {
@@ -372,8 +354,8 @@
    "age_business_days": 1,
    "publication_frequency": "event",
    "slow_fallback": false,
-   "evidence_source": "https://www.rba.gov.au/media-releases/2026/mr-26-33.html",
-   "evidence_expires_utc": "2026-12-26T21:51:00+00:00",
+   "evidence_source": "https://www.rba.gov.au/statistics/cash-rate/",
+   "evidence_expires_utc": "2026-12-31T23:21:16+00:00",
    "next_decision": "2027-02-09"
   },
   {
@@ -390,8 +372,8 @@
    "age_business_days": 1,
    "publication_frequency": "event",
    "slow_fallback": false,
-   "evidence_source": "https://www.rbnz.govt.nz/en/news-and-events/news/2026/12/ocr-increased-by-25-basis-points-to-3-percent",
-   "evidence_expires_utc": "2026-12-27T07:20:00+00:00",
+   "evidence_source": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
+   "evidence_expires_utc": "2026-12-31T00:00:00+00:00",
    "next_decision": "2027-02-10"
   },
   {
@@ -899,7 +881,7 @@
    "cause": null,
    "flags": [],
    "status": "PENDING",
-   "age_business_days": 0,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1355,7 +1337,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "PENDING",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1525,7 +1507,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 3,
    "publication_frequency": "weekly",
    "slow_fallback": false,
    "input_evidence": {
@@ -1633,7 +1615,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 3,
    "publication_frequency": "weekly",
    "slow_fallback": false,
    "input_evidence": {
@@ -1741,7 +1723,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 3,
    "publication_frequency": "weekly",
    "slow_fallback": false,
    "input_evidence": {
@@ -1888,7 +1870,7 @@
    "cause": null,
    "flags": [],
    "status": "EXCLUDED",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "excluded",
    "slow_fallback": false,
    "note": "Inconsistencia en opciones: Incomplete canonical session"
@@ -2517,7 +2499,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-24T23:23:10Z",
+   "have_max": "2026-12-25T00:13:14Z",
    "flags": []
   },
   {
