@@ -17,6 +17,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import math
 import os
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -89,7 +90,7 @@ def parse_upcoming(rows, today):
 
 
 def _mean(v):
-    return sum(v) / len(v) if v else None
+    return math.fsum(v) / len(v) if v else None
 
 
 def auction_view(rows):
@@ -130,11 +131,11 @@ def dealer_view(rows):
         return {"bucket": name, "net_bn": round(v / 1e3, 1),
                 "chg1w_bn": None if w1 is None else round((v - pick(w1)) / 1e3, 1),
                 "chg4w_bn": None if w4 is None else round((v - pick(w4)) / 1e3, 1),
-                "pctile": round(100 * (sum(x < v for x in prev) + 0.5 * sum(x == v for x in prev)) / len(prev)) if len(prev) >= 52 else None,
+                "pctile": round(100 * (math.fsum(x < v for x in prev) + 0.5 * math.fsum(x == v for x in prev)) / len(prev)) if len(prev) >= 52 else None,
                 "n_weeks": len(prev), "history": [round(pick(r) / 1e3, 1) for r in rows[-53:]]}
 
     out = [line(b, lambda r, i=i: r[i + 1]) for i, (b, _) in enumerate(BUCKETS)]
-    out.append(line("TOTAL", lambda r: sum(r[1:])))
+    out.append(line("TOTAL", lambda r: math.fsum(r[1:])))
     pub = d0 + timedelta(days=15)                  # el miércoles siguiente se publica ocho días después, en jueves
     due = datetime(pub.year, pub.month, pub.day, 16, 15, tzinfo=NY).astimezone(timezone.utc)
     return {"as_of": last[0], "next_due_utc": due.strftime("%Y-%m-%dT%H:%M:%SZ"), "rows": out}
