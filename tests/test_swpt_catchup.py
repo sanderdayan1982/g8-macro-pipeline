@@ -3,6 +3,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -112,6 +113,19 @@ class Wiring(unittest.TestCase):
         i = t.index("python scripts/swpt_catchup.py")
         self.assertLess(i, t.index("python scripts/health_monitor.py"))
         self.assertIn("secrets.FRED_API_KEY", t[i - 200:i])
+
+    def test_one_missing_weekly_release_is_waiting_and_two_are_not(self):
+        js = (ROOT / "docs/js/health.js").read_text(encoding="utf-8")
+        a, b = js.index("    function weekdays(a, b)"), js.index("    function split(issues)")
+
+        def waiting(expected, freq="weekly:THU", cause="CONSULTADA_SIN_NOVEDAD", flags=()):
+            x = {"state": "OVERDUE", "cause": cause, "have_max": "2026-12-16", "expected_obs": expected, "publication_frequency": freq, "flags": list(flags)}
+            return json.loads(subprocess.check_output(["node", "-e", js[a:b] + "console.log(JSON.stringify(isWaiting(%s)))" % json.dumps(x)], text=True))
+        self.assertTrue(waiting("2026-12-23"))
+        self.assertFalse(waiting("2026-12-30"))
+        self.assertFalse(waiting("2026-12-23", freq="daily"))
+        self.assertFalse(waiting("2026-12-23", cause=None))
+        self.assertFalse(waiting("2026-12-23", flags=["LAST_FETCH_FAILED"]))
 
     def test_bundesbank_linkers_have_no_christmas_eve(self):
         rows = (ROOT / "sources/freshness_outputs.csv").read_text(encoding="utf-8")

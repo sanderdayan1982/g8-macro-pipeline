@@ -24,6 +24,8 @@
 
 **Añadido:** el real y el breakeven de Australia llevan la marca de estimación junto al número (§00 y §01); antes solo la llevaba la línea de fecha.
 
+**Tras publicar:** una serie semanal que la fuente aún no ha publicado (una sola publicación pendiente, ya consultada) sale como «esperando a la fuente», igual que las diarias. Con dos pendientes vuelve a «revisar».
+
 **No cambia:** fórmulas de los motores, umbrales, señales ni filas que lee ARGOS (`#s01b-panel`, `#fls-table`).
 
 **Comprobado y sin avería:** España a 10 años (el Banco de España no tenía dato posterior al 21-dic en la consulta del 24-dic a las 22:40 UTC) y Japón (la identidad cuadra con todos los decimales).
