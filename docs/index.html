@@ -422,7 +422,7 @@
     <div class="header-inner">
         <div class="header-left">
             <h1 class="brand">G8 MACRO PIPELINE</h1>
-            <span class="brand-sub">Institutional Dashboard v2.9.7 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
+            <span class="brand-sub">Institutional Dashboard v2.9.8 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
             <div class="asof-chips" id="asof-chips"></div>
         </div>
         <div class="header-right">
@@ -3893,10 +3893,13 @@ function factorText(t) {
         return today === band ? all : 'dispersion ' + band + ' confirmed, candidate ' + today + ' (p' + p + ')';
     });
 }
+/* v2.9.8 (25 Dec 2026, owner's order: the dashboard shows only what the TradingView suite does not have): positioning lives in
+   0-POS-G8. Its column, line, flags, date and the POS check left this page; brief.json keeps them for the rest of the system. */
+function notCot(t) { return !/^(§09 )?COT\b/.test(String(t || '')); }
 function render(b) {
     var el = document.getElementById('brief-body');
-    var a = ratesWithChf(b), g = b.gates || {};
-    var age = briefAge(b), twAge = null, twStale = false;
+    var a = ratesWithChf(b);
+    var age = briefAge(b);
     var up = document.getElementById('last-update');
     if (up) {
         up.dataset.fromBrief = '1';
@@ -3906,7 +3909,6 @@ function render(b) {
     }
     var h = '<div class="brief-asof">' +
         '<span' + ratesTitle(a) + '>Rates <b>' + ratesLabel(a) + '</b></span>' +
-        '<span>COT <b>' + esc(a.cot || '—') + '</b></span>' +
         '<span>Options <b>' + esc(a.options || '—') + '</b></span>' +
         '<span>Metals <b>' + esc(a.metals || '—') + '</b></span>' +
         '<span>Brief <b' + (age.late ? ' style="color:#ff5c72"' : '') + '>' + esc((b.generated_utc || '').replace('T', ' ').slice(0, 16)) + ' UTC</b>' +
@@ -3914,19 +3916,6 @@ function render(b) {
     if (age.late) h += '<div class="brief-gate g-bad">⚠ BRIEF LATE — the pipeline has not published for ' + (age.h != null ? age.h.toFixed(0) + ' h' : '—') +
         ' (limit ' + age.lim + ' h). The §00 figures are from the last publication, not from today. Check Actions (Daily Data Update).</div>';
     h += '<div class="brief-gates">';
-    if (g.pos_twin) {
-        /* T20DIC-PIPE: el veredicto es de una ventana concreta (from→to). Se muestra su antigüedad y, si pasa de
-           TWIN_STALE_DAYS, el PASSED va en ámbar. Solo presentación: el estado del brief no cambia. */
-        twAge = null; var TWIN_STALE_DAYS = 30, twTo = g.pos_twin.to ? Date.parse(String(g.pos_twin.to).slice(0, 10) + 'T00:00:00Z') : NaN;
-        if (isFinite(twTo)) twAge = Math.floor((Date.now() - twTo) / 86400000);
-        twStale = twAge !== null && twAge > TWIN_STALE_DAYS;
-        /* v2.9.4: the label mixed the weeks the test has been open with the weeks actually compared */
-        var twLabel = G8EN(g.pos_twin.label) + (twAge !== null ? ' · window ' + g.pos_twin.from + '→' + g.pos_twin.to + ' (' + twAge + ' d ago)' : '');
-        var twM = twLabel.match(/^POS twin-test: ([A-Z]+) \((\d+) bars, ([\d.]+) weeks\) · window (\S+)→(\S+) \((\d+) d ago\)$/);
-        if (twM) twLabel = 'POS check against TradingView: ' + twM[1] + ' · ' + twM[2] + ' readings compared, reports of ' + twM[4] + ' to ' + twM[5] + ' · last comparison ' + twM[6] + ' d ago · open for ' + twM[3] + ' weeks';
-        var st = g.pos_twin.status, cls = st === 'PASSED' ? (twStale ? 'g-warn' : '') : st === 'FAILED' ? 'g-bad' : 'g-warn';
-        h += '<span class="brief-gate ' + cls + '" title="' + esc(twLabel) + '">' + esc(twLabel) + '</span>';
-    }
     var dq = dqmSplit(b.dqm);
     dq.bad.forEach(function (d) { h += '<span class="brief-gate g-bad">DQM · ' + esc(d.feed) + ' ' + esc(d.status) + '</span>'; });
     dq.gap.forEach(function (d) { h += '<span class="brief-gate g-warn" title="' + esc(d.tip) + '">' + esc(d.text) + '</span>'; });
@@ -3935,7 +3924,7 @@ function render(b) {
     if (b.book && b.book.length) {
         var n2 = function (v, d) { return v == null ? '—' : Number(v).toFixed(d == null ? 2 : d); };
         var zc = function (z) { if (z == null) return ''; var a = Math.abs(z); return a >= 2 ? ' class="z-x"' : a >= 1 ? ' class="z-hi"' : ''; };
-        h += '<div class="brief-scroll"><table class="book"><thead><tr><th>CCY</th><th>NOM 10Y</th><th>REAL</th><th>BE</th><th>TP</th><th>TP z</th><th>RFR</th><th>floor bp</th><th title="Nominal 10Y spread vs USD, in percentage points. The small date (MM-DD) is the day of the spread; amber = more than 1 business day behind USD">vs USD %</th><th title="REAL 10Y spread vs USD (market linkers; no CHF linker), in percentage points · same date as the nominal spread · z 252d">REAL vs USD %</th><th>LF z</th><th>COT</th><th style="text-align:left">flags</th></tr></thead><tbody>';
+        h += '<div class="brief-scroll"><table class="book"><thead><tr><th>CCY</th><th>NOM 10Y</th><th>REAL</th><th>BE</th><th>TP</th><th>TP z</th><th>RFR</th><th>floor bp</th><th title="Nominal 10Y spread vs USD, in percentage points. The small date (MM-DD) is the day of the spread; amber = more than 1 business day behind USD">vs USD %</th><th title="REAL 10Y spread vs USD (market linkers; no CHF linker), in percentage points · same date as the nominal spread · z 252d">REAL vs USD %</th><th style="text-align:left">flags</th></tr></thead><tbody>';
         var usdRow = b.book.filter(function (r) { return r.ccy === 'USD'; })[0];
         var estS = ' <span class="spread-date spread-late" title="ESTIMATE, not official data">EST</span>';
         var tpEst = function (r) { return (r.flags || []).some(function (f) { return /^TP .*nowcast/i.test(f); }) ? estS : ''; };   /* CHF: model rows after the last SNB monthly curve */
@@ -3948,13 +3937,12 @@ function render(b) {
                  '</td><td' + fb + '>' + (r.floor_bp == null ? '—' : (r.floor_bp >= 0 ? '+' : '') + n2(r.floor_bp, 1)) +
                  '</td><td>' + (r.vs_usd_bp == null ? '—' : (r.vs_usd_bp >= 0 ? '+' : '−') + Math.abs(r.vs_usd_bp / 100).toFixed(2) + spreadDate(r, usdRow)) +   /* v2.5.8: −1,44 (pp), no −144 bp */
                  '</td><td' + zc(r.real_vs_usd_z) + '>' + (r.real_vs_usd_bp == null ? '—' : (r.real_vs_usd_bp >= 0 ? '+' : '−') + Math.abs(r.real_vs_usd_bp / 100).toFixed(2) + longBrief(r)) +   /* v2.6.1: REAL 10Y − REAL USD (linkers) */
-                 '</td><td' + zc(r.lf_z) + '>' + (r.lf_z == null ? '—' : (r.lf_z >= 0 ? '+' : '') + n2(r.lf_z)) + '</td><td>' + esc(r.cot_state || '—') +
-                 '</td><td class="flags">' + esc((r.flags || []).map(G8EN).join(' · ') || '—') + '</td></tr>';
+                 '</td><td class="flags">' + esc((r.flags || []).filter(notCot).map(G8EN).join(' · ') || '—') + '</td></tr>';
         });
         h += '</tbody></table></div>';
     }
     h += '<ul class="brief-list">';
-    (b.bullets || []).forEach(function (x) { h += '<li><span class="sec">' + esc(G8EN(briefSec(x.sec, b.section_numbering))) + '</span>' + (function (s) { return /^CTF: /.test(s) ? '<span data-ctf="' + esc(s) + '">' + esc(s) + '</span>' : esc(s); })(ctfText(factorText(metalsText(x, G8EN(x.text))))) + '</li>'; });
+    (b.bullets || []).filter(function (x) { return notCot(x.sec); }).forEach(function (x) { h += '<li><span class="sec">' + esc(G8EN(briefSec(x.sec, b.section_numbering))) + '</span>' + (function (s) { return /^CTF: /.test(s) ? '<span data-ctf="' + esc(s) + '">' + esc(s) + '</span>' : esc(s); })(ctfText(factorText(metalsText(x, G8EN(x.text))))) + '</li>'; });
     h += '</ul>';
     if (b.walls && b.walls.length) {
         h += '<div class="brief-walls">';
@@ -3986,10 +3974,8 @@ function render(b) {
     /* header as-of chips (same brief.json) */
     var chips = document.getElementById('asof-chips');
     if (chips) {
-        var pt = g.pos_twin || {}, cls = pt.status === 'PASSED' ? (twStale ? 'g-warn' : '') : pt.status === 'FAILED' ? 'g-bad' : 'g-warn';
-        chips.innerHTML = '<span' + ratesTitle(a) + '>rates <b>' + ratesLabel(a) + '</b></span><span>COT <b>' + esc(a.cot || '—') + '</b></span>' +
+        chips.innerHTML = '<span' + ratesTitle(a) + '>rates <b>' + ratesLabel(a) + '</b></span>' +
             '<span>options <b>' + esc(a.options || '—') + '</b></span><span>metals <b>' + esc(a.metals || '—') + '</b></span>' +
-            '<span class="' + cls + '"' + (twAge != null ? ' title="POS twin test window ended ' + esc(pt.to) + '"' : '') + '>twin POS ' + esc(pt.status || '—') + (twAge != null ? ' · ' + twAge + ' d ago' : '') + '</span>' +
             (age.late ? '<span class="g-bad">BRIEF LATE</span>' : '') +
             (dq.bad.length ? '<span class="g-bad">DQM ' + dq.bad.length + ' feed(s) STALE/DEAD</span>' : '') +
             (dq.gap.length ? '<span class="g-warn" title="' + esc(dq.gap.map(function (d) { return d.text; }).join(' · ')) + '">' + dq.gap.length + ' source paused</span>' : '');

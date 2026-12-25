@@ -180,10 +180,10 @@ class Rest(unittest.TestCase):
             last = [x for x in (ROOT / ("data/MFV_G8_%s.csv" % m)).read_text().splitlines() if x[:4].isdigit()][-1].split(",")
             self.assertAlmostEqual(round(s["mdp_z"], 3), float(last[4]), places=3)
 
-    def test_pos_check_separates_compared_weeks_from_open_weeks(self):
-        self.assertIn("readings compared, reports of", HTML)
-        self.assertIn("' weeks'", HTML)
-
+    def test_pos_check_left_the_page(self):
+        # Orden expresa de Sander, 25-dic-2026: «Sí, quítalo» (COT del Brief y aviso «POS check against TradingView», ya están en POS-G8).
+        # Antes este caso exigía el texto del aviso; ahora exige que no esté.
+        self.assertNotIn("readings compared, reports of", (ROOT / "docs/index.html").read_text(encoding="utf-8"))
     def test_old_option_holes_are_folded(self):
         a = HTML.index("function renderInc(doc)")
         b = HTML.index("function bootInc", a)
