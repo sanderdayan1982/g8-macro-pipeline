@@ -72,7 +72,7 @@ Completa el mandato t683u/t687u (`docs/MANTENIMIENTO_ENZO_t683u.md`), que sigue 
 - **NZD desde GitHub:** la RBNZ lo bloquea. Lo traen el VPS o el Mac.
 - **BCE (€STR y curva EUR) con un día menos:** el BCE a veces responde con la copia del día anterior aunque el dato nuevo ya esté publicado. El sistema lo detecta, pregunta otra vez y vuelve a probar en la pasada US. Si aun así falta: `gh workflow run intraday_fetch.yml -f group=EU`. No toques el lector.
 - **BIS caído (503):** en todas las pasadas, solo el primer paso espera; los demás hacen un intento y entra el fichero completo. No subas tiempos ni reintentos.
-- **Alemania 10Y, 24 y 31 de diciembre:** el Bundesbank no publica esos días. Está en `sources/calendars.csv` (`BBK_PAR_CLOSED`, años 2026 y 2027).
+- **Alemania 10Y y real del euro (`RY_G8_EUR`), 24 y 31 de diciembre:** el Bundesbank no publica esos días. Está en `sources/calendars.csv` (`BBK_PAR_CLOSED`, años 2026 y 2027).
 - **España 10Y:** el Banco de España publica con 2 días y a veces más. Abre su fichero: si su última fila es la nuestra, es espera. El spread ES−DE se cierra con él.
 - **CAD 2Y:** entra en la pasada US (`fetch_cad_2y.py`) y otra vez por la noche con el motor ACM.
 - **ACM de USD un día por detrás de las letras:** normal. Las letras vienen del Tesoro el mismo día; el 5Y y el 10Y del ACM vienen de FRED al día siguiente.
@@ -165,3 +165,14 @@ Orden de Sander: «todos los cambios que hagan ellos deberían entrar en los das
 Los cambios leídos están en `data/_ingest/policy_decisions_auto.csv` y la prueba de cada consulta en `data/_ingest/policy_check_log.jsonl`. Solo crecen: no los edites ni los borres.
 
 **Regla para todos los dashboards:** si encuentras un dato oficial que espera a que alguien lo escriba o lo apruebe, dilo en el informe: hay que automatizarlo.
+
+## 15. Líneas swap de la Fed: entran solas (desde el 25-dic-2026)
+
+`scripts/swpt_catchup.py` corre en las cinco pasadas de intradía. Solo consulta si el dato del miércoles ya debía estar publicado (jueves 16:30 de Nueva York) y aún falta. Si la Fed retrasa la publicación, sigue mirando hasta que aparece.
+
+- **No lances `swpt_update.yml` a mano** salvo que `actions__fetch_swpt.json` lleve dos días con error.
+- El timer del VPS (`g8-swpt-weekly`) puede seguir activo o apagado: el que llega segundo encuentra el dato y no hace nada. Dile a Sander en tu informe en qué estado está.
+
+## 16. Canadá: real y breakeven son del bono largo
+
+El Banco de Canadá no publica un bono indexado a 10 años. `REAL10` y `BE10` de `RY_G8_CAD.csv` son del bono largo (RRB 2050) y **no suman** con el nominal a 10 años. No es un error y no hay que «cuadrarlo». Nunca calcules «real = nominal − breakeven» con Canadá.

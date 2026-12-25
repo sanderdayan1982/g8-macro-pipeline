@@ -3,8 +3,8 @@
 Dashboard de **composición macro** del Sistema Institucional G8 de Sander: atribución del tramo largo, fontanería monetaria doméstica, metales, opciones y exposición al factor USD.
 
 - **Dashboard:** [g8-institutional.netlify.app](https://g8-institutional.netlify.app/)
-- **Interfaz actual:** `docs/index.html`, **v2.9.3**.
-- **Documentación revisada:** 24-dic-2026. La numeración de esta página sigue los títulos visibles del dashboard, no los identificadores históricos de las actas.
+- **Interfaz actual:** `docs/index.html`, **v2.9.4**.
+- **Documentación revisada:** 25-dic-2026. La numeración de esta página sigue los títulos visibles del dashboard, no los identificadores históricos de las actas.
 - **Universo:** USD, EUR, GBP, JPY, AUD, NZD, CAD y CHF; oro y plata en sus bloques propios.
 
 > **Función del dashboard:** aportar contexto de composición para formar y revisar la tesis macro. **No es un paso adicional del embudo ni una señal de entrada.** El embudo operativo vive en TradingView: RISK-G8 → XCCY/PSI → Curva/RTF10 → POL → IYDT → POS → FFVA → cockpit. Los walls aportan contexto/permiso (Gate 0), nunca el disparador de ejecución.

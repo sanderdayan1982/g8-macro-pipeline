@@ -1,0 +1,128 @@
+"""v2.9.4 · 25-dic-2026. Tercera auditoría de Astra y orden de Sander: «QUE REMEDIO MIJO , ARREGLA A VER SI DE VERDAD SE ARREGLA»,
+«UN ERROR EN EL DASHBOARD SE ARRASTRA HASTA LA COMPARACION DE DIVISAS». Acta: ACTA_AUDITORIA_V294.md."""
+import json
+import re
+import subprocess
+import unittest
+from pathlib import Path
+
+from tests.test_legibilidad_v293 import EST, HTML, node, sample
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def board(j, est, expr):
+    a = HTML.index("                var ORDER8 = [")
+    b = HTML.index("                function render(j) {", a)
+    pre = ("var estTails=%s, RED='r', MUTE='m', AMBER='a';function esc(s){return String(s==null?'':s);}"
+           "function nz(x){return x!=null&&isFinite(x);}" % json.dumps(est))
+    return node(pre + HTML[a:b] + "var J=%s;process.stdout.write(JSON.stringify(%s));" % (json.dumps(j), expr))
+
+
+def js(name_from, name_to, expr, pre=""):
+    a = HTML.index(name_from)
+    b = HTML.index(name_to, a)
+    return json.loads(subprocess.check_output(["node", "-e", pre + HTML[a:b] + "process.stdout.write(JSON.stringify(%s));" % expr], text=True))
+
+
+class Canada(unittest.TestCase):
+    def test_the_maturities_really_differ(self):
+        head, *rows = [x for x in (ROOT / "data/RY_G8_CAD.csv").read_text().splitlines()]
+        self.assertIn("not 10Y", head)
+        _, nom, real, be = rows[-1].split(",")
+        self.assertGreater(abs(float(nom) - float(real) - float(be)), 0.1, "si algún día cuadra, hay que revisar la etiqueta")
+
+    def test_every_long_bond_figure_says_so(self):
+        self.assertGreaterEqual(HTML.count("longTag(c)"), 4)                 # §01: REAL, BE y sus dos diferenciales
+        self.assertEqual(HTML.count("longBrief(r)"), 3)                      # §00: REAL, BE y REAL vs USD
+        out = js("var LONG_CAD", "function cpiTag", "[longTag('CAD'),longTag('USD')]")
+        self.assertIn("LONG BOND", out[0])
+        self.assertEqual(out[1], "")
+        self.assertIn("long bond</div>", board(sample(), EST, "board(J)"))
+
+
+class Ctf(unittest.TestCase):
+    def j(self):
+        j = sample()
+        for c in j["currencies"]:
+            j["currencies"][c]["avail"] = "OK"
+        j["currencies"]["GBP"]["avail"] = j["currencies"]["AUD"]["avail"] = "NO_DATA"
+        return j
+
+    def test_no_data_is_never_painted_as_off(self):
+        out = board(self.j(), EST, "board(J)")
+        self.assertIn("0 on of 5 evaluated · no data: GBP, AUD · CHF reading only", out)
+        self.assertEqual(out.count(">NO DATA<"), 2)
+        self.assertEqual(out.count(">OFF<"), 5)
+        self.assertEqual(out.count("reading only</span>"), 1)
+
+    def test_brief_counts_the_same(self):
+        f = lambda t: js("function ctfText(t)", "function ratesTitle", "ctfText(%s)" % json.dumps(t))
+        self.assertEqual(f("CTF ON: none · ΔTP22 USD -1 · not evaluated: GBP(NO_DATA), AUD(NO_DATA)"),
+                         "CTF: 0 on of 5 evaluated · ΔTP22 USD -1 · no data: GBP, AUD · CHF reading only")
+        self.assertEqual(f("CTF ON: USD, JPY · ΔTP22 USD +25"), "CTF: 2 on of 7 evaluated (USD, JPY) · ΔTP22 USD +25 · CHF reading only")
+        self.assertEqual(f("f USD 21 s."), "f USD 21 s.")
+
+
+class Headline(unittest.TestCase):
+    def test_estimate_keeps_its_mark_and_shows_the_official_extreme(self):
+        j = sample()
+        j["currencies"]["JPY"]["d_nom"] = -3.0
+        out = board(j, EST, "board(J)")
+        tile = re.search(r"Yield down most vs G8</span><b>(.*?)</b><i>(.*?)</i>", out)
+        self.assertIn("GBP", tile.group(1))
+        self.assertIn("ᵉ", tile.group(1))
+        self.assertIn("official data only (7): JPY", tile.group(2))
+        up = re.search(r"Yield up most vs G8</span><b>(.*?)</b>", out).group(1)
+        self.assertNotIn("ᵉ", up)
+
+    def test_australian_real_and_breakeven_carry_the_estimate_mark(self):
+        f = lambda d: js("function estLeg(d)", "function asOfLine(d)", "estLeg(%s)" % json.dumps(d))
+        self.assertIn(">EST<", f({"est": {"rba": "2026-12-16"}, "nomAsOf": "2026-12-23"}))
+        self.assertEqual((f({}), f({"est": {"rba": "x"}, "estNom": {"errBe": 1}})), ("", ""))
+        self.assertEqual(HTML.count("estLeg(d) + longTag(c)"), 2)
+
+    def test_same_rounding_as_the_technical_detail(self):
+        bp = js("function bp(x)", "function pc(x)", "[-12.5,-3.5,-7.5,2.5,-0.4].map(bp)", "function nz(x){return x!=null&&isFinite(x);}")
+        sg = js("function sgn(x, d)", "function bNum", "[-12.5,-3.5,-7.5,2.5,-0.4].map(function(x){return sgn(x,0).replace('−','-');})")
+        self.assertEqual(bp, sg)
+
+    def test_old_official_figures_show_their_date(self):
+        f = lambda d: js("function oldDate(", "/* v2.9.4: how many", "oldDate(%s,'2026-12-24','Term premium')" % json.dumps(d), "function esc(s){return String(s);}")
+        self.assertIn("12-04", f("2026-12-04"))
+        self.assertIn("spread-late", f("2026-12-16"))
+        self.assertEqual((f("2026-12-22"), f("2026-12-24"), f(None)), ("", "", ""))
+
+
+class Rest(unittest.TestCase):
+    def test_invalid_metal_regime_goes_first_and_is_not_green(self):
+        self.assertIn("dataStale || regInvalid ? C.mute : b.col", HTML)
+        self.assertIn("(regInvalid ? 'NOT VALID' : b.lbl)", HTML)
+        self.assertIn("mkStat('MDP-Z', fmt(pubZ, 2), regInvalid ? C.mute : b.col)", HTML)
+
+    def test_silver_reads_the_same_in_every_place(self):
+        st = json.loads((ROOT / "data/MFV_G8_state.json").read_text())
+        for m in ("XAU", "XAG"):
+            s = st.get(m) or st["metals"][m]
+            last = [x for x in (ROOT / ("data/MFV_G8_%s.csv" % m)).read_text().splitlines() if x[:4].isdigit()][-1].split(",")
+            self.assertAlmostEqual(round(s["mdp_z"], 3), float(last[4]), places=3)
+
+    def test_pos_check_separates_compared_weeks_from_open_weeks(self):
+        self.assertIn("readings compared, reports of", HTML)
+        self.assertIn("' weeks'", HTML)
+
+    def test_old_option_holes_are_folded(self):
+        a = HTML.index("function renderInc(doc)")
+        b = HTML.index("function bootInc", a)
+        pre = "var el={innerHTML:''},document={getElementById:function(){return el;}};function escInc(s){return String(s);}function G8EN(s){return s;}"
+        run = lambda d: json.loads(subprocess.check_output(["node", "-e", pre + HTML[a:b] + "renderInc({sessions:[{session:%s,label:'incomplete',products:['EUU']}]});process.stdout.write(JSON.stringify(el.innerHTML));" % d], text=True))
+        old, new = run("'2026-12-03'"), run("new Date(Date.now()-86400000).toISOString().slice(0,10)")
+        self.assertIn("⚠ Session", new)
+        self.assertNotIn("<details", new)
+        self.assertIn("Past incidents: 1", old)
+        self.assertIn("Session 2026-12-03", old)
+        self.assertNotIn("⚠", old)
+
+
+if __name__ == "__main__":
+    unittest.main()
