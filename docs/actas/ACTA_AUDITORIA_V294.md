@@ -36,4 +36,12 @@ Pruebas: `tests/test_auditoria_v294.py`, `tests/test_swpt_catchup.py`. No se ha 
 
 **Orden literal de Sander (25-dic-2026):** «MUESTRA LA ESTIMACION Y QUE SE SEPA QUE ES ESTIMACION , NO DATA NO APLICA YA QUE SI HAY DATA LO QUE ES ESTIMADO ASI QUE MENCIONANDOLO ES HONESTO Y SUFICIENTE CREO YO».
 
-Sin dato oficial reciente, §01-b y §00 muestran «ESTIMATE · BELOW / ABOVE / TOO CLOSE TO CALL» con la prima estimada, su error y el umbral publicado. «NO DATA» queda solo si tampoco hay estimación. La estimación no enciende la alerta: ON/OFF, Telegram y el motor siguen con dato oficial. El test `test_no_data_is_never_painted_as_off` se adapta por esta orden: ahora prueba el caso sin estimación.
+Sin dato oficial reciente, §01-b y §00 muestran «EST · BELOW / ABOVE / TOO CLOSE TO CALL» con la prima estimada, su error y el umbral publicado. «NO DATA» queda solo si tampoco hay estimación. La estimación no enciende la alerta: ON/OFF, Telegram y el motor siguen con dato oficial. El test `test_no_data_is_never_painted_as_off` se adapta por esta orden: ahora prueba el caso sin estimación.
+
+**Segunda orden literal (25-dic-2026):** «TODOS LOS VALORES ESTIMADOS DENTRO DEL DASHBOARD SE DICEN , SE LES PONE : EST».
+
+- Una sola marca en toda la página, «EST», junto al número. Desaparece la «ᵉ». `argos_rates.py` acepta las dos.
+- **Franco suizo:** la prima y la senda de tipos posteriores a la última curva mensual del SNB (`QUALITY` con NOWCAST) son estimadas y no lo decían en §00, §01, §01-b, §03 ni en la ficha de pares. Ahora sí. En el gráfico de §03 la cola estimada va aparte, punteada y con su fecha de inicio.
+- La ficha de pares ya no usa esas cifras del franco en la mediana «de las divisas con dato oficial».
+- `PROXY`, `LONG BOND` y `CPI y/y` no cambian: son datos medidos de otro instrumento, no estimaciones.
+- La ficha fija de `tests/test_argos_rates.py` cambia por esta orden: solo la marca de estimación del franco, ningún número.

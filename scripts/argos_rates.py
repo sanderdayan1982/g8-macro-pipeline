@@ -221,8 +221,9 @@ def _deltas(td):
 
 def _s01b_cell(td):
     raw = _text(td)
-    est = "ᵉ" in td or "ᵉ" in raw
-    core = raw.replace("ᵉ", "").strip()
+    # 25-dic-2026: la página escribe «EST» junto al número (orden de Sander); «ᵉ» es la marca anterior
+    est = "ᵉ" in raw or bool(re.search(r"\bEST\b", raw))
+    core = re.sub(r"ᵉ|\s*\bEST\b", "", raw).strip()
     if core in MISSING or core == "":
         return "UNAVAILABLE", est
     if re.fullmatch(r"[+-]?\d+", core):

@@ -457,13 +457,21 @@
         const s = feed.series;
         const color = CCY_COLOR[feed.ccy] || COLORS.gold;
 
+        // v2.9.5: the estimated tail is drawn apart (dotted, amber) and named EST
+        const firstEst = feed.estTail ? s.dates.length - feed.estTail : -1;
+        const cutAt = firstEst > 0 ? firstEst : s.dates.length;
         const traces = [{
-            x: s.dates, y: s.values, type: 'scatter', mode: 'lines',
+            x: s.dates.slice(0, cutAt), y: s.values.slice(0, cutAt), type: 'scatter', mode: 'lines',
             name: `${feed.ccy} TP 10Y`,
             line: { color: color, width: 1.8 },
             fill: 'tozeroy', fillcolor: hexToRgba(color, 0.08),
             hovertemplate: `<b>${feed.ccy} TP 10Y</b><br>%{x|%Y-%m-%d}<br>%{y:+.2f}%<extra></extra>`
         }];
+        if (firstEst > 0) traces.push({
+            x: s.dates.slice(firstEst - 1), y: s.values.slice(firstEst - 1), type: 'scatter', mode: 'lines',
+            name: `${feed.ccy} TP 10Y EST`, line: { color: '#ff8c42', width: 1.8, dash: 'dot' },
+            hovertemplate: `<b>${feed.ccy} TP 10Y EST</b><br>%{x|%Y-%m-%d}<br>%{y:+.2f}% EST<extra></extra>`
+        });
 
         const layout = {
             ...PLOTLY_BASE_LAYOUT,
@@ -475,7 +483,10 @@
             },
             /* v5.7: '%Y' on semi-annual auto ticks printed every year twice (2022 2022 2023 …) */
             xaxis: { ...PLOTLY_BASE_LAYOUT.xaxis, type: 'date', tickformat: '%Y', dtick: 'M12' },
-            showlegend: false
+            showlegend: false,
+            annotations: firstEst > 0 ? [{ xref: 'paper', yref: 'paper', x: 0.99, y: 0.98, xanchor: 'right', showarrow: false,
+                font: { color: '#ff8c42', size: 12 },
+                text: `EST since ${formatDate(s.dates[firstEst])}: last value ${s.values[s.values.length - 1].toFixed(2)}% EST (dotted)` }] : []
         };
         plotInto('chart-acm', traces, layout, PLOTLY_CONFIG);
 
@@ -495,7 +506,7 @@
             const lastDate = formatDate(s.dates[n - 1]);
             footerEl.innerHTML =
                 `<b style="color:${color}">${feed.ccy}</b> · ` +
-                `TP <b style="color:${color}">${latest >= 0 ? '+' : ''}${latest.toFixed(2)}%</b> · ` +
+                `TP <b style="color:${color}">${latest >= 0 ? '+' : ''}${latest.toFixed(2)}%${firstEst > 0 ? ' EST' : ''}</b> · ` +
                 ((isFinite(fit) && isFinite(rn))
                     ? `Yield ${fit.toFixed(2)}% = RN ${rn.toFixed(2)}% + TP ${latest.toFixed(2)}% · ` : '') +
                 `Z 252D <b>${z >= 0 ? '+' : ''}${z.toFixed(2)}σ</b> · ` +

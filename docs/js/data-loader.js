@@ -476,11 +476,15 @@
             // v5.7 (audit 2026-09-24): the model order comes from the file, not from a hardcoded
             // "K=5" label — every ACM_G8_*.csv carries QUALITY=ACM_K3_<n>m today (CAD included).
             if (rows && rows.length) {
+                // v2.9.5: number of rows at the end of the file that are estimates (QUALITY NOWCAST)
+                let tail = 0;
+                while (tail < rows.length && /NOWCAST/i.test(String(rows[rows.length - 1 - tail].quality || ''))) tail++;
+                out[key].estTail = tail;
                 const q0 = String(rows[rows.length - 1].quality || '');
                 const mk = q0.match(/ACM_K(\d)(?:_(\d+)m)?/i);
                 if (mk) {
                     out[key].kLabel = 'ACM K=' + mk[1] + (mk[2] ? ' · ' + mk[2] + 'm sample' : '') +
-                        (/NOWCAST/i.test(q0) ? ' · NOWCAST tail' : '') + (/SHORT/i.test(q0) ? ' · short sample' : '') +
+                        (/NOWCAST/i.test(q0) ? ' · EST tail' : '') + (/SHORT/i.test(q0) ? ' · short sample' : '') +
                         (/FFILL/i.test(q0) ? ' · last row uses a curve carried forward (ffill)' : '');   // acta P-3
                     if (key !== 'nzd' && key !== 'chf') out[key].source = 'G8 ACM K=' + mk[1];
                 }
@@ -497,7 +501,7 @@
             if (key === 'chf' && rows && rows.length) {
                 const q = String(rows[rows.length - 1].quality || '');
                 if (!q) { out[key].series = null; out[key].source = 'UNAVAILABLE (no current SNB fit)'; out[key].label = 'CHF ACM 10Y TP — UNAVAILABLE'; }
-                else { out[key].source = 'G8 ACM K=3 (SNB rendeiduebd 1988+)' + (/nowcast/i.test(q) ? ' · nowcast tail' : ''); out[key].label = 'CHF ACM 10Y TP'; }
+                else { out[key].source = 'G8 ACM K=3 (SNB rendeiduebd 1988+)' + (/nowcast/i.test(q) ? ' · EST tail' : ''); out[key].label = 'CHF ACM 10Y TP'; }
             }
             // P-9: ninguna serie ACM cuyo último dato tenga más de un mes se pinta como vigente
             const ser = out[key].series;
