@@ -31,6 +31,14 @@
         return x.state === 'OVERDUE' && x.cause === 'CONSULTADA_SIN_NOVEDAD' && !!x.have_max && !!x.expected_obs &&
             weekdays(x.have_max, x.expected_obs) === (/^weekly/.test(x.publication_frequency || '') ? 5 : 1);   /* 25 Dec 2026: one missing WEEKLY release is also one release (Fed H.4.1 delayed by a holiday) */
     }
+    /* 25 Dec 2026: the table says the same as the summary line, and why. */
+    function wording(x, g) {
+        if (g.waiting.some(function (y) { return y.file === x.file; })) return ['WAITING', x.reason ? tr(x.reason) :
+            x.publication_frequency === 'derived' ? 'Calculated from other sources and already at the last date they allow. It moves when the late one arrives.' :
+            'Asked after its publication time and the source had nothing new. If a second release is missing it goes to TO CHECK.'];
+        if (g.retry.some(function (y) { return y.file === x.file; })) return ['RETRY', x.reason ? tr(x.reason) : 'Data on its expected date. Only the last attempt failed.'];
+        return [x.status, tr(x.reason) || '—'];
+    }
     function split(issues) {
         var retry = (issues || []).filter(isRetry), waiting = (issues || []).filter(isWaiting);
         return { retry: retry, waiting: waiting,
@@ -90,7 +98,7 @@
         var table = document.createElement('table');
         table.className = 'attr-table';
         var rows = [['Source / output', 'State', 'Last observation', 'Expected', 'Publication / fallback', 'Reason / evidence']].concat(
-            (report.feeds || []).map(function (x) { return [x.file, x.status, x.have_max || '—', x.expected_obs || 'no exact calendar', (x.publication_frequency || '—') + (x.slow_fallback ? ' · LAST RESORT' : '') + (x.frequency_note ? ' · ' + tr(x.frequency_note) : ''), (tr(x.reason) || '—') + (x.evidence_expires_utc ? ' · Check again before ' + x.evidence_expires_utc : '')]; }));
+            (report.feeds || []).map(function (x) { var w = wording(x, groups); return [x.file, w[0], x.have_max || '—', x.expected_obs || 'no exact calendar', (x.publication_frequency || '—') + (x.slow_fallback ? ' · LAST RESORT' : '') + (x.frequency_note ? ' · ' + tr(x.frequency_note) : ''), w[1] + (x.evidence_expires_utc ? ' · Check again before ' + x.evidence_expires_utc : '')]; }));
         rows.forEach(function (r, i) {
             var tr = document.createElement('tr');
             r.forEach(function (value) { var td = document.createElement(i ? 'td' : 'th'); td.textContent = value; tr.appendChild(td); });

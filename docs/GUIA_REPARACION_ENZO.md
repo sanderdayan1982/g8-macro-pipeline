@@ -176,3 +176,9 @@ Los cambios leídos están en `data/_ingest/policy_decisions_auto.csv` y la prue
 ## 16. Canadá: real y breakeven son del bono largo
 
 El Banco de Canadá no publica un bono indexado a 10 años. `REAL10` y `BE10` de `RY_G8_CAD.csv` son del bono largo (RRB 2050) y **no suman** con el nominal a 10 años. No es un error y no hay que «cuadrarlo». Nunca calcules «real = nominal − breakeven» con Canadá.
+
+## 17. Si tocas docs/js o docs/css, pon la huella
+
+La página pide cada programa con la huella de su contenido (`js/health.js?v=…`). Si cambias un fichero de `docs/js` o `docs/css`, ejecuta `python3 scripts/tools/stamp_assets.py` y sube también `docs/index.html`. Si se te olvida, falla `tests/test_reauditoria_v296.py`. Sin la huella, el navegador de Sander usaría hasta 24 horas el programa viejo.
+
+**Curvas GBP en Navidad:** entre el 21-dic y el 4-ene la BoE no publica. `fetch_gbp_bills` ya lo sabe por `sources/calendars.csv` y no debe salir en rojo. Si falla en esas fechas, es otra cosa: míralo. Cada año hay que añadir las fechas de la pausa cuando la BoE las anuncie.

@@ -120,6 +120,24 @@ USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36
 # covering a long bank-holiday weekend without false alarms.
 STALENESS_LIMIT_DAYS = 7
 
+
+def nothing_due(newest: str, now: datetime) -> Optional[str]:
+    """Fecha de la última curva EXIGIBLE según el calendario oficial del repo (festivos GB y pausa navideña de la BoE,
+    sources/calendars.csv) si el dato más reciente ya la alcanza; None si falta alguna. Es la misma regla que usa
+    Salud: durante la pausa oficial una curva de más de 7 días no es un fallo de descarga. Si el calendario no se
+    puede leer devuelve None y manda el límite de días, como antes."""
+    try:
+        from g8common import freshness as _fresh
+        rules, params, outputs, cals = _fresh.load_config(str(Path(__file__).resolve().parent.parent))
+        out = next(o for o in outputs if o["file"] == "GBP_BILL_10Y.csv")
+        rule, param = rules[out["rule_id"]], params[out["rule_id"]]
+        have = datetime.strptime(newest, "%Y%m%d").date()
+        r = _fresh.evaluate(out, rule, param, cals, now, {have}, evidence_available=False)
+        return r["expected_obs"] if r["expected_obs"] and not r["missing"] else None
+    except Exception as exc:  # noqa: BLE001 — sin calendario no se perdona nada
+        print(f"FRESHNESS WARN: calendario no disponible ({exc}); manda el límite de días.", file=sys.stderr)
+        return None
+
 # Which sheet inside each XLSX holds the spot curve we want
 SPOT_CURVE_SHEET = "4. spot curve"
 
@@ -592,6 +610,9 @@ def main() -> int:
             age_days = None
         if age_days is None:
             print(f"FRESHNESS WARN: could not parse newest 10Y date '{newest}'.", file=sys.stderr)
+        elif age_days > STALENESS_LIMIT_DAYS and nothing_due(newest, today.replace(tzinfo=timezone.utc)):
+            print(f"Freshness OK: newest 10Y gilt {newest} ({age_days}d old): last curve due by the official "
+                  f"BoE calendar (holidays / Christmas pause). Nothing was due since.")
         elif age_days > STALENESS_LIMIT_DAYS:
             stale = True
             _ctx.fail("fuente sin actualizar: el 10Y más reciente es %s (%d días, límite %d)"
