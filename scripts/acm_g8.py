@@ -437,6 +437,50 @@ NOWCAST_10Y = {"CHF": "CHF_NOM_10Y.csv"}
 DAILY_FRED_EXTRA = {
     "USD": {5: "DGS5", 10: "DGS10"},
 }
+# 25 Dec 2026 (owner's order): FRED republishes the Treasury par curve one or two sessions later, so the USD premium lagged the
+# yield. FRED history stays; only Treasury days AFTER the last FRED day are added, with both tenors present, and only while
+# the two sources agree on their common days (1242 of 1242 identical, 2022-2026). If the Treasury fails, FRED alone is used.
+TREASURY_TAIL = {"USD": {5: "5 Yr", 10: "10 Yr"}}
+TREASURY_CSV = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
+                "{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv")
+
+
+def treasury_tail(ccy, cols, today=None):
+    want = TREASURY_TAIL.get(ccy)
+    if not want or any(t not in cols or not len(cols[t]) for t in want):
+        return cols
+    try:
+        today = pd.Timestamp(today) if today is not None else pd.Timestamp.today().normalize()
+        last = min(cols[t].index[-1] for t in want)
+        parts = []
+        for year in sorted({last.year, today.year}):
+            df = pd.read_csv(io.StringIO(_http_get(TREASURY_CSV.format(year=year), timeout=40)))
+            if len(df):
+                parts.append(df.set_index(pd.to_datetime(df["Date"], format="%m/%d/%Y"))[list(want.values())])
+        ust = pd.concat(parts).apply(pd.to_numeric, errors="coerce").dropna().sort_index()
+        ust = ust[~ust.index.duplicated(keep="last")]
+        for t, name in want.items():
+            both = pd.concat([cols[t], ust[name]], axis=1, keys=["fred", "ust"]).dropna().tail(20)
+            if len(both) < 5 and last.year == today.year and today.dayofyear > 15:
+                raise ValueError("fewer than 5 common days")
+            if len(both) and (both["fred"] - both["ust"]).abs().max() > 0.005:
+                raise ValueError(f"{name} differs from FRED on common days")
+        new = ust[(ust.index > last) & (ust.index <= today)]
+        new = new[((new > -4) & (new < 20)).all(axis=1)]
+        if not len(new):
+            return cols
+        out = dict(cols)
+        for t, name in want.items():
+            old = cols[t]
+            add = new[name]
+            out[t] = pd.concat([old, add[~add.index.isin(old.index)]]).sort_index()
+        print(f"    [{ccy}] FRED to {last.date()}; Treasury adds " + ", ".join(str(d.date()) for d in new.index))
+        return out
+    except Exception as e:                                         # noqa: BLE001
+        print(f"::warning title=Treasury tail::{ccy}: {e}; FRED only")
+        return cols
+
+
 DAILY_SOURCE_EXTRA = {
     "CAD": {2:  lambda: fetch_valet_group("bond_yields_benchmark", "BD.CDN.2YR.DQ.YLD"),
             5:  lambda: fetch_valet_group("bond_yields_benchmark", "BD.CDN.5YR.DQ.YLD"),
@@ -665,6 +709,7 @@ def build_daily_panel(ccy):
     for tenor, sid in DAILY_FRED_EXTRA.get(ccy, {}).items():
         start = (pd.Timestamp.today() - pd.DateOffset(years=5)).strftime("%Y-%m-%d")
         cols[tenor] = fetch_fred(sid, start)
+    cols = treasury_tail(ccy, cols)
     cutoff = pd.Timestamp.today() - pd.DateOffset(years=5)
     for tenor, fname in DAILY_DV_FILES.get(ccy, {}).items():          # v2.3 NZD
         s = load_dv(fname)
