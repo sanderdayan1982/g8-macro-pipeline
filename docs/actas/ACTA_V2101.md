@@ -11,7 +11,7 @@ Origen: auditoría externa de la v2.10.0 (8,6/10), entregada por Sander el 25-di
 | 26-ene-2026 | 91282CGH8 | 5 años | 2 años |
 | 25-feb-2025 | 91282CGQ8 | 7 años | 5 años |
 
-La historia se ha reconstruido desde el inicio. Una misma subasta (fecha y código) solo puede estar una vez. Cambian cinco lecturas: 5Y 25-nov-2025, 2Y 26-may-2026, 5Y 24-jun-2026 y 5Y 26-ago-2026, y la de cada operación recolocada. **Las siete lecturas vigentes no cambian.**
+La historia se ha reconstruido desde el inicio. Una misma subasta (fecha y código) solo puede estar una vez. Cambian cuatro lecturas pasadas: 5Y 25-nov-2025, 2Y 26-may-2026, 5Y 24-jun-2026 y 5Y 26-ago-2026. Las dos operaciones recolocadas pasan a leerse en su plazo. **Las siete lecturas vigentes no cambian.**
 
 **2. Aviso de la cola del repo.** Esperaba 6,5 días. Ahora sigue el calendario de la Fed de Nueva York (`US_REPO` en `sources/calendars.csv`), con un día de gracia: `repo_next_due_utc`.
 
