@@ -103,14 +103,14 @@ function render(doc, nowMs) {
         (L.length ? '<span style="color:' + GOLD + ';font-weight:700">TO CHECK</span> ' + esc(L.join(' · ')) : '<span style="color:' + GREEN + ';font-weight:700">UP TO DATE</span>') +
         '</span><span class="dqm-ts">read ' + esc((doc.generated_utc || '').replace('T', ' ').slice(0, 16)) + ' UTC</span></div>';
     h += '<div class="uf-grid ud-grid">' +
-        tile('Last auction of each maturity · ' + md(days[0]) + ' to ' + md(last), n('STRONGER') + ' stronger', n('MIXED') + ' mixed · ' + n('WEAKER') + ' weaker · vs usual, of ' + A.length) +
+        tile('Last auction of each maturity', n('STRONGER') + ' stronger', n('MIXED') + ' mixed · ' + n('WEAKER') + ' weaker · of ' + A.length + ' · ' + md(days[0]) + ' to ' + md(last)) +
         tile('10Y auction · ' + md(ten.date), num(ten.btc, 2) + ' ×', 'usual ' + num(ten.btc_avg, 2) + ' · dealers kept ' + num(ten.dealer, 0) + '% (usual ' + num(ten.dealer_avg, 0) + '%)') +
         tile('Dealers hold · all maturities', '$' + num(tot.net_bn, 0) + ' bn', sgn(tot.chg4w_bn, 0) + ' bn in 4 weeks · p' + (ok(tot.pctile) ? tot.pctile : '—')) +
         tile('Fullest shelf', esc(ext.bucket || '—') + (ok(ext.pctile) ? ' · p' + ext.pctile : ''), '$' + num(ext.net_bn, 0) + ' bn · ' + sgn(ext.chg4w_bn, 0) + ' bn in 4 weeks') +
         tile('Next auctions', next.length ? next.slice(0, 3).map(function (x) { return x.tenor.replace('-Year', 'Y'); }).join(' · ') : '—',
             next.length ? next.slice(0, 3).map(function (x) { return md(x.date) + (ok(x.size_bn) ? ' $' + num(x.size_bn, 0) + ' bn' : ''); }).join(' · ') : 'none announced yet') + '</div>';
     h += auctions(doc) + '<div style="height:14px"></div>' + dealers(doc) +
-        (newer.length ? '<div class="attr-sub">Dealer positions end on ' + md(d.as_of) + '. Later auctions (' + esc(newer.join(', ')) + ') are not in them yet: do not use them to judge who kept those bonds.</div>' : '') +
+        (newer.length ? '<div class="attr-note">Dealer positions end on ' + md(d.as_of) + '. Later auctions (' + esc(newer.join(', ')) + ') are not in them yet: do not use them to judge who kept those bonds.</div>' : '') +
         '<div style="height:14px"></div>' + repo(doc);
     return h + '<div class="attr-note">How to read it, yield and dollar together: US yields up with weaker auctions, and dealers fuller in a week that already includes them = buyers may be missing, a poor support for the dollar. ' +
         'US yields up with strong auctions does not say why they rose: buyers often come because the yield is already higher. For the reason, look at the rate path and the term premium in §01 and §03. ' +
