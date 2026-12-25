@@ -70,5 +70,16 @@ class HealthTable(unittest.TestCase):
         self.assertIn("out = 'newest ' + out +", HTML)
 
 
+class PrivateAudit(unittest.TestCase):
+    """Auditoría privada de las 04:00: rótulos que afirmaban más de lo que el dato dice."""
+
+    def test_open_interest_does_not_name_a_buyer(self):
+        self.assertNotIn("new money", HTML)
+        self.assertIn("price and OI fit new ' + ccy + ' longs'", HTML)
+
+    def test_the_header_clock_says_what_it_is(self):
+        self.assertIn(">LAST PIPELINE RUN<", HTML)
+
+
 if __name__ == "__main__":
     unittest.main()

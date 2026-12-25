@@ -427,7 +427,7 @@
         </div>
         <div class="header-right">
             <div class="status-block">
-                <span class="status-label">LAST UPDATE</span>
+                <span class="status-label">LAST PIPELINE RUN</span>
                 <span class="status-value" id="last-update">—</span>
             </div>
             <div class="status-block">
@@ -3553,8 +3553,8 @@ function ivTitle(d) {
     return d.mode + ', ' + d.exp1 + ' (' + d.dte1 + ') / ' + exp2 + ', ' + d.und1 + ', ' + d.n1 + '/' + (d.n2 == null ? '—' : d.n2);
 }
 function flujo(ccy, q) {
-    if (q === 'DINERO_NUEVO_COMPRADOR') return 'new money buying ' + ccy;
-    if (q === 'DINERO_NUEVO_VENDEDOR') return 'new money selling ' + ccy;
+    if (q === 'DINERO_NUEVO_COMPRADOR') return 'price and OI fit new ' + ccy + ' longs';
+    if (q === 'DINERO_NUEVO_VENDEDOR') return 'price and OI fit new ' + ccy + ' shorts';
     if (q === 'CIERRE_CORTOS') return ccy + ' short covering';
     if (q === 'LIQUIDACION_LARGOS') return ccy + ' long liquidation';
     if (q === 'OI_PLANO') return 'flat OI';

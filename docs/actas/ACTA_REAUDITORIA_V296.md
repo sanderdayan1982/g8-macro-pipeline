@@ -10,4 +10,6 @@
 
 **5. Rendimiento real EUR (se esperaba el 24 y luego el 23).** Correcto: el Bundesbank no publicó el 24-dic; la expectativa sale del calendario, no de un dato nuevo.
 
+**6. Auditoría privada de las 04:00 (rótulos).** «new money buying/selling» pasa a «price and OI fit new … longs/shorts»: el interés abierto no identifica quién inicia. El reloj de la cabecera se llama LAST PIPELINE RUN. En la ficha de pares (repo privado): «PARTIAL CHECK · NO OBJECTION» con la fecha del cierre y lo que se comprueba; aviso cuando las dos divisas acaban en días distintos; «vs G8 median»; E21 con su ventana de 21 sesiones; fecha de beta y volatilidad. El régimen RISK sigue fuera de la ficha por orden de Sander del 25-dic. Alinear las ventanas y unificar la referencia relativa quedan para el rediseño de la ficha, después de la matriz de escenarios.
+
 Sin cambios de motor, votos, pesos, umbrales ni señales.
