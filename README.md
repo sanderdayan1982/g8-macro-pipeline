@@ -3,7 +3,7 @@
 Dashboard de **composición macro** del Sistema Institucional G8 de Sander: atribución del tramo largo, fontanería monetaria doméstica, metales, opciones y exposición al factor USD.
 
 - **Dashboard:** [g8-institutional.netlify.app](https://g8-institutional.netlify.app/)
-- **Interfaz actual:** `docs/index.html`, **v2.10.0**.
+- **Interfaz actual:** `docs/index.html`, **v2.10.1**.
 - **Documentación revisada:** 25-dic-2026. La numeración de esta página sigue los títulos visibles del dashboard, no los identificadores históricos de las actas.
 - **Universo:** USD, EUR, GBP, JPY, AUD, NZD, CAD y CHF; oro y plata en sus bloques propios.
 
@@ -21,9 +21,10 @@ Dashboard de **composición macro** del Sistema Institucional G8 de Sander: atri
 | **05 · Silver Fair Value / MDP** | Modelo de plata con canal monetario y, si la validación lo admite, canal industrial de cobre depurado del oro. | `MFV_G8_XAG.csv`, `MFV_G8_state.json` · `scripts/metals_fairvalue_g8.py` |
 | **06 · Options Surface / CME FX Walls** | Settlement y open interest por strike de la cadena frontal; convención de cotización del operador y clasificación Gate 0. | `OPTIONS_SURFACE.json`, `options/canonical/` · colector CME y `build_options_summary.py` |
 | **07 · Factor USD / residuales / libro** | Factor común, betas, residuales, dispersión, matriz de cruces, riesgo del libro y PRE-TRADE. Contexto, sin voto. | `USD_FACTOR.json`, `BOOK_RISK.json` · `usd_factor.py`, `book_risk.py` |
+| **08 · Quién compra la deuda de EE. UU.** | Última subasta de cada plazo contra las 12 anteriores, bonos en manos de los dealers y cola del repo. Contexto, sin voto. | `data/flows/US_DEMAND.json` · `fetch_us_demand.py` |
 | **Salud · barra superior** | Fecha observada, publicación esperada, disponibilidad e incidencias de las fuentes. | `data/_ingest/health.json` · `scripts/health_monitor.py`, `docs/js/health.js` |
 
-**Navegación:** teclas `0`–`7` para los bloques y `s` para Salud. El botón **↻ datos** borra la caché local de datos y recarga; no obliga a la fuente original a publicar una observación nueva.
+**Navegación:** teclas `0`–`8` para los bloques y `s` para Salud. El botón **↻ datos** borra la caché local de datos y recarga; no obliga a la fuente original a publicar una observación nueva.
 
 ### Cambios de organización ya aplicados
 

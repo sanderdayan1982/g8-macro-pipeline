@@ -433,7 +433,7 @@
     <div class="header-inner">
         <div class="header-left">
             <h1 class="brand">G8 MACRO PIPELINE</h1>
-            <span class="brand-sub">Institutional Dashboard v2.10.0 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
+            <span class="brand-sub">Institutional Dashboard v2.10.1 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
             <div class="asof-chips" id="asof-chips"></div>
         </div>
         <div class="header-right">
@@ -473,7 +473,7 @@
         </div>
     </section>
 
-    <script src="js/rank.js?v=b51c986e"></script>
+    <script src="js/rank.js?v=152cfe9c"></script>
     <!-- ══ 01 — LONG-END ATTRIBUTION MATRIX ══════════════════════════════ -->
     <section class="dashboard-section" id="section-attribution">
         <div class="section-header">
@@ -813,7 +813,7 @@
             </script>
 
             <div class="section-footer">
-                <span class="footer-note">Own ACM engine (Adrian-Crump-Moench), all 8 G8 currencies, daily rows; the model order and estimation sample are read from each file's QUALITY column (today ACM_K3 for all eight — NZD short sample 2009+, CHF with a NOWCAST tail until the SNB publishes the month). Earlier validation: USD vs NY Fed ACM (corr 0.992), CAD vs BoC ACM (corr 0.996) · Real yields: market linkers TIPS / ILG / RRB / iAGS / NZ IIB + DE linkers (EUR, Bundesbank) + JGBi OTR (JPY) · NZD and CHF inputs arrive through the operator Mac (RBNZ B2 / SNB) · CHF BE/REAL unavailable: quarterly source excluded (maximum monthly) · Δ in bps · Z = 252 business days on daily legs (60M on monthly), population σ · ⚠ lvl = TP level low-confidence (short sample, NOWCAST tail or JPY ZLB/YCC misspecification): shape informative, level not cross-comparable · ⧗ = leg more than 15 days old</span>
+                <span class="footer-note">Own ACM engine (Adrian-Crump-Moench), all 8 G8 currencies, daily rows; the model order and estimation sample are read from each file's QUALITY column (today ACM_K3 for all eight — NZD short sample 2009+, CHF with a NOWCAST tail until the SNB publishes the month). Earlier validation: USD vs NY Fed ACM (corr 0.992), CAD vs BoC ACM (corr 0.996) · Real yields: market linkers TIPS / ILG / RRB / iAGS / NZ IIB + DE linkers (EUR, Bundesbank) + JGBi OTR (JPY) · NZD and CHF inputs arrive through the system server (RBNZ B2 / SNB) · CHF real = ex post (nominal minus CPI y/y, monthly); no CHF breakeven market · Δ in bps · Z = 252 business days on daily legs (60M on monthly), population σ · ⚠ lvl = TP level low-confidence (short sample, NOWCAST tail or JPY ZLB/YCC misspecification): shape informative, level not cross-comparable · ⧗ = leg more than 15 days old</span>
             </div>
         </div>
     </section>
@@ -2417,7 +2417,7 @@ function build(data) {
         'CHF real = ex post (NOM − CPI y/y BFS, monthly; no CHF linker market) · NZD real/BE = NZ inflation-indexed bonds interpolated to 10Y when RY_G8_NZD.csv is fresh (else unavailable) · ' +
         'TP = own ACM K=3 for all eight (model order read from each file\'s QUALITY column; NZD short sample 2009+, CHF with NOWCAST tail) — the AUD/EUR anchor-proxy formula is only a fallback when a file is stale · ' +
         'GBP BE on RPI basis (not directly comparable to CPI/HICP breakevens) · BE spread vs USD: CHF = CPI y/y vs US BE (no z) · ' +
-        '<b style="color:#9d7bd8">NZD / CHF live via the operator Mac</b>: RBNZ B2 and the SNB data portal reject datacenter IPs, so a launchd job on the Mac fetches them daily (fetch_nzd_b2.py / fetch_chf_snb.py) and pushes the CSVs through the GitHub API; Actions then runs the ACM and real-yield builds. NZD nominal = RBNZ B2 10Y daily close (manual_inputs.json only as fallback when the file exceeds its budget). CHF nominal = SNB 10Y spot (curve month-end + official RSS daily); CHF TP = own ACM K=3 on the SNB zero curve, NOWCAST rows flagged until the SNB publishes the month; without a current SNB print or a monthly fallback from the current/previous month CHF shows UNAVAILABLE (record P-9: nothing older than monthly).</div>';
+        '<b style="color:#9d7bd8">NZD / CHF live via the system server</b>: it fetches RBNZ B2 and the SNB data portal every day (fetch_nzd_b2.py / fetch_chf_snb.py) and pushes the CSVs through the GitHub API; Actions then runs the ACM and real-yield builds. NZD nominal = RBNZ B2 10Y daily close (manual_inputs.json only as fallback when the file exceeds its budget). CHF nominal = SNB 10Y spot (curve month-end + official RSS daily); CHF TP = own ACM K=3 on the SNB zero curve, NOWCAST rows flagged until the SNB publishes the month; without a current SNB print or a monthly fallback from the current/previous month CHF shows UNAVAILABLE (record P-9: nothing older than monthly).</div>';
 
     document.getElementById('attr-matrix').innerHTML = html;
     try { if (window.G8RANK) window.G8RANK.matrix(data); } catch (e) { console.error('[rank]', e); }   /* v2.10.0: a fault in the ranking never touches the matrix */
@@ -4720,6 +4720,6 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 <script src="js/health.js?v=72b7bc4c"></script>
-<script src="js/us-demand.js?v=90e1f3aa"></script>
+<script src="js/us-demand.js?v=709698d0"></script>
 </body>
 </html>
