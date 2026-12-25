@@ -422,7 +422,7 @@
     <div class="header-inner">
         <div class="header-left">
             <h1 class="brand">G8 MACRO PIPELINE</h1>
-            <span class="brand-sub">Institutional Dashboard v2.9.6 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
+            <span class="brand-sub">Institutional Dashboard v2.9.7 · G8 Macro Pipeline · daily timeframe · composition context — the funnel lives in TradingView</span>
             <div class="asof-chips" id="asof-chips"></div>
         </div>
         <div class="header-right">
@@ -700,8 +700,8 @@
                         '<th title="Change of the 10-year breakeven inflation, bp">Inflation (bp)</th><th title="Change against the mean of the other seven currencies, 22 sessions">Currency vs G8</th>' +
                         '<th class="s1-l">Reading</th><th class="s1-l" title="Term premium up by its own threshold and more, while the currency falls 0.5% or more">CTF alert</th></tr></thead><tbody>';
                     rows.forEach(function (r) {
-                        var cl = (r.v.context_last || {}).nominal || {}, d = nz(r.v.d_nom) ? cl.date : r.e && r.e.date;
-                        h += '<tr' + (r.side === 'div' ? ' class="s1-hot"' : '') + '><td><span class="attr-ccy">' + r.c + '</span><span class="attr-sub">to ' + esc(d || '·') + '</span></td>' +
+                        var cl = (r.v.context_last || {}).nominal || {}, d = nz(r.v.d_nom) ? cl.date : r.e && r.e.date, m = nz(r.v.d_nom) && r.v.acm_asof_t && cl.date && r.v.acm_asof_t < cl.date ? ' title="Rate path and premium go to ' + esc(r.v.acm_asof_t) + ', the last day of the model"' : '';
+                        h += '<tr' + (r.side === 'div' ? ' class="s1-hot"' : '') + '><td><span class="attr-ccy">' + r.c + '</span><span class="attr-sub"' + m + '>to ' + esc(d || '·') + '</span></td>' +
                             '<td>' + bNum(r, 'nom', 0) + '</td><td><b>' + bNum(r, 'yRel', 0) + '</b></td><td class="s1-mid">' + bar(r, max) + '</td>' +
                             '<td>' + (r.c === 'CHF' && r.y2 === null ? '<span class="s1-na" title="The SNB publishes the 2-year yield once a month">monthly</span>' : bNum(r, 'y2', 0)) + '</td>' +
                             '<td>' + (r.c === 'CHF' && r.be === null ? '<span class="s1-na" title="Switzerland has no inflation-linked bonds">no market</span>' : bNum(r, 'be', 0) + (r.c === 'CAD' ? '<div class="s1-sub" title="Canada has no 10-year inflation-linked bond: this breakeven is from the long bond (RRB 2050)">long bond</div>' : '')) + '</td>' +
@@ -1999,9 +1999,10 @@ function lastLegDate(leg) {
 function spreadDateTag(leg, usdLeg) {
     var d = lastLegDate(leg);
     if (!d) return '';
-    var u = lastLegDate(usdLeg), late = !!(u && u > d && weekdaysBetween(d, u) > 1);
-    return ' <span class="spread-date' + (late ? ' spread-late' : '') + '" title="spread of ' + d + ': both legs on that date' +
-        (late ? '. The USD leg already has ' + u + ', so the levels above do not subtract to this number' : '') + '">' + d.slice(5) + '</span>';
+    var u = lastLegDate(usdLeg), behind = !!(u && u < d);   /* v2.9.7: the USD leg can be the older one; then it says so */
+    var late = !!u && weekdaysBetween(behind ? u : d, behind ? d : u) > 1;
+    return ' <span class="spread-date' + (late ? ' spread-late' : '') + '" title="spread of ' + d + (behind ? ': the USD leg is of ' + u + ', its last value' : ': both legs on that date') +
+        (late && !behind ? '. The USD leg already has ' + u + ', so the levels above do not subtract to this number' : '') + '">' + d.slice(5) + (behind ? ' · USD ' + u.slice(5) : '') + '</span>';
 }
 function weekdaysBetween(a, b) {
     var n = 0, t = new Date(a + 'T00:00:00Z'), e = Date.parse(b + 'T00:00:00Z');
@@ -2592,6 +2593,19 @@ function assemble(raw) {
             data[c].tpConf = { lo: true, why: 'Short sample (n=' + nAcm + ' < 150): finite-sample bias in TP level. Shape is informative; level not cross-comparable with long-history currencies.' };
         }
     });
+
+    /* v2.9.7: the brief uses the same estimates (see briefEstCells) */
+    if (typeof window !== 'undefined') {
+        var be = {};
+        Object.keys(tails).forEach(function (c) {
+            var o = {}, d = data[c]; if (!d || !d.official) return;
+            if (tails[c].nom) ['nom', 'real', 'be'].forEach(function (k) { if (d[k]) o[k] = { v: d[k].last, date: tails[c].nom.date, off: (d.official[k] || {}).last, offDate: tails[c].nom.rba }; });
+            o.tp = { v: d.tp.last, date: tails[c].acm.date, off: (d.official.tp || {}).last, offDate: tails[c].acm.base };
+            if (d.tp.z != null) o.tpz = { v: d.tp.z, date: tails[c].acm.date, off: (d.official.tp || {}).z == null ? NaN : d.official.tp.z, offDate: tails[c].acm.base };
+            be[c] = o;
+        });
+        window.G8BRIEFEST = be; if (window.g8BriefEst) window.g8BriefEst();
+    }
 
     /* EUR real/BE/quality are set by the generic repo block above (EUR ∈ RY_CCYS):
        real=statsCol(ry,'REAL10'), be=statsCol(ry,'BE10'), quality=ry.quality
@@ -3783,6 +3797,24 @@ window.g8CtfBrief = function () {
     var el = document.querySelector('[data-ctf]'), e = window.G8CTFEST;
     if (el && e) el.textContent = ctfWithEst(el.getAttribute('data-ctf'), e.list, e.model);
 };
+/* v2.9.7: when the central bank is late, the brief shows the same daily estimate as §01, with EST (rule of 25 Dec 2026). GBP kept its
+   17 Dec yield and 4 Dec premium here while §01 already showed the estimate. The spreads vs USD stay official, with their date. */
+function briefEstCells(e) {
+    var out = [], S = ' <span class="spread-date spread-late">EST</span>';
+    [['nom', 1, 2], ['real', 2, 2], ['be', 3, 2], ['tp', 4, 2], ['tpz', 5, 2]].forEach(function (k) {
+        var x = e && e[k[0]]; if (!x || !isFinite(x.v)) return;
+        out.push({ col: k[1], html: (k[0] === 'tpz' && x.v >= 0 ? '+' : '') + Number(x.v).toFixed(k[2]) + S, cls: k[0] === 'tpz' ? (Math.abs(x.v) >= 2 ? 'z-x' : Math.abs(x.v) >= 1 ? 'z-hi' : '') : null,
+            title: 'ESTIMATE to ' + x.date + ', not official data. Last official value: ' + (isFinite(x.off) ? Number(x.off).toFixed(2) + ' of ' : '') + x.offDate });
+    });
+    return out;
+}
+window.g8BriefEst = function () {
+    var all = window.G8BRIEFEST || {};
+    Object.keys(all).forEach(function (c) {
+        var tr = document.querySelector('table.book tr[data-ccy="' + c + '"]'); if (!tr) return;
+        briefEstCells(all[c]).forEach(function (x) { var td = tr.children[x.col]; td.innerHTML = x.html; td.title = x.title; if (x.cls !== null) td.className = x.cls; });
+    });
+};
 /* v2.9.0: date of the OFFICIAL nominal leg of each row; it is the date of its spread vs USD. */
 function legDate(r) { return (r && (r.nom_rba_asof || r.nom_asof)) || null; }
 /* v2.9.0: the engine lists seven currencies; CHF (SNB 10Y spot curve) comes from the same brief table. */
@@ -3801,8 +3833,8 @@ function spreadDate(r, usd) {
     if (!d || !u || r.ccy === 'USD') return '';
     var n = 0, t = new Date(d + 'T00:00:00Z');
     while (t.toISOString().slice(0, 10) < u && n < 99) { t.setUTCDate(t.getUTCDate() + 1); if (t.getUTCDay() % 6) n++; }
-    return ' <span class="spread-date' + (n > 1 ? ' spread-late' : '') + '" title="' + esc(r.ccy + ' 10Y of ' + d + ' minus USD 10Y of ' + (u < d ? u : d) +
-        (n > 1 ? '. USD NOM 10Y in this table is of ' + u + ', so the two levels do not subtract to this number' : '')) + '">' + esc(d.slice(5)) + '</span>';
+    return ' <span class="spread-date' + (n > 1 ? ' spread-late' : '') + '" title="' + esc(r.ccy + ' 10Y of ' + d + ' minus USD 10Y of ' + (u < d ? u + ' (its last value)' : d) +
+        (n > 1 ? '. USD NOM 10Y in this table is of ' + u + ', so the two levels do not subtract to this number' : '')) + '">' + esc(d.slice(5) + (u < d ? ' · USD ' + u.slice(5) : '')) + '</span>';
 }
 /* v2.9.4: an old figure carries its date on screen, not only in the tooltip (GBP term premium of 4 Dec beside a 24 Dec dollar). */
 function oldDate(d, ref, what) {
@@ -3910,7 +3942,7 @@ function render(b) {
         var longBrief = function (r) { return r.ccy === 'CAD' ? ' <span class="spread-date spread-late" title="Canada has no 10-year inflation-linked bond: REAL and BE come from the long bond (RRB 2050). They do not add up to the 10-year nominal and are not a 10-year comparison">long</span>' : ''; };
         b.book.forEach(function (r) {
             var fb = r.floor_badge === 'PRESSURE' ? ' class="badge-p"' : r.floor_badge === 'TIGHT' ? ' class="badge-t"' : '';
-            h += '<tr><td>' + esc(r.ccy) + '</td><td' + (r.nom_asof ? ' title="10Y nominal of ' + esc(r.nom_asof + (r.nom_est ? ' (estimate; last official ' + r.nom_rba_asof + ')' : '')) + '"' : '') + '>' + n2(r.nom) + (r.nom_est ? estS : oldDate(r.nom_asof, usdRow && usdRow.nom_asof, '10Y nominal')) + '</td><td>' + n2(r.real) + (r.nom_est ? estS : longBrief(r)) + '</td><td>' + n2(r.be) + (r.nom_est ? estS : longBrief(r)) +
+            h += '<tr data-ccy="' + esc(r.ccy) + '"><td>' + esc(r.ccy) + '</td><td' + (r.nom_asof ? ' title="10Y nominal of ' + esc(r.nom_asof + (r.nom_est ? ' (estimate; last official ' + r.nom_rba_asof + ')' : '')) + '"' : '') + '>' + n2(r.nom) + (r.nom_est ? estS : oldDate(r.nom_asof, usdRow && usdRow.nom_asof, '10Y nominal')) + '</td><td>' + n2(r.real) + (r.nom_est ? estS : longBrief(r)) + '</td><td>' + n2(r.be) + (r.nom_est ? estS : longBrief(r)) +
                  '</td><td' + (r.tp_asof ? ' title="Term premium of ' + esc(r.tp_asof) + '"' : '') + '>' + n2(r.tp) + tpEst(r) + oldDate(r.tp_asof, usdRow && usdRow.nom_asof, 'Term premium') +
                  '</td><td' + zc(r.tp_z) + '>' + (r.tp_z == null ? '—' : (r.tp_z >= 0 ? '+' : '') + n2(r.tp_z) + tpEst(r)) + '</td><td>' + n2(r.rfr) +
                  '</td><td' + fb + '>' + (r.floor_bp == null ? '—' : (r.floor_bp >= 0 ? '+' : '') + n2(r.floor_bp, 1)) +
@@ -3950,6 +3982,7 @@ function render(b) {
     h += '<div class="brief-doctrine">' + esc(G8EN(b.doctrine || '')) + '</div>';
     el.innerHTML = h;
     if (window.g8CtfBrief) window.g8CtfBrief();
+    if (window.g8BriefEst) window.g8BriefEst();
     /* header as-of chips (same brief.json) */
     var chips = document.getElementById('asof-chips');
     if (chips) {

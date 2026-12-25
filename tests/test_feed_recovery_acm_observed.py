@@ -16,9 +16,10 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import acm_g8  # noqa: E402
 
-# Previous frozen engine (pre daily-panel dropna). New bytes after removing daily ffill.
-ACM_G8_SHA256_PREV = "7034ee9a2b5ac065ff51fe9044c1e752b2a4650dc6ab3bab29105299a67b435b"
-ACM_G8_SHA256 = "64ca6923040050676d4f4782b7d72003a2e43e78a894b20ac7e7265000f9615f"
+# Orden de Sander, 25-dic-2026 («HAZ LOS ARREGLOS», tras «¿Pongo la prima del dólar al día con el Tesoro...?»): nuevo motor. Solo cambia
+# de dónde salen los últimos días del 5Y y 10Y de EE. UU.; la fórmula es la misma. Acta: docs/actas/ACTA_V297.md.
+ACM_G8_SHA256_PREV = "64ca6923040050676d4f4782b7d72003a2e43e78a894b20ac7e7265000f9615f"
+ACM_G8_SHA256 = "3a536303c6908e6d0f77dc009890cff3055f6e8b609681a4d82a71cf9b152783"
 
 WF_RECOVERY = os.path.join(ROOT, ".github", "workflows", "feed_recovery.yml")
 WF_INTRADAY = os.path.join(ROOT, ".github", "workflows", "intraday_fetch.yml")
