@@ -29,19 +29,32 @@ function vsAvg(v, a, d, unit) {
     return '<span class="ud-v">' + num(v, d) + unit + '</span> <span class="ud-s">avg ' + num(a, d) + unit + '</span>';
 }
 
-/* What is late, by the calendar of each source. One day of grace for a holiday; nothing is hidden and nothing is filled in. */
+/* What is late, by the calendar of each source. One day of grace for a holiday; nothing is hidden and nothing is filled in.
+   A date that cannot be read is reported: it never counts as up to date. */
 function late(doc, nowMs) {
-    var out = [], d = doc.dealers || {};
+    var out = [], d = doc.dealers || {}, A = doc.auctions || [];
+    function past(ms, what, text) { if (!isFinite(ms)) out.push(what + ': date not readable, cannot be judged'); else if (nowMs > ms) out.push(text); }
     (doc.missing_results || []).forEach(function (x) { out.push(x.tenor + ' auction of ' + x.date + ': result not received'); });
     (doc.next_auctions || []).forEach(function (x) {
-        if (nowMs > Date.parse(x.date + 'T18:00:00Z') + 2 * DAY) out.push(x.tenor + ' auction of ' + x.date + ': result not received');
+        past(Date.parse(x.date + 'T18:00:00Z') + 2 * DAY, x.tenor + ' auction', x.tenor + ' auction of ' + x.date + ': result not received');
     });
+    /* Each maturity is sold every month (longest gap since 2023: 37 days). A net for an auction that no list ever named. */
+    if (!A.length) out.push('auctions: no data');
+    A.forEach(function (a) { past(Date.parse(a.date + 'T18:00:00Z') + 45 * DAY, a.tenor + ' last auction', a.tenor + ': no auction since ' + a.date); });
     if (!d.as_of) out.push('dealer positions: no data');
-    else if (nowMs > Date.parse(d.next_due_utc) + 1.5 * DAY) out.push('dealer positions: newer week published, not received (last ' + d.as_of + ')');
+    else past(Date.parse(d.next_due_utc) + 1.5 * DAY, 'dealer positions', 'dealer positions: newer week published, not received (last ' + d.as_of + ')');
     var q = doc.repo || {};
     if (!q.as_of) out.push('repo tail: no data');
-    else if (nowMs > (doc.repo_next_due_utc ? Date.parse(doc.repo_next_due_utc) + DAY : Date.parse(q.as_of + 'T21:30:00Z') + 6.5 * DAY)) out.push('repo tail: no newer day since ' + q.as_of);
+    else past(doc.repo_next_due_utc ? Date.parse(doc.repo_next_due_utc) + DAY : Date.parse(q.as_of + 'T21:30:00Z') + 6.5 * DAY, 'repo tail', 'repo tail: no newer day since ' + q.as_of);
     return out;
+}
+
+/* Sold today, result still on its way: normal, not a fault. And what the Treasury took off its calendar before the day. */
+function waiting(doc, nowMs) {
+    var name = function (x) { return x.tenor.replace('-Year', 'Y') + ' of ' + md(x.date); };
+    var w = (doc.next_auctions || []).filter(function (x) { var t = Date.parse(x.date + 'T18:00:00Z'); return nowMs > t && nowMs <= t + 2 * DAY; }).map(name);
+    var g = (doc.withdrawn || []).map(name);
+    return (w.length ? ' · waiting for the result: ' + w.join(', ') : '') + (g.length ? ' · withdrawn by the Treasury: ' + g.join(', ') : '');
 }
 
 function auctions(doc) {
@@ -100,7 +113,7 @@ function render(doc, nowMs) {
     var days = A.map(function (a) { return a.date; }).sort(), last = days[days.length - 1];
     var newer = A.filter(function (a) { return d.as_of && a.date > d.as_of; }).map(function (a) { return a.tenor.replace('-Year', 'Y') + ' of ' + md(a.date); });
     var h = '<div class="dqm-bar" style="margin-bottom:12px"><span class="dqm-ts">auctions ' + esc(last || '—') + ' · dealers ' + esc(d.as_of || '—') + ' (weekly) · repo ' + esc((doc.repo || {}).as_of || '—') + ' (daily) · ' +
-        (L.length ? '<span style="color:' + GOLD + ';font-weight:700">TO CHECK</span> ' + esc(L.join(' · ')) : '<span style="color:' + GREEN + ';font-weight:700">UP TO DATE</span>') +
+        (L.length ? '<span style="color:' + GOLD + ';font-weight:700">TO CHECK</span> ' + esc(L.join(' · ')) : '<span style="color:' + GREEN + ';font-weight:700">UP TO DATE</span>') + esc(waiting(doc, nowMs)) +
         '</span><span class="dqm-ts">read ' + esc((doc.generated_utc || '').replace('T', ' ').slice(0, 16)) + ' UTC</span></div>';
     h += '<div class="uf-grid ud-grid">' +
         tile('Last auction of each maturity', n('STRONGER') + ' stronger', n('MIXED') + ' mixed · ' + n('WEAKER') + ' weaker · of ' + A.length + ' · ' + md(days[0]) + ' to ' + md(last)) +
