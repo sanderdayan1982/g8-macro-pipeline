@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-28T22:46:02.949865Z",
+ "generated_utc": "2026-12-28T23:22:56.003230Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -98,22 +98,6 @@
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
    "evidence_verified_utc": "2026-12-28T21:32:14Z"
-  },
-  {
-   "file": "SWPT.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-16",
-   "expected_obs": "2026-12-23",
-   "calendar": "US",
-   "basis": "OFICIAL_GENERAL",
-   "reason": null,
-   "cause": "CONSULTADA_SIN_NOVEDAD",
-   "flags": [
-    "CAUSA_CONSULTADA_SIN_NOVEDAD"
-   ],
-   "status": "LATE",
-   "publication_frequency": "weekly:THU",
-   "slow_fallback": false
   }
  ],
  "unknown_count": 1,
@@ -213,7 +197,7 @@
   },
   {
    "file": "AONIA.csv",
-   "state": "CURRENT",
+   "state": "DUE",
    "have_max": "2026-12-23",
    "expected_obs": "2026-12-23",
    "calendar": "AU",
@@ -221,7 +205,7 @@
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -240,13 +224,13 @@
    "age_business_days": 0,
    "publication_frequency": "event+daily",
    "slow_fallback": false,
-   "announced_max": "2026-12-28"
+   "announced_max": "2026-12-29"
   },
   {
    "file": "FLOOR_EUR.csv",
    "state": "CURRENT",
    "have_max": "2026-12-28",
-   "expected_obs": "2026-12-23",
+   "expected_obs": "2026-12-24",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
    "reason": null,
@@ -723,7 +707,7 @@
   },
   {
    "file": "AUD_BILL_1M.csv",
-   "state": "CURRENT",
+   "state": "DUE",
    "have_max": "2026-12-23",
    "expected_obs": "2026-12-23",
    "calendar": "AU",
@@ -731,13 +715,13 @@
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "AUD_BILL_3M.csv",
-   "state": "CURRENT",
+   "state": "DUE",
    "have_max": "2026-12-23",
    "expected_obs": "2026-12-23",
    "calendar": "AU",
@@ -745,13 +729,13 @@
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "AUD_BILL_6M.csv",
-   "state": "CURRENT",
+   "state": "DUE",
    "have_max": "2026-12-23",
    "expected_obs": "2026-12-23",
    "calendar": "AU",
@@ -759,7 +743,7 @@
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -840,15 +824,15 @@
   },
   {
    "file": "RY_G8_EUR.csv",
-   "state": "CURRENT",
+   "state": "PENDING_TIME_UNKNOWN",
    "have_max": "2026-12-28",
-   "expected_obs": "2026-12-23",
+   "expected_obs": "2026-12-28",
    "calendar": "TARGET|BBK_PAR_CLOSED",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "age_business_days": 0,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -1043,7 +1027,7 @@
   },
   {
    "file": "NZD_CASH_ON.csv",
-   "state": "NO_PUBLICATION",
+   "state": "CURRENT",
    "have_max": "2026-12-24",
    "expected_obs": "2026-12-22",
    "calendar": "NZ",
@@ -1366,7 +1350,7 @@
   },
   {
    "file": "ACM_G8_AUD.csv",
-   "state": "CURRENT",
+   "state": "DUE",
    "have_max": "2026-12-16",
    "expected_obs": "2026-12-16",
    "calendar": "",
@@ -1377,7 +1361,7 @@
     "EXTERNAL_INPUTS_UNVERSIONED",
     "INPUT_VERSION_UNKNOWN"
    ],
-   "status": "CURRENT",
+   "status": "PENDING",
    "age_business_days": 6,
    "publication_frequency": "derived",
    "slow_fallback": false
@@ -1856,7 +1840,7 @@
    "age_business_days": 2,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta."
+   "note": "Inconsistencia en opciones: Incomplete canonical session"
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -2452,17 +2436,15 @@
   },
   {
    "file": "SWPT.csv",
-   "state": "OVERDUE",
-   "have_max": "2026-12-16",
+   "state": "NO_PUBLICATION",
+   "have_max": "2026-12-23",
    "expected_obs": "2026-12-23",
    "calendar": "US",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
-   "cause": "CONSULTADA_SIN_NOVEDAD",
-   "flags": [
-    "CAUSA_CONSULTADA_SIN_NOVEDAD"
-   ],
-   "status": "LATE",
+   "cause": null,
+   "flags": [],
+   "status": "CURRENT",
    "publication_frequency": "weekly:THU",
    "slow_fallback": false
   },
@@ -2479,7 +2461,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-28T22:46:02Z",
+   "have_max": "2026-12-28T23:22:55Z",
    "flags": []
   },
   {
