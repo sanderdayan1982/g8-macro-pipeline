@@ -1,19 +1,23 @@
 {
  "model": "EST_AUD_V2",
- "generated_utc": "2026-12-28T23:22:52Z",
+ "generated_utc": "2026-12-29T04:00:20Z",
  "config": "sources/nowcast_aud.json",
- "status": "OK",
- "warnings": [],
+ "status": "INPUT_STALE",
+ "warnings": [
+  "NOM2Y: los drivers diarios llegan solo al 2026-12-24",
+  "NOM10: los drivers diarios llegan solo al 2026-12-24",
+  "BE10: los drivers diarios llegan solo al 2026-12-24"
+ ],
  "targets": {
   "NOM2Y": {
    "source": "RBA F2 FCMYGBAG2D",
-   "base_date": "2026-12-16",
-   "base_value": 4.465,
+   "base_date": "2026-12-23",
+   "base_value": 4.583,
    "drivers": [
     {
      "name": "AU_BILL_6M",
      "lag_bd": 0,
-     "last": "2026-12-23"
+     "last": "2026-12-24"
     },
     {
      "name": "US_2Y",
@@ -22,14 +26,14 @@
     }
    ],
    "beta": {
-    "AU_BILL_6M": 0.8973,
-    "US_2Y": 0.2962
+    "AU_BILL_6M": 0.8953,
+    "US_2Y": 0.2956
    },
-   "r2": 0.437,
+   "r2": 0.435,
    "n_obs": 756,
    "window": [
-    "2023-12-18",
-    "2026-12-16"
+    "2023-12-27",
+    "2026-12-23"
    ],
    "err_bp_by_h": {
     "1": 3.6,
@@ -43,18 +47,18 @@
     "9": 9.6,
     "10": 10.2
    },
-   "drivers_reach": "2026-12-23",
-   "last_estimate": "2026-12-23"
+   "drivers_reach": "2026-12-24",
+   "last_estimate": "2026-12-24"
   },
   "NOM10": {
    "source": "RBA F2 FCMYGBAG10D (via real_yields_g8.py)",
-   "base_date": "2026-12-16",
-   "base_value": 4.668,
+   "base_date": "2026-12-23",
+   "base_value": 4.823,
    "drivers": [
     {
      "name": "AU_BILL_6M",
      "lag_bd": 0,
-     "last": "2026-12-23"
+     "last": "2026-12-24"
     },
     {
      "name": "US_10Y",
@@ -63,20 +67,20 @@
     }
    ],
    "beta": {
-    "AU_BILL_6M": 0.553,
-    "US_10Y": 0.5165
+    "AU_BILL_6M": 0.5512,
+    "US_10Y": 0.5175
    },
-   "r2": 0.435,
+   "r2": 0.436,
    "n_obs": 756,
    "window": [
-    "2023-12-18",
-    "2026-12-16"
+    "2023-12-27",
+    "2026-12-23"
    ],
    "err_bp_by_h": {
     "1": 3.7,
     "2": 4.5,
     "3": 5.1,
-    "4": 5.8,
+    "4": 5.7,
     "5": 6.3,
     "6": 6.9,
     "7": 7.4,
@@ -84,18 +88,18 @@
     "9": 8.3,
     "10": 8.7
    },
-   "drivers_reach": "2026-12-23",
-   "last_estimate": "2026-12-23"
+   "drivers_reach": "2026-12-24",
+   "last_estimate": "2026-12-24"
   },
   "BE10": {
    "source": "RBA F2 (10Y nominal − indexado FCMYGBAGID, via real_yields_g8.py)",
-   "base_date": "2026-12-16",
-   "base_value": 2.127,
+   "base_date": "2026-12-23",
+   "base_value": 2.16,
    "drivers": [
     {
      "name": "AU_BILL_6M",
      "lag_bd": 0,
-     "last": "2026-12-23"
+     "last": "2026-12-24"
     },
     {
      "name": "US_BE10",
@@ -104,30 +108,30 @@
     }
    ],
    "beta": {
-    "AU_BILL_6M": 0.136,
-    "US_BE10": 0.3964
+    "AU_BILL_6M": 0.1338,
+    "US_BE10": 0.3988
    },
-   "r2": 0.274,
+   "r2": 0.277,
    "n_obs": 756,
    "window": [
-    "2023-12-18",
-    "2026-12-16"
+    "2023-12-27",
+    "2026-12-23"
    ],
    "err_bp_by_h": {
     "1": 1.6,
     "2": 2.4,
     "3": 3.0,
     "4": 3.5,
-    "5": 3.9,
-    "6": 4.3,
-    "7": 4.6,
+    "5": 4.0,
+    "6": 4.4,
+    "7": 4.7,
     "8": 4.9,
     "9": 5.1,
     "10": 5.3
    },
-   "drivers_reach": "2026-12-23",
-   "last_estimate": "2026-12-23"
+   "drivers_reach": "2026-12-24",
+   "last_estimate": "2026-12-24"
   }
  },
- "rows_estimated_now": 5
+ "rows_estimated_now": 1
 }

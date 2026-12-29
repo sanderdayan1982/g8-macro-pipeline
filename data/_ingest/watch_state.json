@@ -28,6 +28,10 @@
    "sent_ts": 1798493895.3036668,
    "text": "Actions daily: 4 salida(s) restaurada(s) al último válido: ACM_G8_EUR.csv (acm_g8: ACM_G8 recorte no limitado a filas _FFILL); ACM_G8_JPY.csv (acm_g8: ACM_G8 recorte no limitado a filas _FFILL); ACM_G8_USD.csv (acm_g8: ACM_G8 recorte no limitado a filas _FFILL); ACM_G8_CHF.csv (acm_chf: ACM_G8 recorte no limitado a filas _FFILL)"
   },
+  "actions:job:daily:step:aud_nowcast": {
+   "sent_ts": 1798517025.6749182,
+   "text": "Actions daily: el paso aud_nowcast terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
+  },
   "actions:job:recovery_steps:step:recovery_feeds": {
    "sent_ts": 1798471887.4049532,
    "text": "Actions recovery_steps: el paso recovery_feeds terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
@@ -47,6 +51,14 @@
   "proxy:active:NZD_CASH_ON": {
    "sent_ts": 1798478008.241618,
    "text": "G8 · NZD_CASH_ON: PROXY activo = NZD_OCR. Un dato PROXY no vota. Cuando RBNZ B2 INM.DN.NZK (RBNZ vía proxy CF) vuelva, recuperación automática."
+  },
+  "proxy:late2:ESTR": {
+   "sent_ts": 1798517025.6749182,
+   "text": "G8 · ESTR: 2 días hábiles tarde (último oficial 2026-12-24, esperado 2026-12-28, 2 d.h.). Aviso; aún no se activa sustituto."
+  },
+  "proxy:late2:EUR_NOM_ECB": {
+   "sent_ts": 1798517025.6749182,
+   "text": "G8 · EUR_NOM_ECB: 2 días hábiles tarde (último oficial 2026-12-24, esperado 2026-12-28, 2 d.h.). Aviso; aún no se activa sustituto."
   }
  },
  "doctor": {
@@ -54,53 +66,17 @@
   "digest": "89e9da10"
  },
  "notified_day": {
-  "actions:daily_update:duplicate_turn": {
-   "day": "2026-12-28",
-   "ts": 1798471887.4049532
+  "actions:job:daily:step:aud_nowcast": {
+   "day": "2026-12-29",
+   "ts": 1798517025.6749182
   },
-  "actions:fetch_bis_ocr:degraded": {
-   "day": "2026-12-28",
-   "ts": 1798478008.241618
+  "proxy:late2:ESTR": {
+   "day": "2026-12-29",
+   "ts": 1798517025.6749182
   },
-  "actions:fetch_bis_policy_AU:degraded": {
-   "day": "2026-12-28",
-   "ts": 1798478008.241618
-  },
-  "actions:fetch_bis_policy_CH:degraded": {
-   "day": "2026-12-28",
-   "ts": 1798471887.4049532
-  },
-  "actions:fetch_bis_policy_GB:degraded": {
-   "day": "2026-12-28",
-   "ts": 1798471887.4049532
-  },
-  "actions:fetch_bis_policy_JP:degraded": {
-   "day": "2026-12-28",
-   "ts": 1798471887.4049532
-  },
-  "actions:job:daily:restored": {
-   "day": "2026-12-28",
-   "ts": 1798493895.3036668
-  },
-  "actions:job:recovery_steps:step:recovery_feeds": {
-   "day": "2026-12-28",
-   "ts": 1798471887.4049532
-  },
-  "actions:job:recovery_steps:step:recovery_nzd_b2": {
-   "day": "2026-12-28",
-   "ts": 1798478008.241618
-  },
-  "actions:metals:duplicate_turn": {
-   "day": "2026-12-28",
-   "ts": 1798478008.241618
-  },
-  "actions:usd_factor:duplicate_turn": {
-   "day": "2026-12-28",
-   "ts": 1798478008.241618
-  },
-  "proxy:active:NZD_CASH_ON": {
-   "day": "2026-12-28",
-   "ts": 1798478008.241618
+  "proxy:late2:EUR_NOM_ECB": {
+   "day": "2026-12-29",
+   "ts": 1798517025.6749182
   }
  },
  "pending": []
