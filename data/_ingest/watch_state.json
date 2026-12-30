@@ -25,12 +25,8 @@
    "text": "Actions fetch_bis_policy_JP: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallback verified on 20 observations. Se publicó lo disponible; la parte afectada puede no estar al día."
   },
   "actions:job:daily:restored": {
-   "sent_ts": 1798493895.3036668,
+   "sent_ts": 1798596702.77077,
    "text": "Actions daily: 4 salida(s) restaurada(s) al último válido: ACM_G8_EUR.csv (acm_g8: ACM_G8 recorte no limitado a filas _FFILL); ACM_G8_JPY.csv (acm_g8: ACM_G8 recorte no limitado a filas _FFILL); ACM_G8_USD.csv (acm_g8: ACM_G8 recorte no limitado a filas _FFILL); ACM_G8_CHF.csv (acm_chf: ACM_G8 recorte no limitado a filas _FFILL)"
-  },
-  "actions:job:daily:step:aud_nowcast": {
-   "sent_ts": 1798517025.6749182,
-   "text": "Actions daily: el paso aud_nowcast terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
   },
   "actions:job:recovery_steps:step:recovery_feeds": {
    "sent_ts": 1798564396.7886748,
@@ -51,6 +47,22 @@
   "proxy:active:NZD_CASH_ON": {
    "sent_ts": 1798565433.9704936,
    "text": "G8 · NZD_CASH_ON: PROXY activo = NZD_OCR. Un dato PROXY no vota. Cuando RBNZ B2 INM.DN.NZK (RBNZ vía proxy CF) vuelva, recuperación automática."
+  },
+  "proxy:late2:NZD_BILL_90D": {
+   "sent_ts": 1798596702.77077,
+   "text": "G8 · NZD_BILL_90D: 2 días hábiles tarde (último oficial 2026-12-23, esperado 2026-12-29, 2 d.h.). Aviso; aún no se activa sustituto."
+  },
+  "proxy:late2:NZD_BOND_5Y": {
+   "sent_ts": 1798596702.77077,
+   "text": "G8 · NZD_BOND_5Y: 2 días hábiles tarde (último oficial 2026-12-23, esperado 2026-12-29, 2 d.h.). Aviso; aún no se activa sustituto."
+  },
+  "proxy:late2:NZD_IIB_2035": {
+   "sent_ts": 1798596702.77077,
+   "text": "G8 · NZD_IIB_2035: 2 días hábiles tarde (último oficial 2026-12-23, esperado 2026-12-29, 2 d.h.). Aviso; aún no se activa sustituto."
+  },
+  "proxy:late2:NZD_NOM_RBNZ": {
+   "sent_ts": 1798596702.77077,
+   "text": "G8 · NZD_NOM_RBNZ: 2 días hábiles tarde (último oficial 2026-12-23, esperado 2026-12-29, 2 d.h.). Aviso; aún no se activa sustituto."
   }
  },
  "doctor": {
@@ -58,61 +70,29 @@
   "digest": "5b89925e"
  },
  "notified_day": {
-  "actions:daily_update:duplicate_turn": {
-   "day": "2026-12-29",
-   "ts": 1798558241.5375094
-  },
-  "actions:fetch_bis_ocr:degraded": {
-   "day": "2026-12-29",
-   "ts": 1798565433.9704936
-  },
-  "actions:fetch_bis_policy_AU:degraded": {
-   "day": "2026-12-29",
-   "ts": 1798565433.9704936
-  },
-  "actions:fetch_bis_policy_CH:degraded": {
-   "day": "2026-12-29",
-   "ts": 1798564396.7886748
-  },
-  "actions:fetch_bis_policy_GB:degraded": {
-   "day": "2026-12-29",
-   "ts": 1798564396.7886748
-  },
-  "actions:fetch_bis_policy_JP:degraded": {
-   "day": "2026-12-29",
-   "ts": 1798564396.7886748
+  "actions:job:daily:restored": {
+   "day": "2026-12-30",
+   "ts": 1798596702.77077
   },
   "actions:job:daily:step:aud_nowcast": {
-   "day": "2026-12-29",
-   "ts": 1798517025.6749182
+   "day": "2026-12-30",
+   "ts": 1798596702.77077
   },
-  "actions:job:recovery_steps:step:recovery_feeds": {
-   "day": "2026-12-29",
-   "ts": 1798564396.7886748
+  "proxy:late2:NZD_BILL_90D": {
+   "day": "2026-12-30",
+   "ts": 1798596702.77077
   },
-  "actions:job:recovery_steps:step:recovery_nzd_b2": {
-   "day": "2026-12-29",
-   "ts": 1798565433.9704936
+  "proxy:late2:NZD_BOND_5Y": {
+   "day": "2026-12-30",
+   "ts": 1798596702.77077
   },
-  "actions:metals:duplicate_turn": {
-   "day": "2026-12-29",
-   "ts": 1798565433.9704936
+  "proxy:late2:NZD_IIB_2035": {
+   "day": "2026-12-30",
+   "ts": 1798596702.77077
   },
-  "actions:usd_factor:duplicate_turn": {
-   "day": "2026-12-29",
-   "ts": 1798565433.9704936
-  },
-  "proxy:active:NZD_CASH_ON": {
-   "day": "2026-12-29",
-   "ts": 1798565433.9704936
-  },
-  "proxy:late2:ESTR": {
-   "day": "2026-12-29",
-   "ts": 1798558241.5375094
-  },
-  "proxy:late2:EUR_NOM_ECB": {
-   "day": "2026-12-29",
-   "ts": 1798558241.5375094
+  "proxy:late2:NZD_NOM_RBNZ": {
+   "day": "2026-12-30",
+   "ts": 1798596702.77077
   }
  },
  "pending": []
