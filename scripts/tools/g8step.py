@@ -41,6 +41,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+from datetime import datetime
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -279,16 +280,42 @@ def _acm_ffill_only_shrink(o, n):
     return True
 
 
+ACM_ROLL_MAX_SPAN_DROP_DAYS = 21   # margen calendario máximo de encogimiento de la ventana de 5 años por festivos
+ACM_ROLL_MAX_ROW_DROP = 15         # máximo de filas netas menos en un avance de ventana móvil por festivos
+
+
+def _parse_yyyymmdd(s):
+    return datetime.strptime(s, "%Y%m%d").date()
+
+
 def _acm_window_roll(o, n):
-    """True si ACM_G8_*.csv solo pierde un prefijo anterior a la nueva fecha mínima (ventana móvil),
-    sin retroceso de fecha máxima y sin bajar el número de filas."""
+    """True si ACM_G8_*.csv solo pierde un prefijo anterior a la nueva fecha mínima (ventana móvil de 5 años),
+    sin retroceso de fecha máxima y conservando la cobertura de cinco años.
+
+    Con festivos pueden salir más filas viejas de las que entran nuevas (p. ej. 1.249 → 1.247): si baja el
+    recuento, exige que la fecha máxima avance, que solo salgan fechas anteriores a la nueva mínima (sin huecos
+    interiores), que la cobertura no pierda más de ACM_ROLL_MAX_SPAN_DROP_DAYS días y que la merma neta sea
+    ≤ ACM_ROLL_MAX_ROW_DROP filas."""
     if o is None or n is None or not n.rows:
         return False
-    if n.max_date < o.max_date or len(n.rows) < len(o.rows):
+    if n.max_date < o.max_date:
         return False
+    if len(n.rows) < len(o.rows):
+        if n.max_date == o.max_date:
+            return False
+        if len(o.rows) - len(n.rows) > ACM_ROLL_MAX_ROW_DROP:
+            return False
     new_min = min(n.rows)
+    old_min = min(o.rows)
     removed = [d for d in o.rows if d not in n.rows]
-    return bool(removed) and all(d < new_min for d in removed)
+    if not removed or not all(d < new_min for d in removed):
+        return False
+    try:
+        old_span = (_parse_yyyymmdd(o.max_date) - _parse_yyyymmdd(old_min)).days
+        new_span = (_parse_yyyymmdd(n.max_date) - _parse_yyyymmdd(new_min)).days
+    except ValueError:
+        return False
+    return new_span >= old_span - ACM_ROLL_MAX_SPAN_DROP_DAYS
 
 
 ACM_RERUN_MAX = 5     # filas viejas que pueden salir de la ventana al repetir el cálculo sin dato nuevo
