@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-31T01:58:30.774459Z",
+ "generated_utc": "2026-12-31T03:25:56.638225Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -497,6 +497,15 @@
    "age_business_days": 4,
    "publication_frequency": "derived",
    "slow_fallback": false
+  },
+  {
+   "file": "vps/g8-dispatch-prod.service",
+   "status": "ERROR",
+   "state": "FAILED",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "reason": "unidad systemd en fallo (result=exit-code rc=1); un timer que falla es una incidencia aunque el fichero esté al día"
   }
  ],
  "unknown_count": 1,
@@ -2290,7 +2299,7 @@
    "age_business_days": 2,
    "publication_frequency": "excluded",
    "slow_fallback": false,
-   "note": "Estado del colector y resumen no coinciden; verificar sesión sin negociación o publicación incompleta."
+   "note": "Inconsistencia en opciones: Incomplete canonical session"
   },
   {
    "file": "OFFICIAL_GOLD_DEMAND.csv",
@@ -2383,7 +2392,7 @@
   {
    "file": "votes.csv",
    "state": "NOT_MONITORED",
-   "have_max": "2026-12-29",
+   "have_max": "2026-12-30",
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
@@ -2911,7 +2920,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-30T22:45:25Z",
+   "have_max": "2026-12-31T03:25:56Z",
    "flags": []
   },
   {
@@ -3039,6 +3048,15 @@
    "publication_frequency": "excluded",
    "slow_fallback": false,
    "reason": "NO DISPONIBLE: fuente trimestral excluida; máximo mensual"
+  },
+  {
+   "file": "vps/g8-dispatch-prod.service",
+   "status": "ERROR",
+   "state": "FAILED",
+   "flags": [
+    "VPS_UNITS"
+   ],
+   "reason": "unidad systemd en fallo (result=exit-code rc=1); un timer que falla es una incidencia aunque el fichero esté al día"
   }
  ],
  "note": "Fechas de observación y calendario de cada fuente. UNKNOWN no significa fresco. EST no es dato oficial."
