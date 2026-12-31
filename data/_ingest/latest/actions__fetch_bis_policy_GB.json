@@ -11,22 +11,22 @@
   "GB_POLICY.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261231T015803Z_actions_fetch-bis-policy-gb_e8e3:adb190777398",
-   "dropped_by_source": 1,
+   "download_id": "20261231T155148Z_actions_fetch-bis-policy-gb_cb93:2b3f01467498",
+   "dropped_by_source": 0,
    "file": "GB_POLICY.csv",
    "held": [],
-   "new": 0,
+   "new": 1,
    "repo_max": "20261229",
    "revised": [],
-   "src_max": "20261229",
+   "src_max": "20261230",
    "status": "PUBLISH",
    "written": true
   }
  },
- "finished_utc": "2026-12-31T01:58:09Z",
- "gh_run_id": "52881802787",
+ "finished_utc": "2026-12-31T15:54:23Z",
+ "gh_run_id": "52993922419",
  "job": "fetch_bis_policy_GB",
- "last_ok_utc": "2026-12-31T01:58:09Z",
+ "last_ok_utc": "2026-12-31T15:54:23Z",
  "not_before": {},
  "rc": 0,
  "requests": [
@@ -36,7 +36,28 @@
      "cls": "FAIL_TRANSIENT",
      "detail": "HTTP 503",
      "n": 1,
-     "secs": 0.41,
+     "secs": 0.51,
+     "status": 503
+    },
+    {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "HTTP 503",
+     "n": 2,
+     "secs": 0.49,
+     "status": 503
+    },
+    {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "HTTP 503",
+     "n": 3,
+     "secs": 0.5,
+     "status": 503
+    },
+    {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "HTTP 503",
+     "n": 4,
+     "secs": 0.53,
      "status": 503
     }
    ],
@@ -55,14 +76,14 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 1.5,
+     "secs": 8.57,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Thu, 31 Dec 2026 01:58:04 GMT",
+   "date_header": "Thu, 31 Dec 2026 15:54:11 GMT",
    "detail": "",
-   "last_modified": "Tue, 22 Dec 2026 16:12:34 GMT",
+   "last_modified": "Tue, 22 Dec 2026 16:12:29 GMT",
    "not_before_epoch": null,
    "redirects": [],
    "status": 200,
@@ -74,12 +95,12 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 0.74,
+     "secs": 0.77,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Thu, 31 Dec 2026 01:58:09 GMT",
+   "date_header": "Thu, 31 Dec 2026 15:54:23 GMT",
    "detail": "",
    "last_modified": null,
    "not_before_epoch": null,
@@ -88,7 +109,7 @@
    "url": "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01%2FJan%2F2022&Dateto=now&SeriesCodes=IUDBEDR&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N"
   }
  ],
- "run_id": "20261231T015803Z_actions_fetch-bis-policy-gb_e8e3",
- "started_utc": "2026-12-31T01:58:03Z",
+ "run_id": "20261231T155148Z_actions_fetch-bis-policy-gb_cb93",
+ "started_utc": "2026-12-31T15:51:48Z",
  "step": "bis_gb"
 }

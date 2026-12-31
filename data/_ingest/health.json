@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-31T13:21:28.897079Z",
+ "generated_utc": "2026-12-31T15:55:01.539822Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -655,16 +655,16 @@
  "feeds": [
   {
    "file": "SOFR.csv",
-   "state": "DUE",
-   "have_max": "2026-12-29",
+   "state": "CURRENT",
+   "have_max": "2026-12-30",
    "expected_obs": "2026-12-29",
    "calendar": "US_REPO",
    "basis": "OFICIAL_GENERAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
-   "age_business_days": 2,
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -716,15 +716,15 @@
   {
    "file": "CORRA.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-29",
-   "expected_obs": "2026-12-29",
+   "have_max": "2026-12-30",
+   "expected_obs": "2026-12-30",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -776,23 +776,23 @@
   },
   {
    "file": "FLOOR_CAD.csv",
-   "state": "PENDING_TIME_UNKNOWN",
-   "have_max": "2026-12-29",
+   "state": "CURRENT",
+   "have_max": "2026-12-30",
    "expected_obs": "2026-12-29",
    "calendar": "CA",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
-   "age_business_days": 2,
+   "status": "CURRENT",
+   "age_business_days": 1,
    "publication_frequency": "event+daily",
    "slow_fallback": false
   },
   {
    "file": "GB_POLICY.csv",
    "state": "VERIFIED_POLICY",
-   "have_max": "2026-12-29",
+   "have_max": "2026-12-30",
    "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
@@ -800,7 +800,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate",
@@ -1220,7 +1220,7 @@
   {
    "file": "CAD_BILL_3M.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-29",
+   "have_max": "2026-12-30",
    "expected_obs": "2026-12-29",
    "calendar": "CA",
    "basis": "PROVISIONAL",
@@ -1234,7 +1234,7 @@
   {
    "file": "CAD_BILL_6M.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-29",
+   "have_max": "2026-12-30",
    "expected_obs": "2026-12-29",
    "calendar": "CA",
    "basis": "PROVISIONAL",
@@ -1248,7 +1248,7 @@
   {
    "file": "CAD_BILL_1Y.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-29",
+   "have_max": "2026-12-30",
    "expected_obs": "2026-12-29",
    "calendar": "CA",
    "basis": "PROVISIONAL",
@@ -1262,7 +1262,7 @@
   {
    "file": "CAD_NOM_2Y.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-29",
+   "have_max": "2026-12-30",
    "expected_obs": "2026-12-29",
    "calendar": "CA",
    "basis": "PROVISIONAL",
@@ -1270,7 +1270,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -2023,7 +2023,7 @@
   {
    "file": "USD_FACTOR.json",
    "state": "CURRENT",
-   "have_max": "2026-12-30",
+   "have_max": "2026-12-31",
    "expected_obs": "2026-12-30",
    "calendar": "TARGET",
    "basis": "OFICIAL_GENERAL",
@@ -2031,22 +2031,22 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 0,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "S01B.json",
    "state": "NOT_MONITORED",
-   "have_max": "2026-12-30",
+   "have_max": "2026-12-31",
    "expected_obs": "2026-12-30",
    "calendar": "TARGET",
    "basis": "EXCLUIDO_DE_CAMBIOS_F6",
-   "reason": "Fecha del panel contrastada con estado y log definitivos CTF; no certifica por sí sola todas las entradas macro.",
+   "reason": "Vista PROVISIONAL de la sesión 2026-12-31; el cierre definitivo llega con su pasada programada. Último cierre 2026-12-30 al día.",
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
-   "age_business_days": 1,
+   "status": "PENDING",
+   "age_business_days": 0,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -2431,7 +2431,7 @@
   {
    "file": "OPTIONS_SURFACE.json",
    "state": "NOT_MONITORED",
-   "have_max": "2026-12-29",
+   "have_max": "2026-12-30",
    "expected_obs": null,
    "calendar": "",
    "basis": "EXCLUIDO",
@@ -2439,7 +2439,7 @@
    "cause": null,
    "flags": [],
    "status": "EXCLUDED",
-   "age_business_days": 2,
+   "age_business_days": 1,
    "publication_frequency": "excluded",
    "slow_fallback": false,
    "note": "Inconsistencia en opciones: Incomplete canonical session"
@@ -2461,7 +2461,7 @@
   {
    "file": "usd_factor/ecb_rates.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-30",
+   "have_max": "2026-12-31",
    "expected_obs": "2026-12-30",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
@@ -2475,7 +2475,7 @@
   {
    "file": "usd_factor/canonical.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-30",
+   "have_max": "2026-12-31",
    "expected_obs": "2026-12-30",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
@@ -3066,14 +3066,14 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-31T13:21:28Z",
+   "have_max": "2026-12-31T15:55:00Z",
    "flags": []
   },
   {
    "file": "BOOK_RISK.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-30",
+   "have_max": "2026-12-31",
    "flags": []
   },
   {
