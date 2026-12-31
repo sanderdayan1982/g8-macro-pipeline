@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-31T12:08:48.309850Z",
+ "generated_utc": "2026-12-31T13:21:28.897079Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -161,7 +161,7 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-31T12:08:39Z"
+   "evidence_verified_utc": "2026-12-31T13:21:18Z"
   },
   {
    "file": "JPY_BILL_1Y.csv",
@@ -529,7 +529,7 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-31T12:08:39Z"
+   "evidence_verified_utc": "2026-12-31T13:21:18Z"
   },
   {
    "file": "ACM_G8_CAD.csv",
@@ -600,6 +600,37 @@
    "age_business_days": 4,
    "publication_frequency": "derived",
    "slow_fallback": false
+  },
+  {
+   "file": "ES_10Y_DAILY.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-12-28",
+   "expected_obs": "2026-12-29",
+   "calendar": "TARGET",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+    "RULE_PROVISIONAL"
+   ],
+   "status": "LATE",
+   "publication_frequency": "daily",
+   "slow_fallback": false
+  },
+  {
+   "file": "ES_DE_10Y_SPREAD_DAILY.csv",
+   "state": "OVERDUE",
+   "have_max": "2026-12-28",
+   "expected_obs": "2026-12-28",
+   "calendar": "TARGET|BBK_PAR_CLOSED",
+   "basis": "PROVISIONAL",
+   "reason": null,
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
+   "flags": [],
+   "status": "LATE",
+   "publication_frequency": "derived",
+   "slow_fallback": false
   }
  ],
  "unknown_count": 1,
@@ -624,7 +655,7 @@
  "feeds": [
   {
    "file": "SOFR.csv",
-   "state": "CURRENT",
+   "state": "DUE",
    "have_max": "2026-12-29",
    "expected_obs": "2026-12-29",
    "calendar": "US_REPO",
@@ -632,7 +663,7 @@
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
+   "status": "PENDING",
    "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -699,7 +730,7 @@
   },
   {
    "file": "AONIA.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-30",
    "expected_obs": "2026-12-30",
    "calendar": "AU",
@@ -1026,7 +1057,7 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-31T12:08:39Z"
+   "evidence_verified_utc": "2026-12-31T13:21:18Z"
   },
   {
    "file": "GBP_BILL_1Y.csv",
@@ -1245,7 +1276,7 @@
   },
   {
    "file": "AUD_BILL_1M.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-30",
    "expected_obs": "2026-12-30",
    "calendar": "AU",
@@ -1259,7 +1290,7 @@
   },
   {
    "file": "AUD_BILL_3M.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-30",
    "expected_obs": "2026-12-30",
    "calendar": "AU",
@@ -1273,7 +1304,7 @@
   },
   {
    "file": "AUD_BILL_6M.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-30",
    "expected_obs": "2026-12-30",
    "calendar": "AU",
@@ -1899,7 +1930,7 @@
    "evidence_source": "https://www.bankofengland.co.uk/statistics/yield-curves",
    "gap_since": "2026-12-07",
    "last_official_obs": "2026-12-04",
-   "evidence_verified_utc": "2026-12-31T12:08:39Z"
+   "evidence_verified_utc": "2026-12-31T13:21:18Z"
   },
   {
    "file": "ACM_G8_CAD.csv",
@@ -1921,7 +1952,7 @@
   },
   {
    "file": "ACM_G8_AUD.csv",
-   "state": "CURRENT",
+   "state": "NO_PUBLICATION",
    "have_max": "2026-12-23",
    "expected_obs": "2026-12-23",
    "calendar": "",
@@ -2984,28 +3015,27 @@
    "expected_obs": "2026-12-29",
    "calendar": "TARGET",
    "basis": "PROVISIONAL",
-   "reason": "Publicada; espera la próxima pasada programada (1 observación, dentro de plazo hasta 2027-01-04T10:15:00Z UTC)",
-   "cause": "SIN_PASADA_PROGRAMADA",
+   "reason": null,
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
    "flags": [
-    "CAUSA_SIN_PASADA_PROGRAMADA",
+    "CAUSA_PROGRAMADA_SIN_EJECUCION_REGISTRADA",
     "RULE_PROVISIONAL"
    ],
-   "status": "PENDING",
-   "sla_deadline_utc": "2027-01-04T10:15:00Z",
+   "status": "LATE",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "ES_DE_10Y_SPREAD_DAILY.csv",
-   "state": "DUE",
+   "state": "OVERDUE",
    "have_max": "2026-12-28",
    "expected_obs": "2026-12-28",
    "calendar": "TARGET|BBK_PAR_CLOSED",
    "basis": "PROVISIONAL",
    "reason": null,
-   "cause": null,
+   "cause": "PROGRAMADA_SIN_EJECUCION_REGISTRADA",
    "flags": [],
-   "status": "PENDING",
+   "status": "LATE",
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -3036,7 +3066,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-31T12:08:47Z",
+   "have_max": "2026-12-31T13:21:28Z",
    "flags": []
   },
   {
