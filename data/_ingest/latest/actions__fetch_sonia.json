@@ -6,45 +6,53 @@
   "SONIA.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20261230T213105Z_actions_fetch-sonia_612e:ad4434a08cf7",
-   "dropped_by_source": 0,
+   "download_id": "20261231T015216Z_actions_fetch-sonia_9350:91bbdebc197f",
+   "dropped_by_source": 1,
    "file": "SONIA.csv",
    "held": [],
    "new": 0,
    "repo_max": "20261224",
    "revised": [],
    "src_max": "20261224",
-   "status": "NOOP"
+   "status": "PUBLISH",
+   "written": true
   }
  },
- "finished_utc": "2026-12-30T21:31:06Z",
- "gh_run_id": "52843856603",
+ "finished_utc": "2026-12-31T01:52:58Z",
+ "gh_run_id": "52881802787",
  "job": "fetch_sonia",
- "last_ok_utc": "2026-12-30T21:31:06Z",
+ "last_ok_utc": "2026-12-31T01:52:58Z",
  "not_before": {},
  "rc": 0,
  "requests": [
   {
    "attempts": [
     {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "timeout: The read operation timed out",
+     "n": 1,
+     "secs": 30.56,
+     "status": null
+    },
+    {
      "cls": "OK",
      "detail": "",
-     "n": 1,
-     "secs": 1.17,
+     "n": 2,
+     "secs": 0.68,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Wed, 30 Dec 2026 21:31:06 GMT",
+   "date_header": "Thu, 31 Dec 2026 01:52:58 GMT",
    "detail": "",
    "last_modified": null,
    "not_before_epoch": null,
    "redirects": [],
    "status": 200,
-   "url": "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=31%2FDec%2F2021&Dateto=30%2FDec%2F2026&SeriesCodes=IUDSOIA&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N"
+   "url": "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01%2FJan%2F2022&Dateto=31%2FDec%2F2026&SeriesCodes=IUDSOIA&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N"
   }
  ],
- "run_id": "20261230T213105Z_actions_fetch-sonia_612e",
- "started_utc": "2026-12-30T21:31:05Z",
+ "run_id": "20261231T015216Z_actions_fetch-sonia_9350",
+ "started_utc": "2026-12-31T01:52:16Z",
  "step": "sonia"
 }
