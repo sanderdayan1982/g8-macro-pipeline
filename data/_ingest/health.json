@@ -1,6 +1,6 @@
 {
  "schema": "G8_HEALTH/1",
- "generated_utc": "2026-12-30T23:22:52.002715Z",
+ "generated_utc": "2026-12-31T00:26:03.318212Z",
  "status": "DEGRADED",
  "slow_fallbacks": [
   "CHF_SPOT_1Y.csv",
@@ -21,6 +21,24 @@
  "source_priority": "daily > weekly > monthly as last resort; quarterly and slower prohibited",
  "needs_repair": true,
  "issues": [
+  {
+   "file": "NZD_OCR.csv",
+   "state": "EVIDENCE_EXPIRED",
+   "have_max": "2026-12-23",
+   "expected_obs": null,
+   "calendar": "",
+   "basis": "PROVISIONAL",
+   "reason": "Verificación oficial caducada (2026-12-31T00:00:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
+   "cause": null,
+   "flags": [],
+   "status": "LATE",
+   "age_business_days": 4,
+   "publication_frequency": "event",
+   "slow_fallback": false,
+   "evidence_source": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
+   "evidence_expires_utc": "2026-12-31T00:00:00+00:00",
+   "next_decision": "2027-02-10"
+  },
   {
    "file": "GBP_BILL_6M.csv",
    "state": "SOURCE_RANGE_GAP",
@@ -192,7 +210,7 @@
     "RULE_PROVISIONAL"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -244,7 +262,7 @@
     "RULE_PROVISIONAL"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -262,7 +280,7 @@
     "RULE_PROVISIONAL"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -297,7 +315,7 @@
     "RULE_PROVISIONAL"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -349,7 +367,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -360,13 +378,13 @@
    "expected_obs": "2026-12-29",
    "calendar": "",
    "basis": "PROVISIONAL",
-   "reason": null,
+   "reason": "Fuera del presupuesto del registro (4.0 días hábiles TARGET)",
    "cause": null,
    "flags": [
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "LATE",
-   "age_business_days": 4,
+   "age_business_days": 5,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -424,7 +442,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "LATE",
-   "age_business_days": 2,
+   "age_business_days": 3,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -441,7 +459,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -476,7 +494,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "derived",
    "slow_fallback": false
   }
@@ -512,7 +530,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -527,7 +545,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -542,7 +560,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 3,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -572,21 +590,21 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "AONIA.csv",
-   "state": "DUE",
-   "have_max": "2026-12-29",
-   "expected_obs": "2026-12-29",
+   "state": "CURRENT",
+   "have_max": "2026-12-30",
+   "expected_obs": "2026-12-30",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
@@ -594,7 +612,7 @@
   {
    "file": "FLOOR_USD.csv",
    "state": "CURRENT",
-   "have_max": "2026-12-30",
+   "have_max": "2026-12-31",
    "expected_obs": "2026-12-28",
    "calendar": "US",
    "basis": "PROVISIONAL",
@@ -618,7 +636,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 0,
+   "age_business_days": 1,
    "publication_frequency": "event+daily",
    "slow_fallback": false
   },
@@ -633,7 +651,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "event+daily",
    "slow_fallback": false
   },
@@ -648,7 +666,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate",
@@ -702,7 +720,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.rba.gov.au/statistics/cash-rate/",
@@ -711,16 +729,16 @@
   },
   {
    "file": "NZD_OCR.csv",
-   "state": "VERIFIED_POLICY",
+   "state": "EVIDENCE_EXPIRED",
    "have_max": "2026-12-23",
    "expected_obs": null,
    "calendar": "",
    "basis": "PROVISIONAL",
-   "reason": "Tipo vigente contrastado con decisión oficial; verificación limitada a siete días y a la próxima reunión. No es una nueva observación diaria.",
+   "reason": "Verificación oficial caducada (2026-12-31T00:00:00+00:00): requiere nueva consulta de decisión y calendario. No basta repetir el último tipo.",
    "cause": null,
    "flags": [],
-   "status": "CURRENT",
-   "age_business_days": 3,
+   "status": "LATE",
+   "age_business_days": 4,
    "publication_frequency": "event",
    "slow_fallback": false,
    "evidence_source": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
@@ -864,7 +882,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1100,49 +1118,49 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "AUD_BILL_1M.csv",
-   "state": "DUE",
-   "have_max": "2026-12-29",
-   "expected_obs": "2026-12-29",
+   "state": "CURRENT",
+   "have_max": "2026-12-30",
+   "expected_obs": "2026-12-30",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "AUD_BILL_3M.csv",
-   "state": "DUE",
-   "have_max": "2026-12-29",
-   "expected_obs": "2026-12-29",
+   "state": "CURRENT",
+   "have_max": "2026-12-30",
+   "expected_obs": "2026-12-30",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
   {
    "file": "AUD_BILL_6M.csv",
-   "state": "DUE",
-   "have_max": "2026-12-29",
-   "expected_obs": "2026-12-29",
+   "state": "CURRENT",
+   "have_max": "2026-12-30",
+   "expected_obs": "2026-12-30",
    "calendar": "AU",
    "basis": "PROVISIONAL",
    "reason": null,
    "cause": null,
    "flags": [],
-   "status": "PENDING",
+   "status": "CURRENT",
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1157,7 +1175,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "weekly:FRI",
    "slow_fallback": false
   },
@@ -1172,7 +1190,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "weekly:FRI",
    "slow_fallback": false
   },
@@ -1187,7 +1205,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 0,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1217,7 +1235,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1232,7 +1250,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 0,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1262,7 +1280,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1314,7 +1332,7 @@
     "RULE_PROVISIONAL"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1366,7 +1384,7 @@
     "RULE_PROVISIONAL"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1384,7 +1402,7 @@
     "RULE_PROVISIONAL"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1419,7 +1437,7 @@
     "RULE_PROVISIONAL"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1468,7 +1486,7 @@
    "cause": null,
    "flags": [],
    "status": "UNKNOWN",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "daily",
    "slow_fallback": false,
    "verified_download_utc": "2026-12-30T20:00:06Z",
@@ -1701,7 +1719,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1712,13 +1730,13 @@
    "expected_obs": "2026-12-29",
    "calendar": "",
    "basis": "PROVISIONAL",
-   "reason": null,
+   "reason": "Fuera del presupuesto del registro (4.0 días hábiles TARGET)",
    "cause": null,
    "flags": [
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "LATE",
-   "age_business_days": 4,
+   "age_business_days": 5,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1776,13 +1794,13 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "LATE",
-   "age_business_days": 2,
+   "age_business_days": 3,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
   {
    "file": "ACM_G8_AUD.csv",
-   "state": "DUE",
+   "state": "CURRENT",
    "have_max": "2026-12-23",
    "expected_obs": "2026-12-23",
    "calendar": "",
@@ -1793,8 +1811,8 @@
     "EXTERNAL_INPUTS_UNVERSIONED",
     "INPUT_VERSION_UNKNOWN"
    ],
-   "status": "PENDING",
-   "age_business_days": 3,
+   "status": "CURRENT",
+   "age_business_days": 4,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1811,7 +1829,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1846,7 +1864,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "LATE",
-   "age_business_days": 3,
+   "age_business_days": 4,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1861,7 +1879,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 0,
+   "age_business_days": 1,
    "publication_frequency": "daily",
    "slow_fallback": false
   },
@@ -1876,7 +1894,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 0,
+   "age_business_days": 1,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -1891,7 +1909,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 2,
+   "age_business_days": 3,
    "publication_frequency": "weekly:WED+FRI",
    "slow_fallback": false
   },
@@ -1906,7 +1924,7 @@
    "cause": null,
    "flags": [],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "weekly",
    "slow_fallback": false,
    "input_evidence": {
@@ -2014,7 +2032,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "weekly",
    "slow_fallback": false,
    "input_evidence": {
@@ -2122,7 +2140,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "weekly",
    "slow_fallback": false,
    "input_evidence": {
@@ -2269,7 +2287,7 @@
    "cause": null,
    "flags": [],
    "status": "EXCLUDED",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "excluded",
    "slow_fallback": false,
    "note": "Inconsistencia en opciones: Incomplete canonical session"
@@ -2329,7 +2347,7 @@
     "INPUT_VERSION_UNKNOWN"
    ],
    "status": "CURRENT",
-   "age_business_days": 1,
+   "age_business_days": 2,
    "publication_frequency": "derived",
    "slow_fallback": false
   },
@@ -2893,7 +2911,7 @@
    "file": "alerts/brief.json",
    "status": "CURRENT",
    "state": "CURRENT",
-   "have_max": "2026-12-30T23:22:51Z",
+   "have_max": "2026-12-31T00:26:02Z",
    "flags": []
   },
   {

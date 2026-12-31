@@ -1,162 +1,69 @@
 {
- "deadline_utc": "2026-12-30T23:40:54Z",
+ "deadline_utc": "2026-12-31T00:45:43Z",
  "executor": "actions",
  "failed": [],
  "job": "intraday",
  "reserve_s": "300",
- "restored": [
-  {
-   "action": "restaurado",
-   "file": "ACM_G8_CAD.csv",
-   "reason": "ACM_G8 recorte no limitado a filas _FFILL",
-   "step": "acm_g8"
-  },
-  {
-   "action": "restaurado",
-   "file": "ACM_G8_EUR.csv",
-   "reason": "ACM_G8 recorte no limitado a filas _FFILL",
-   "step": "acm_g8"
-  },
-  {
-   "action": "restaurado",
-   "file": "ACM_G8_JPY.csv",
-   "reason": "ACM_G8 recorte no limitado a filas _FFILL",
-   "step": "acm_g8"
-  },
-  {
-   "action": "restaurado",
-   "file": "ACM_G8_USD.csv",
-   "reason": "ACM_G8 recorte no limitado a filas _FFILL",
-   "step": "acm_g8"
-  },
-  {
-   "action": "restaurado",
-   "file": "ACM_G8_CHF.csv",
-   "reason": "ACM_G8 recorte no limitado a filas _FFILL",
-   "step": "acm_chf"
-  }
- ],
- "run_id": "52860897331",
+ "restored": [],
+ "run_id": "52870150103",
  "steps": [
   {
    "allowed_s": 180.0,
    "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_us_bills.py",
-   "name": "us_bills",
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_tona.py",
+   "name": "tona",
    "phase": "fetch",
    "rc": 0,
-   "secs": 3.2,
-   "started_utc": "2026-12-30T23:20:54Z",
+   "secs": 4.7,
+   "started_utc": "2026-12-31T00:25:43Z",
    "status": "OK"
   },
   {
    "allowed_s": 180.0,
    "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_floor_spreads.py",
-   "name": "floors",
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_aonia.py",
+   "name": "aonia",
    "phase": "fetch",
    "rc": 0,
-   "secs": 3.3,
-   "started_utc": "2026-12-30T23:20:57Z",
+   "secs": 0.9,
+   "started_utc": "2026-12-31T00:25:48Z",
    "status": "OK"
   },
   {
    "allowed_s": 180.0,
    "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/real_yields_g8.py USD AUD CAD NZD",
-   "name": "real_yields",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 16.5,
-   "started_utc": "2026-12-30T23:21:00Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 180.0,
-   "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/acm_g8.py USD EUR JPY GBP CAD AUD",
-   "name": "acm_g8",
-   "phase": "fetch",
-   "rc": 0,
-   "restored": [
-    {
-     "action": "restaurado",
-     "file": "ACM_G8_CAD.csv",
-     "reason": "ACM_G8 recorte no limitado a filas _FFILL"
-    },
-    {
-     "action": "restaurado",
-     "file": "ACM_G8_EUR.csv",
-     "reason": "ACM_G8 recorte no limitado a filas _FFILL"
-    },
-    {
-     "action": "restaurado",
-     "file": "ACM_G8_JPY.csv",
-     "reason": "ACM_G8 recorte no limitado a filas _FFILL"
-    },
-    {
-     "action": "restaurado",
-     "file": "ACM_G8_USD.csv",
-     "reason": "ACM_G8 recorte no limitado a filas _FFILL"
-    }
-   ],
-   "secs": 88.9,
-   "started_utc": "2026-12-30T23:21:17Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 180.0,
-   "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/probe_boc_valet_evidence.py",
-   "name": "probe_boc_valet",
-   "phase": "fetch",
-   "rc": 0,
-   "secs": 0.5,
-   "started_utc": "2026-12-30T23:22:46Z",
-   "status": "OK"
-  },
-  {
-   "allowed_s": 180.0,
-   "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/acm_g8.py NZD",
-   "name": "acm_nzd",
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_aud_bills.py",
+   "name": "aud_bills",
    "phase": "fetch",
    "rc": 0,
    "secs": 0.7,
-   "started_utc": "2026-12-30T23:22:46Z",
+   "started_utc": "2026-12-31T00:25:49Z",
    "status": "OK"
   },
   {
    "allowed_s": 180.0,
    "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/acm_g8.py CHF",
-   "name": "acm_chf",
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_jpy_bills.py",
+   "name": "jpy_bills",
    "phase": "fetch",
    "rc": 0,
-   "restored": [
-    {
-     "action": "restaurado",
-     "file": "ACM_G8_CHF.csv",
-     "reason": "ACM_G8 recorte no limitado a filas _FFILL"
-    }
-   ],
-   "secs": 0.9,
-   "started_utc": "2026-12-30T23:22:47Z",
+   "secs": 3.2,
+   "started_utc": "2026-12-31T00:25:50Z",
    "status": "OK"
   },
   {
    "allowed_s": 180.0,
    "cap_s": 180.0,
-   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/aud_nowcast.py",
-   "name": "aud_nowcast",
+   "cmd": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/g8-macro-pipeline/g8-macro-pipeline/scripts/fetch_jpy_real.py",
+   "name": "jpy_real",
    "phase": "fetch",
    "rc": 0,
-   "secs": 0.6,
-   "started_utc": "2026-12-30T23:22:48Z",
+   "secs": 8.2,
+   "started_utc": "2026-12-31T00:25:53Z",
    "status": "OK"
   }
  ],
  "time_limited": [],
  "unrestorable": [],
- "written_utc": "2026-12-30T23:22:48Z"
+ "written_utc": "2026-12-31T00:26:01Z"
 }
