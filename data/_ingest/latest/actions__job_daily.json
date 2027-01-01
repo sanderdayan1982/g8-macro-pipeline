@@ -1,7 +1,12 @@
 {
- "deadline_utc": "2026-12-31T21:59:38Z",
+ "deadline_utc": "2027-01-01T02:30:46Z",
  "executor": "actions",
  "failed": [
+  {
+   "name": "us_bills",
+   "rc": 1,
+   "status": "FAILED"
+  },
   {
    "name": "policy_check",
    "rc": 1,
@@ -10,8 +15,21 @@
  ],
  "job": "daily",
  "reserve_s": "780",
- "restored": [],
- "run_id": "53041367303",
+ "restored": [
+  {
+   "action": "restaurado",
+   "file": "ACM_G8_USD.csv",
+   "reason": "la fecha máxima retrocede (20261231 → 20261230)",
+   "step": "acm_g8"
+  },
+  {
+   "action": "restaurado",
+   "file": "RY_G8_USD.csv",
+   "reason": "la fecha máxima retrocede (20261231 → 20261230)",
+   "step": "real_yields"
+  }
+ ],
+ "run_id": "53072915351",
  "steps": [
   {
    "allowed_s": 240.0,
@@ -20,8 +38,8 @@
    "name": "sofr",
    "phase": "fetch",
    "rc": 0,
-   "secs": 1.4,
-   "started_utc": "2026-12-31T21:30:53Z",
+   "secs": 1.2,
+   "started_utc": "2027-01-01T02:01:58Z",
    "status": "OK"
   },
   {
@@ -31,8 +49,8 @@
    "name": "estr",
    "phase": "fetch",
    "rc": 0,
-   "secs": 3.1,
-   "started_utc": "2026-12-31T21:30:55Z",
+   "secs": 5.9,
+   "started_utc": "2027-01-01T02:01:59Z",
    "status": "OK"
   },
   {
@@ -42,8 +60,8 @@
    "name": "sonia",
    "phase": "fetch",
    "rc": 0,
-   "secs": 1.6,
-   "started_utc": "2026-12-31T21:30:58Z",
+   "secs": 1.4,
+   "started_utc": "2027-01-01T02:02:05Z",
    "status": "OK"
   },
   {
@@ -53,8 +71,8 @@
    "name": "aonia",
    "phase": "fetch",
    "rc": 0,
-   "secs": 2.3,
-   "started_utc": "2026-12-31T21:31:00Z",
+   "secs": 2.2,
+   "started_utc": "2027-01-01T02:02:06Z",
    "status": "OK"
   },
   {
@@ -64,8 +82,8 @@
    "name": "tona",
    "phase": "fetch",
    "rc": 0,
-   "secs": 4.7,
-   "started_utc": "2026-12-31T21:31:02Z",
+   "secs": 4.0,
+   "started_utc": "2027-01-01T02:02:08Z",
    "status": "OK"
   },
   {
@@ -75,20 +93,28 @@
    "name": "corra",
    "phase": "fetch",
    "rc": 0,
-   "secs": 1.1,
-   "started_utc": "2026-12-31T21:31:07Z",
+   "secs": 0.9,
+   "started_utc": "2027-01-01T02:02:12Z",
    "status": "OK"
   },
   {
    "allowed_s": 240.0,
    "cap_s": 240.0,
    "cmd": "python scripts/fetch_us_bills.py",
+   "kept_valid_outputs": [
+    "_ingest/evidence/US_BILL_1Y.csv.jsonl",
+    "_ingest/evidence/US_BILL_2Y.csv.jsonl",
+    "_ingest/evidence/US_BILL_3M.csv.jsonl",
+    "_ingest/evidence/US_BILL_6M.csv.jsonl",
+    "_ingest/latest/actions__fetch_us_bills.json",
+    "_ingest/runs/actions/fetch_us_bills/2027-01.jsonl"
+   ],
    "name": "us_bills",
    "phase": "fetch",
-   "rc": 0,
-   "secs": 4.4,
-   "started_utc": "2026-12-31T21:31:08Z",
-   "status": "OK"
+   "rc": 1,
+   "secs": 3.1,
+   "started_utc": "2027-01-01T02:02:13Z",
+   "status": "FAILED"
   },
   {
    "allowed_s": 240.0,
@@ -97,8 +123,8 @@
    "name": "cad_bills",
    "phase": "fetch",
    "rc": 0,
-   "secs": 1.1,
-   "started_utc": "2026-12-31T21:31:12Z",
+   "secs": 1.0,
+   "started_utc": "2027-01-01T02:02:17Z",
    "status": "OK"
   },
   {
@@ -108,8 +134,8 @@
    "name": "aud_bills",
    "phase": "fetch",
    "rc": 0,
-   "secs": 1.8,
-   "started_utc": "2026-12-31T21:31:13Z",
+   "secs": 1.6,
+   "started_utc": "2027-01-01T02:02:18Z",
    "status": "OK"
   },
   {
@@ -119,8 +145,8 @@
    "name": "eur_bills",
    "phase": "fetch",
    "rc": 0,
-   "secs": 26.7,
-   "started_utc": "2026-12-31T21:31:15Z",
+   "secs": 47.5,
+   "started_utc": "2027-01-01T02:02:19Z",
    "status": "OK"
   },
   {
@@ -130,8 +156,8 @@
    "name": "gbp_bills",
    "phase": "fetch",
    "rc": 0,
-   "secs": 3.4,
-   "started_utc": "2026-12-31T21:31:42Z",
+   "secs": 2.9,
+   "started_utc": "2027-01-01T02:03:07Z",
    "status": "OK"
   },
   {
@@ -141,8 +167,8 @@
    "name": "jpy_bills",
    "phase": "fetch",
    "rc": 0,
-   "secs": 3.2,
-   "started_utc": "2026-12-31T21:31:46Z",
+   "secs": 4.5,
+   "started_utc": "2027-01-01T02:03:10Z",
    "status": "OK"
   },
   {
@@ -152,8 +178,8 @@
    "name": "floors",
    "phase": "fetch",
    "rc": 0,
-   "secs": 4.2,
-   "started_utc": "2026-12-31T21:31:49Z",
+   "secs": 7.3,
+   "started_utc": "2027-01-01T02:03:14Z",
    "status": "OK"
   },
   {
@@ -163,8 +189,8 @@
    "name": "acm_tp",
    "phase": "fetch",
    "rc": 0,
-   "secs": 2.4,
-   "started_utc": "2026-12-31T21:31:53Z",
+   "secs": 1.9,
+   "started_utc": "2027-01-01T02:03:22Z",
    "status": "OK"
   },
   {
@@ -174,8 +200,15 @@
    "name": "acm_g8",
    "phase": "fetch",
    "rc": 0,
-   "secs": 101.5,
-   "started_utc": "2026-12-31T21:31:56Z",
+   "restored": [
+    {
+     "action": "restaurado",
+     "file": "ACM_G8_USD.csv",
+     "reason": "la fecha máxima retrocede (20261231 → 20261230)"
+    }
+   ],
+   "secs": 92.4,
+   "started_utc": "2027-01-01T02:03:24Z",
    "status": "OK"
   },
   {
@@ -185,8 +218,8 @@
    "name": "probe_boc_valet",
    "phase": "fetch",
    "rc": 0,
-   "secs": 1.2,
-   "started_utc": "2026-12-31T21:33:37Z",
+   "secs": 0.9,
+   "started_utc": "2027-01-01T02:04:56Z",
    "status": "OK"
   },
   {
@@ -197,7 +230,7 @@
    "phase": "fetch",
    "rc": 0,
    "secs": 2.4,
-   "started_utc": "2026-12-31T21:33:38Z",
+   "started_utc": "2027-01-01T02:04:57Z",
    "status": "OK"
   },
   {
@@ -208,7 +241,7 @@
    "phase": "fetch",
    "rc": 0,
    "secs": 1.0,
-   "started_utc": "2026-12-31T21:33:41Z",
+   "started_utc": "2027-01-01T02:05:00Z",
    "status": "OK"
   },
   {
@@ -219,7 +252,7 @@
    "phase": "fetch",
    "rc": 0,
    "secs": 1.2,
-   "started_utc": "2026-12-31T21:33:42Z",
+   "started_utc": "2027-01-01T02:05:01Z",
    "status": "OK"
   },
   {
@@ -230,7 +263,7 @@
    "phase": "fetch",
    "rc": 0,
    "secs": 0.5,
-   "started_utc": "2026-12-31T21:33:43Z",
+   "started_utc": "2027-01-01T02:05:02Z",
    "status": "OK"
   },
   {
@@ -240,8 +273,15 @@
    "name": "real_yields",
    "phase": "fetch",
    "rc": 0,
-   "secs": 19.3,
-   "started_utc": "2026-12-31T21:33:44Z",
+   "restored": [
+    {
+     "action": "restaurado",
+     "file": "RY_G8_USD.csv",
+     "reason": "la fecha máxima retrocede (20261231 → 20261230)"
+    }
+   ],
+   "secs": 16.6,
+   "started_utc": "2027-01-01T02:05:02Z",
    "status": "OK"
   },
   {
@@ -252,7 +292,7 @@
    "phase": "fetch",
    "rc": 0,
    "secs": 2.7,
-   "started_utc": "2026-12-31T21:34:03Z",
+   "started_utc": "2027-01-01T02:05:19Z",
    "status": "OK"
   },
   {
@@ -262,8 +302,8 @@
    "name": "jpy_real",
    "phase": "fetch",
    "rc": 0,
-   "secs": 5.1,
-   "started_utc": "2026-12-31T21:34:06Z",
+   "secs": 4.1,
+   "started_utc": "2027-01-01T02:05:22Z",
    "status": "OK"
   },
   {
@@ -273,8 +313,8 @@
    "name": "chf_cpi",
    "phase": "fetch",
    "rc": 0,
-   "secs": 3.7,
-   "started_utc": "2026-12-31T21:34:11Z",
+   "secs": 3.0,
+   "started_utc": "2027-01-01T02:05:26Z",
    "status": "OK"
   },
   {
@@ -285,7 +325,7 @@
    "phase": "fetch",
    "rc": 0,
    "secs": 0.9,
-   "started_utc": "2026-12-31T21:34:15Z",
+   "started_utc": "2027-01-01T02:05:29Z",
    "status": "OK"
   },
   {
@@ -296,7 +336,7 @@
    "phase": "fetch",
    "rc": 0,
    "secs": 1.5,
-   "started_utc": "2026-12-31T21:34:16Z",
+   "started_utc": "2027-01-01T02:05:30Z",
    "status": "OK"
   },
   {
@@ -306,8 +346,8 @@
    "name": "us_demand",
    "phase": "fetch",
    "rc": 0,
-   "secs": 1.5,
-   "started_utc": "2026-12-31T21:34:17Z",
+   "secs": 1.2,
+   "started_utc": "2027-01-01T02:05:32Z",
    "status": "OK"
   },
   {
@@ -318,13 +358,13 @@
     "_ingest/latest/actions__policy_daily_check.json",
     "_ingest/policy_check.json",
     "_ingest/policy_check_log.jsonl",
-    "_ingest/runs/actions/policy_daily_check/2026-12.jsonl"
+    "_ingest/runs/actions/policy_daily_check/2027-01.jsonl"
    ],
    "name": "policy_check",
    "phase": "fetch",
    "rc": 1,
-   "secs": 3.6,
-   "started_utc": "2026-12-31T21:34:19Z",
+   "secs": 2.8,
+   "started_utc": "2027-01-01T02:05:33Z",
    "status": "FAILED"
   },
   {
@@ -334,8 +374,8 @@
    "name": "bis_ocr",
    "phase": "fetch",
    "rc": 0,
-   "secs": 150.4,
-   "started_utc": "2026-12-31T21:34:22Z",
+   "secs": 150.0,
+   "started_utc": "2027-01-01T02:05:36Z",
    "status": "OK"
   },
   {
@@ -345,8 +385,8 @@
    "name": "bis_gb",
    "phase": "fetch",
    "rc": 0,
-   "secs": 9.4,
-   "started_utc": "2026-12-31T21:36:53Z",
+   "secs": 10.2,
+   "started_utc": "2027-01-01T02:08:06Z",
    "status": "OK"
   },
   {
@@ -356,8 +396,8 @@
    "name": "bis_jp",
    "phase": "fetch",
    "rc": 0,
-   "secs": 9.7,
-   "started_utc": "2026-12-31T21:37:02Z",
+   "secs": 12.1,
+   "started_utc": "2027-01-01T02:08:16Z",
    "status": "OK"
   },
   {
@@ -367,8 +407,8 @@
    "name": "bis_ch",
    "phase": "fetch",
    "rc": 0,
-   "secs": 9.0,
-   "started_utc": "2026-12-31T21:37:12Z",
+   "secs": 14.2,
+   "started_utc": "2027-01-01T02:08:28Z",
    "status": "OK"
   },
   {
@@ -378,12 +418,12 @@
    "name": "bis_au",
    "phase": "fetch",
    "rc": 0,
-   "secs": 9.4,
-   "started_utc": "2026-12-31T21:37:21Z",
+   "secs": 13.5,
+   "started_utc": "2027-01-01T02:08:42Z",
    "status": "OK"
   }
  ],
  "time_limited": [],
  "unrestorable": [],
- "written_utc": "2026-12-31T21:37:31Z"
+ "written_utc": "2027-01-01T02:08:56Z"
 }
