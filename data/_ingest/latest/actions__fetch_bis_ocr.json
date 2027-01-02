@@ -11,7 +11,7 @@
   "NZD_OCR.csv": {
    "backfill": 0,
    "detail": "",
-   "download_id": "20270101T215526Z_actions_fetch-bis-ocr_d27d:eb71a14a189f",
+   "download_id": "20270102T021326Z_actions_fetch-bis-ocr_3e3c:eb71a14a189f",
    "dropped_by_source": 0,
    "file": "NZD_OCR.csv",
    "held": [],
@@ -22,10 +22,10 @@
    "status": "NOOP"
   }
  },
- "finished_utc": "2027-01-01T21:55:41Z",
- "gh_run_id": "53205002869",
+ "finished_utc": "2027-01-02T02:15:56Z",
+ "gh_run_id": "53233837891",
  "job": "fetch_bis_ocr",
- "last_ok_utc": "2027-01-01T21:55:41Z",
+ "last_ok_utc": "2027-01-02T02:15:56Z",
  "not_before": {},
  "rc": 0,
  "requests": [
@@ -35,7 +35,28 @@
      "cls": "FAIL_TRANSIENT",
      "detail": "HTTP 503",
      "n": 1,
-     "secs": 0.48,
+     "secs": 0.37,
+     "status": 503
+    },
+    {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "HTTP 503",
+     "n": 2,
+     "secs": 0.37,
+     "status": 503
+    },
+    {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "HTTP 503",
+     "n": 3,
+     "secs": 0.33,
+     "status": 503
+    },
+    {
+     "cls": "FAIL_TRANSIENT",
+     "detail": "HTTP 503",
+     "n": 4,
+     "secs": 0.38,
      "status": 503
     }
    ],
@@ -54,21 +75,21 @@
      "cls": "OK",
      "detail": "",
      "n": 1,
-     "secs": 9.1,
+     "secs": 1.95,
      "status": 200
     }
    ],
    "cls": "OK",
-   "date_header": "Fri, 01 Jan 2027 21:55:27 GMT",
+   "date_header": "Sat, 02 Jan 2027 02:15:48 GMT",
    "detail": "",
-   "last_modified": "Tue, 22 Dec 2026 16:12:41 GMT",
+   "last_modified": "Tue, 22 Dec 2026 16:12:34 GMT",
    "not_before_epoch": null,
    "redirects": [],
    "status": 200,
    "url": "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"
   }
  ],
- "run_id": "20270101T215526Z_actions_fetch-bis-ocr_d27d",
- "started_utc": "2027-01-01T21:55:26Z",
+ "run_id": "20270102T021326Z_actions_fetch-bis-ocr_3e3c",
+ "started_utc": "2027-01-02T02:13:26Z",
  "step": "bis_ocr"
 }

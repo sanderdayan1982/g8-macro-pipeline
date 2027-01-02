@@ -1,21 +1,109 @@
 {
  "errors": [
   {
-   "detail": "NZD_OCR.csv: no se pudo leer la web oficial 40 veces seguidas (RBNZ: la tabla oficial B2 va tarde (último 2026-12-23) · RBNZ NZD_OCR_RBNZ.csv va tarde: último 20261223, esperado ≥ 202); no se renueva",
+   "detail": "NZD_OCR.csv: no se pudo leer la web oficial 41 veces seguidas (RBNZ: la tabla oficial B2 va tarde (último 2026-12-23) · RBNZ NZD_OCR_RBNZ.csv va tarde: último 20261223, esperado ≥ 202); no se renueva",
    "kind": "FAIL"
   }
  ],
  "executor": "actions",
  "failing_since_utc": "2026-12-30T03:21:06Z",
  "files": {},
- "finished_utc": "2027-01-01T23:24:26Z",
- "gh_run_id": "53215394547",
+ "finished_utc": "2027-01-02T02:13:26Z",
+ "gh_run_id": "53233837891",
  "job": "policy_daily_check",
  "last_ok_utc": "2026-12-30T02:08:41Z",
  "not_before": {},
  "rc": 1,
- "requests": [],
- "run_id": "20270101T232426Z_actions_policy-daily-check_8abb",
- "started_utc": "2027-01-01T23:24:26Z",
- "step": null
+ "requests": [
+  {
+   "attempts": [
+    {
+     "cls": "OK",
+     "detail": "",
+     "n": 1,
+     "secs": 0.4,
+     "status": 200
+    }
+   ],
+   "cls": "OK",
+   "date_header": "Sat, 02 Jan 2027 02:13:23 GMT",
+   "detail": "",
+   "last_modified": null,
+   "not_before_epoch": null,
+   "redirects": [],
+   "status": 200,
+   "url": "https://www.rba.gov.au/statistics/cash-rate/"
+  },
+  {
+   "attempts": [
+    {
+     "cls": "OK",
+     "detail": "",
+     "n": 1,
+     "redirects": [
+      {
+       "status": 301,
+       "to": "https://www.snb.ch/public/rss/en/interestRates"
+      }
+     ],
+     "secs": 1.47,
+     "status": 200
+    }
+   ],
+   "cls": "OK",
+   "date_header": "Sat, 02 Jan 2027 02:13:25 GMT",
+   "detail": "",
+   "last_modified": null,
+   "not_before_epoch": null,
+   "redirects": [
+    {
+     "status": 301,
+     "to": "https://www.snb.ch/public/rss/en/interestRates"
+    }
+   ],
+   "status": 200,
+   "url": "https://www.snb.ch/public/en/rss/interestRates"
+  },
+  {
+   "attempts": [
+    {
+     "cls": "OK",
+     "detail": "",
+     "n": 1,
+     "secs": 0.2,
+     "status": 200
+    }
+   ],
+   "cls": "OK",
+   "date_header": "Sat, 02 Jan 2027 02:13:25 GMT",
+   "detail": "",
+   "last_modified": null,
+   "not_before_epoch": null,
+   "redirects": [],
+   "status": 200,
+   "url": "https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate"
+  },
+  {
+   "attempts": [
+    {
+     "cls": "OK",
+     "detail": "",
+     "n": 1,
+     "secs": 0.3,
+     "status": 200
+    }
+   ],
+   "cls": "OK",
+   "date_header": "Sat, 02 Jan 2027 02:13:25 GMT",
+   "detail": "",
+   "last_modified": null,
+   "not_before_epoch": null,
+   "redirects": [],
+   "status": 200,
+   "url": "https://www.boj.or.jp/en/index.htm"
+  }
+ ],
+ "run_id": "20270102T021323Z_actions_policy-daily-check_61a2",
+ "started_utc": "2027-01-02T02:13:23Z",
+ "step": "policy_check"
 }

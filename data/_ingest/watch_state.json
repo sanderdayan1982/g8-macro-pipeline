@@ -5,11 +5,11 @@
    "text": "mismo feed publicado dos veces en el mismo turno (daily_update: 2 publicaciones, cabían 1, turno 2026-12-31T21:30Z–2027-01-01T21:30Z, commits 631162ec, ebf3e98b). — su registro ya no existe: sin evidencia de recuperación"
   },
   "actions:fetch_bis_ocr:degraded": {
-   "sent_ts": 1798753059.4746275,
+   "sent_ts": 1798856202.7748451,
    "text": "Actions fetch_bis_ocr: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallback verified on 20 observations. Se publicó lo disponible; la parte afectada puede no estar al día."
   },
   "actions:fetch_bis_policy_AU:degraded": {
-   "sent_ts": 1798753059.4746275,
+   "sent_ts": 1798856202.7748451,
    "text": "Actions fetch_bis_policy_AU: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallback verified on 20 observations. Se publicó lo disponible; la parte afectada puede no estar al día."
   },
   "actions:fetch_bis_policy_CH:degraded": {
@@ -25,23 +25,23 @@
    "text": "Actions fetch_bis_policy_JP: ejecución DEGRADADA — BIS API failed; official WS_CBPOL bulk fallback verified on 20 observations. Se publicó lo disponible; la parte afectada puede no estar al día."
   },
   "actions:fetch_us_bills:US_BILL_1Y.csv:regression_blocked": {
-   "sent_ts": 1798769342.895551,
+   "sent_ts": 1798856202.7748451,
    "text": "Actions fetch_us_bills → US_BILL_1Y.csv: REGRESSION_BLOCKED, se conserva lo publicado — la descarga termina en 20261230 y lo publicado en 20261231"
   },
   "actions:fetch_us_bills:US_BILL_2Y.csv:regression_blocked": {
-   "sent_ts": 1798769342.895551,
+   "sent_ts": 1798856202.7748451,
    "text": "Actions fetch_us_bills → US_BILL_2Y.csv: REGRESSION_BLOCKED, se conserva lo publicado — la descarga termina en 20261230 y lo publicado en 20261231"
   },
   "actions:fetch_us_bills:US_BILL_3M.csv:regression_blocked": {
-   "sent_ts": 1798769342.895551,
+   "sent_ts": 1798856202.7748451,
    "text": "Actions fetch_us_bills → US_BILL_3M.csv: REGRESSION_BLOCKED, se conserva lo publicado — la descarga termina en 20261230 y lo publicado en 20261231"
   },
   "actions:fetch_us_bills:US_BILL_6M.csv:regression_blocked": {
-   "sent_ts": 1798769342.895551,
+   "sent_ts": 1798856202.7748451,
    "text": "Actions fetch_us_bills → US_BILL_6M.csv: REGRESSION_BLOCKED, se conserva lo publicado — la descarga termina en 20261230 y lo publicado en 20261231"
   },
   "actions:job:daily:restored": {
-   "sent_ts": 1798769342.895551,
+   "sent_ts": 1798856202.7748451,
    "text": "Actions daily: 2 salida(s) restaurada(s) al último válido: ACM_G8_USD.csv (acm_g8: la fecha máxima retrocede (20261231 → 20261230)); RY_G8_USD.csv (real_yields: la fecha máxima retrocede (20261231 → 20261230))"
   },
   "actions:job:daily:step:policy_check": {
@@ -52,48 +52,56 @@
    "sent_ts": 1798839441.5480652,
    "text": "Actions daily: el paso us_bills terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido. — sigue abierta: el paso no ha vuelto a terminar correctamente"
   },
+  "actions:job:intraday:restored": {
+   "sent_ts": 1798856202.7748451,
+   "text": "Actions intraday: 4 salida(s) restaurada(s) al último válido: RY_G8_USD.csv (real_yields: la fecha máxima retrocede (20261231 → 20261230)); ACM_G8_USD.csv (acm_g8: la fecha máxima retrocede (20261231 → 20261230)); RY_G8_USD.csv (real_yields: la fecha máxima retrocede (20261231 → 20261230)); ACM_G8_USD.csv (acm_g8: la fecha máxima retrocede (20261231 → 20261230))"
+  },
+  "actions:job:intraday:step:us_bills": {
+   "sent_ts": 1798856202.7748451,
+   "text": "Actions intraday: el paso us_bills terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
+  },
   "actions:job:recovery_steps:step:recovery_feeds": {
    "sent_ts": 1798824632.479991,
    "text": "Actions recovery_steps: el paso recovery_feeds terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
   },
   "actions:job:recovery_steps:step:recovery_nzd_b2": {
-   "sent_ts": 1798753059.4746275,
+   "sent_ts": 1798856202.7748451,
    "text": "Actions recovery_steps: el paso recovery_nzd_b2 terminó con código 1 (ver el registro del job). Sus salidas válidas se conservan; las inválidas se restauraron al último válido."
   },
   "actions:metals:duplicate_turn": {
-   "sent_ts": 1798753059.4746275,
+   "sent_ts": 1798856202.7748451,
    "text": "mismo feed publicado dos veces en el mismo turno (metals: 3 publicaciones, cabían 1, turno 2026-11-21T07:00Z–2026-11-28T07:00Z, commits 607f7c9b, fd725530, b71e2ea6). — su registro ya no existe: sin evidencia de recuperación"
   },
   "actions:policy_daily_check:fail": {
-   "sent_ts": 1798769342.895551,
-   "text": "Actions policy_daily_check: fallo declarado por el descargador — NZD_OCR.csv: no se pudo leer la web oficial 38 veces seguidas (RBNZ: la tabla oficial B2 va tarde (último 2026-12-23) · RBNZ NZD_OCR_RBNZ.csv va tarde: último 2. Se conserva lo publicado; el dato no se actualizó."
+   "sent_ts": 1798856202.7748451,
+   "text": "Actions policy_daily_check: fallo declarado por el descargador — NZD_OCR.csv: no se pudo leer la web oficial 41 veces seguidas (RBNZ: la tabla oficial B2 va tarde (último 2026-12-23) · RBNZ NZD_OCR_RBNZ.csv va tarde: último 2. Se conserva lo publicado; el dato no se actualizó."
   },
   "actions:usd_factor:duplicate_turn": {
-   "sent_ts": 1798753059.4746275,
+   "sent_ts": 1798856202.7748451,
    "text": "mismo feed publicado dos veces en el mismo turno (usd_factor: 4 publicaciones, cabían 2, turno 2026-11-23T15:30Z–2026-11-24T15:30Z, commits 0a61a111, 3ae83f91, 8a5117ff, 6bca6297). — su registro ya no existe: sin evidencia de recuperación"
   },
   "proxy:active:NZD_CASH_ON": {
-   "sent_ts": 1798753059.4746275,
+   "sent_ts": 1798856202.7748451,
    "text": "G8 · NZD_CASH_ON: PROXY activo = NZD_OCR. Un dato PROXY no vota. Cuando RBNZ B2 INM.DN.NZK (RBNZ vía proxy CF) vuelva, recuperación automática."
   },
   "proxy:late2:EUR_NOM_ECB": {
-   "sent_ts": 1798769342.895551,
+   "sent_ts": 1798856202.7748451,
    "text": "G8 · EUR_NOM_ECB: 2 días hábiles tarde (último oficial 2026-12-29, esperado 2026-12-31, 2 d.h.). Aviso; aún no se activa sustituto."
   },
   "proxy:late3:NZD_BILL_90D": {
-   "sent_ts": 1798769342.895551,
+   "sent_ts": 1798856202.7748451,
    "text": "G8 · NZD_BILL_90D: 3 días hábiles tarde (último oficial 2026-12-23, esperado 2026-12-30, 3 d.h.). no hay sustituto preaprobado."
   },
   "proxy:late3:NZD_BOND_5Y": {
-   "sent_ts": 1798769342.895551,
+   "sent_ts": 1798856202.7748451,
    "text": "G8 · NZD_BOND_5Y: 3 días hábiles tarde (último oficial 2026-12-23, esperado 2026-12-30, 3 d.h.). no hay sustituto preaprobado."
   },
   "proxy:late3:NZD_IIB_2035": {
-   "sent_ts": 1798769342.895551,
+   "sent_ts": 1798856202.7748451,
    "text": "G8 · NZD_IIB_2035: 3 días hábiles tarde (último oficial 2026-12-23, esperado 2026-12-30, 3 d.h.). no hay sustituto preaprobado."
   },
   "proxy:late3:NZD_NOM_RBNZ": {
-   "sent_ts": 1798769342.895551,
+   "sent_ts": 1798856202.7748451,
    "text": "G8 · NZD_NOM_RBNZ: 3 días hábiles tarde (último oficial 2026-12-23, esperado 2026-12-30, 3 d.h.). no hay sustituto preaprobado."
   }
  },
@@ -102,77 +110,81 @@
   "digest": "ada96ac3"
  },
  "notified_day": {
-  "actions:daily_update:duplicate_turn": {
-   "day": "2027-01-01",
-   "ts": 1798817429.4036272
+  "actions:fetch_bis_ocr:degraded": {
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
-  "actions:fetch_bis_policy_CH:degraded": {
-   "day": "2027-01-01",
-   "ts": 1798824632.479991
-  },
-  "actions:fetch_bis_policy_GB:degraded": {
-   "day": "2027-01-01",
-   "ts": 1798824632.479991
-  },
-  "actions:fetch_bis_policy_JP:degraded": {
-   "day": "2027-01-01",
-   "ts": 1798824632.479991
+  "actions:fetch_bis_policy_AU:degraded": {
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
   "actions:fetch_us_bills:US_BILL_1Y.csv:regression_blocked": {
-   "day": "2027-01-01",
-   "ts": 1798769342.895551
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
   "actions:fetch_us_bills:US_BILL_2Y.csv:regression_blocked": {
-   "day": "2027-01-01",
-   "ts": 1798769342.895551
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
   "actions:fetch_us_bills:US_BILL_3M.csv:regression_blocked": {
-   "day": "2027-01-01",
-   "ts": 1798769342.895551
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
   "actions:fetch_us_bills:US_BILL_6M.csv:regression_blocked": {
-   "day": "2027-01-01",
-   "ts": 1798769342.895551
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
   "actions:job:daily:restored": {
-   "day": "2027-01-01",
-   "ts": 1798769342.895551
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
-  "actions:job:daily:step:policy_check": {
-   "day": "2027-01-01",
-   "ts": 1798839441.5480652
+  "actions:job:intraday:restored": {
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
-  "actions:job:daily:step:us_bills": {
-   "day": "2027-01-01",
-   "ts": 1798839441.5480652
+  "actions:job:intraday:step:us_bills": {
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
-  "actions:job:recovery_steps:step:recovery_feeds": {
-   "day": "2027-01-01",
-   "ts": 1798824632.479991
+  "actions:job:recovery_steps:step:recovery_nzd_b2": {
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
+  },
+  "actions:metals:duplicate_turn": {
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
   "actions:policy_daily_check:fail": {
-   "day": "2027-01-01",
-   "ts": 1798769342.895551
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
+  },
+  "actions:usd_factor:duplicate_turn": {
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
+  },
+  "proxy:active:NZD_CASH_ON": {
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
   "proxy:late2:EUR_NOM_ECB": {
-   "day": "2027-01-01",
-   "ts": 1798769342.895551
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
   "proxy:late3:NZD_BILL_90D": {
-   "day": "2027-01-01",
-   "ts": 1798769342.895551
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
   "proxy:late3:NZD_BOND_5Y": {
-   "day": "2027-01-01",
-   "ts": 1798769342.895551
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
   "proxy:late3:NZD_IIB_2035": {
-   "day": "2027-01-01",
-   "ts": 1798769342.895551
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   },
   "proxy:late3:NZD_NOM_RBNZ": {
-   "day": "2027-01-01",
-   "ts": 1798769342.895551
+   "day": "2027-01-02",
+   "ts": 1798856202.7748451
   }
  },
  "pending": []
